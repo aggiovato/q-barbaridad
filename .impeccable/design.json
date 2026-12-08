@@ -1,0 +1,264 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-08T21:08:02+00:00",
+  "title": "Design System: Q'Barbaridad",
+  "extensions": {
+    "colorMeta": {
+      "shop-teal": {
+        "role": "primary",
+        "displayName": "Shop Teal",
+        "tonalRamp": [
+          "#081a1a",
+          "#0f3232",
+          "#154545",
+          "#1b5858",
+          "#176b62",
+          "#1e8378",
+          "#4db6ac",
+          "#7fcbc0",
+          "#d5ece6",
+          "#eef8f5"
+        ]
+      },
+      "deep-teal-chrome": {
+        "role": "primary",
+        "displayName": "Deep Teal Chrome"
+      },
+      "awning-orange": {
+        "role": "secondary",
+        "displayName": "Awning Orange",
+        "tonalRamp": [
+          "#3a1d08",
+          "#a84a10",
+          "#ee7b30",
+          "#f99754",
+          "#f5af6c",
+          "#f9c9a2",
+          "#fdebdc"
+        ]
+      },
+      "orange-ink": {
+        "role": "secondary",
+        "displayName": "Orange Ink"
+      },
+      "canvas": {
+        "role": "neutral",
+        "displayName": "Grey-green Canvas"
+      },
+      "surface": {
+        "role": "neutral",
+        "displayName": "White Sheet"
+      },
+      "mint-well": {
+        "role": "neutral",
+        "displayName": "Mint Well",
+        "canonical": "color-mix(in oklab, #d5ece6 65%, #eef8f5)"
+      }
+    },
+    "typographyMeta": {
+      "display": {
+        "displayName": "Display",
+        "purpose": "The banner's promise and the order number."
+      },
+      "headline": {
+        "displayName": "Headline",
+        "purpose": "One h1 per page."
+      },
+      "title": {
+        "displayName": "Title",
+        "purpose": "Panel and shelf headings, totals."
+      },
+      "label": {
+        "displayName": "Label",
+        "purpose": "Uppercase tracked captions in menus and the footer."
+      }
+    },
+    "shadows": [
+      {
+        "name": "card",
+        "value": "0 1px 2px var(--color-shade), 0 8px 24px -16px var(--color-shade)",
+        "purpose": "Every panel and product card at rest."
+      },
+      {
+        "name": "pop",
+        "value": "0 2px 6px var(--color-shade), 0 24px 48px -20px var(--color-shade)",
+        "purpose": "Card hover, sticky bottom bars, toasts."
+      },
+      {
+        "name": "art",
+        "value": "drop-shadow(0 0 0.6px var(--color-art-edge)) drop-shadow(0 3px 4px var(--color-shade))",
+        "purpose": "Packshots in wells; the hairline keeps white goods visible."
+      }
+    ],
+    "motion": [
+      {
+        "name": "ease-out",
+        "value": "cubic-bezier(0.16, 1, 0.3, 1)",
+        "purpose": "Confident arrivals: entrances, the basket bump."
+      },
+      {
+        "name": "ease-drop",
+        "value": "cubic-bezier(0.45, 0, 0.8, 0.35)",
+        "purpose": "Things falling into the basket."
+      },
+      {
+        "name": "duration-quick",
+        "value": "120ms",
+        "purpose": "Hover and press feedback."
+      },
+      {
+        "name": "duration-base",
+        "value": "200ms",
+        "purpose": "State changes, page entrance."
+      },
+      {
+        "name": "flight",
+        "value": "620ms",
+        "purpose": "A product thrown into the basket."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "sm",
+        "value": "640px"
+      },
+      {
+        "name": "md",
+        "value": "768px"
+      },
+      {
+        "name": "lg",
+        "value": "1024px"
+      },
+      {
+        "name": "xl",
+        "value": "1280px"
+      },
+      {
+        "name": "2xl",
+        "value": "1536px"
+      }
+    ]
+  },
+  "components": [
+    {
+      "name": "Primary Button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "Every action, reserving included.",
+      "html": "<button class=\"ds-btn ds-btn-primary\">Reservar pedido</button>",
+      "css": ".ds-btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:44px;padding:0 20px;border-radius:12px;font:600 1rem/1.5rem Barlow,system-ui,sans-serif;border:0;cursor:pointer;transition:background-color .15s,transform .15s}.ds-btn:active{transform:scale(.97)}.ds-btn:focus-visible{outline:3px solid #0f3232;outline-offset:2px;box-shadow:0 0 0 2px #fff}.ds-btn-primary{background:#1e8378;color:#fff}.ds-btn-primary:hover{background:#176b62}"
+    },
+    {
+      "name": "Promo Button",
+      "kind": "button",
+      "refersTo": "button-promo",
+      "description": "Offers and the way into the basket; dark ink on orange.",
+      "html": "<button class=\"ds-btn ds-btn-promo\">Ver mi cesta</button>",
+      "css": ".ds-btn{display:inline-flex;align-items:center;justify-content:center;height:44px;padding:0 20px;border-radius:12px;font:600 1rem/1.5rem Barlow,system-ui,sans-serif;border:0;cursor:pointer;transition:background-color .15s,transform .15s}.ds-btn:active{transform:scale(.97)}.ds-btn:focus-visible{outline:3px solid #0f3232;outline-offset:2px}.ds-btn-promo{background:#ee7b30;color:#3a1d08}.ds-btn-promo:hover{background:#e26d22}"
+    },
+    {
+      "name": "Outline Button",
+      "kind": "button",
+      "refersTo": "button-outline",
+      "description": "Secondary actions on white.",
+      "html": "<button class=\"ds-btn-outline\">Volver al catálogo</button>",
+      "css": ".ds-btn-outline{height:44px;padding:0 20px;border-radius:12px;font:600 1rem Barlow,system-ui,sans-serif;background:#fff;color:#1b5858;border:1px solid #738d86;cursor:pointer;transition:border-color .15s,color .15s}.ds-btn-outline:hover{border-color:#1e8378;color:#176b62}.ds-btn-outline:focus-visible{outline:3px solid #0f3232;outline-offset:2px}"
+    },
+    {
+      "name": "Chrome Button",
+      "kind": "button",
+      "refersTo": "button-chrome",
+      "description": "Secondary actions on the deep teal.",
+      "html": "<div class=\"ds-chrome\"><button class=\"ds-btn-chrome\">Catálogo</button></div>",
+      "css": ".ds-chrome{background:#1b5858;padding:16px;border-radius:20px}.ds-btn-chrome{height:44px;padding:0 20px;border-radius:12px;font:600 1rem Barlow,system-ui,sans-serif;background:transparent;color:#fff;border:1px solid color-mix(in oklab,#d5ece6 40%,transparent);cursor:pointer}.ds-btn-chrome:hover{border-color:color-mix(in oklab,#d5ece6 70%,transparent);background:color-mix(in oklab,#d5ece6 12%,transparent)}.ds-btn-chrome:focus-visible{outline:3px solid #fff;outline-offset:2px}"
+    },
+    {
+      "name": "Search",
+      "kind": "input",
+      "refersTo": "input",
+      "description": "One teal frame: scope, field and search button.",
+      "html": "<form class=\"ds-search\"><input class=\"ds-search-input\" placeholder=\"Buscar arroz, detergente, libretas…\"><button class=\"ds-search-btn\" aria-label=\"Buscar\"><svg width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\"><circle cx=\"11\" cy=\"11\" r=\"8\"/><path d=\"m21 21-4.3-4.3\"/></svg></button></form>",
+      "css": ".ds-search{display:flex;height:48px;border:2px solid #1e8378;border-radius:12px;background:#fff;overflow:hidden}.ds-search:focus-within{box-shadow:0 0 0 2px #fff,0 0 0 5px #0f3232}.ds-search-input{flex:1;border:0;padding:0 16px;font:400 1rem Barlow,system-ui,sans-serif;color:#1b5858;outline:none}.ds-search-btn{width:56px;border:0;background:#1e8378;color:#fff;display:grid;place-items:center;cursor:pointer}.ds-search-btn:hover{background:#176b62}"
+    },
+    {
+      "name": "Category Chip",
+      "kind": "chip",
+      "refersTo": "chip",
+      "description": "Category and filter chips; teal when selected.",
+      "html": "<div class=\"ds-chips\"><a class=\"ds-chip ds-chip-on\">Todo</a><a class=\"ds-chip\">Alimentos</a></div>",
+      "css": ".ds-chips{display:flex;gap:8px}.ds-chip{display:inline-flex;align-items:center;height:44px;padding:0 16px;border-radius:9999px;border:1px solid #738d86;background:#fff;color:#1b5858;font:600 1rem Barlow,system-ui,sans-serif;cursor:pointer}.ds-chip:hover{border-color:#1e8378}.ds-chip-on{background:#1e8378;border-color:#1e8378;color:#fff}"
+    },
+    {
+      "name": "Product Card",
+      "kind": "card",
+      "refersTo": "product-card",
+      "description": "Shelf tag: mint well, offer sticker, name, unit, price, action row.",
+      "html": "<article class=\"ds-card\"><div class=\"ds-well\"><span class=\"ds-sticker\">-10%</span></div><h3 class=\"ds-name\">Frijoles negros</h3><p class=\"ds-unit\">1 lb</p><p class=\"ds-price\">380 CUP <s>420 CUP</s></p><button class=\"ds-add\">+ Añadir</button></article>",
+      "css": ".ds-card{width:200px;background:#fff;border-radius:14px;padding:10px;box-shadow:0 1px 2px rgba(11,35,35,.12),0 8px 24px -16px rgba(11,35,35,.12);font-family:Barlow,system-ui,sans-serif;transition:box-shadow .2s}.ds-card:hover{box-shadow:0 2px 6px rgba(11,35,35,.12),0 24px 48px -20px rgba(11,35,35,.12)}.ds-well{position:relative;aspect-ratio:4/3;border-radius:10px;background:#def0eb}.ds-sticker{position:absolute;top:4px;left:4px;display:grid;place-items:center;width:44px;height:44px;border-radius:50%;background:#ee7b30;color:#3a1d08;font-weight:700;font-size:.75rem;transform:rotate(-12deg)}.ds-name{margin:10px 4px 0;font-weight:600;font-size:1rem;color:#1b5858}.ds-unit{margin:0 4px;font-size:.875rem;color:#4f6a66}.ds-price{margin:8px 4px 0;font-weight:700;font-size:1.125rem;color:#1b5858;font-variant-numeric:tabular-nums}.ds-price s{font-weight:400;font-size:.875rem;color:#5b706c}.ds-add{margin-top:10px;width:100%;height:44px;border:0;border-radius:12px;background:#eef8f5;color:#176b62;font:600 1rem Barlow,system-ui,sans-serif;cursor:pointer}.ds-add:hover{background:#1e8378;color:#fff}"
+    },
+    {
+      "name": "Order Number",
+      "kind": "custom",
+      "refersTo": "order-number",
+      "description": "The number to say at the counter, stamped on deep teal.",
+      "html": "<div class=\"ds-chrome-panel\"><p class=\"ds-label\">Tu número de pedido</p><p class=\"ds-number\">3999</p></div>",
+      "css": ".ds-chrome-panel{background:#1b5858;border-radius:20px;padding:32px;text-align:center;font-family:Barlow,system-ui,sans-serif}.ds-label{color:#d5ece6;font-size:1.125rem;margin:0}.ds-number{display:inline-block;margin:12px 0 0;padding:12px 32px;border-radius:20px;background:#ee7b30;color:#3a1d08;font-weight:700;font-size:5rem;line-height:1;letter-spacing:-.03em;font-variant-numeric:tabular-nums}"
+    }
+  ],
+  "narrative": {
+    "northStar": "El toldo del barrio",
+    "overview": "The storefront is the shop's awning pulled down over a marketplace. The logo's scalloped teal and orange awning runs under the header as the shop's front. Under it, the page works like the online shops customers in Cuba already trust: categories always to hand, offers in the centre, the basket always in view, and reserving in one step. The brand is in the inks, the awning, the illustrated packshots and the striped circles carried over from Caja Clara, not in a poster hero. The basket is the one authored moment: added products fly into it and it bumps to say «got it». The page is dense but calm. A soft grey-green canvas holds white rounded sheets. Teal acts and selects; orange sells and marks the order. Product art sits in mint wells. Barlow is used throughout, with bold tabular prices. The first screen sells. The direction refuses the one-page notebook («La Libreta», rejected by the owner because it did not read as a professional marketplace) and the brand-poster hero.",
+    "keyCharacteristics": [
+      "Two inks with fixed jobs: teal acts and selects, orange sells and marks the order.",
+      "White rounded panels on a grey-green canvas, lifted by a soft teal-tinted shadow.",
+      "Flat illustrated packshots in mint wells, with an outline so white goods never melt into them.",
+      "One 44 px control height for buttons, inputs, chips and steppers.",
+      "Phone first: two-up grids, horizontal shelves, and a sticky bottom bar for the primary action.",
+      "Light only for now (`data-theme=\"light\"`). Every role keeps a valid dark side for when dark returns."
+    ],
+    "rules": [
+      {
+        "name": "The Two Inks Rule",
+        "body": "Teal acts, orange sells. A teal button never advertises an offer, and an orange button never submits a form (reserving is teal).",
+        "section": "colors"
+      },
+      {
+        "name": "The Dark Ink on Orange Rule",
+        "body": "Text on filled orange is dark orange ink (`orange-ink`), never white. The owner tried a deeper orange with white text and chose to keep this one.",
+        "section": "colors"
+      },
+      {
+        "name": "The No Raw Colour Rule",
+        "body": "App code uses semantic roles only. Hex values live in `packages/ui/src/styles/tokens/` and nowhere else (enforced by `check:tokens`).",
+        "section": "colors"
+      },
+      {
+        "name": "The Price Tag Rule",
+        "body": "Prices are bold, tabular and never wrap («1.200 CUP», compact when whole). The list price sits beside the price, struck through in `ink-faint`, and says «Antes» to screen readers.",
+        "section": "typography"
+      },
+      {
+        "name": "The Lift on Intent Rule",
+        "body": "Cards lift (card → pop) only on hover or focus. The art scales 5% at most, and with reduced motion it does not move.",
+        "section": "elevation"
+      }
+    ],
+    "dos": [
+      "**Do** use teal for every action and selection, and orange only for offers and the order.",
+      "**Do** put dark orange ink (`orange-ink`) on filled orange, never white.",
+      "**Do** keep every interactive control at least 44 px tall (`h-control`), including chips and stepper buttons.",
+      "**Do** set product art in a mint well with the art shadow (or the edge alone at thumbnail size).",
+      "**Do** give every count and price tabular numerals, and send counts through `plural()`.",
+      "**Do** keep facts the owner has not supplied as «por confirmar», never invented.",
+      "**Do** respect reduced motion. Every entrance has a fade fallback, and decoration stops."
+    ],
+    "donts": [
+      "**Don't** write a hex, `rgb()` or palette variable outside `packages/ui/src/styles/`.",
+      "**Don't** use orange for focus. Use the deep teal ring with its halo.",
+      "**Don't** override a button variant's colours with classes. Add or pick a variant.",
+      "**Don't** build a brand-poster hero or a one-page notebook layout. The storefront sells from the first screen.",
+      "**Don't** add dark mode to the store until the owner reviews it (`data-theme=\"light\"`)."
+    ]
+  }
+}
