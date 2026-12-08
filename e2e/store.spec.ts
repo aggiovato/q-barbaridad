@@ -1,22 +1,10 @@
 import AxeBuilder from '@axe-core/playwright';
-import { expect, test, type Page } from '@playwright/test';
+import { expect, test } from '@playwright/test';
+import { addToOrder, freshStore } from './helpers';
 
 test.beforeEach(async ({ page }) => {
-  await page.goto('/');
-  await page.evaluate(() => localStorage.clear());
-  await page.reload();
+  await freshStore(page);
 });
-
-/** Clicks until hydration has wired the handler (SSR renders the button first). */
-async function addToOrder(page: Page, name: string) {
-  const add = page.getByRole('button', { name: `Añadir ${name} a la cesta` }).first();
-  await expect(async () => {
-    await add.click();
-    await expect(page.getByRole('button', { name: `Añadir uno de ${name}` }).first()).toBeVisible({
-      timeout: 500,
-    });
-  }).toPass();
-}
 
 test('a customer reserves an order and gets a number', async ({ page }) => {
   await addToOrder(page, 'Arroz');
@@ -229,9 +217,7 @@ for (const colorScheme of ['light', 'dark'] as const) {
       await expect
         .poll(() =>
           page.evaluate(
-            () =>
-              document.getAnimations({ subtree: true }).filter((a) => a.playState === 'running')
-                .length,
+            () => document.getAnimations().filter((a) => a.playState === 'running').length,
           ),
         )
         .toBe(0);

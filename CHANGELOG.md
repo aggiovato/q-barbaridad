@@ -46,6 +46,14 @@ All notable changes are recorded here. Versions follow SemVer; releases are PRs 
 
 ### Changed
 
+- Store tests: unit tests for the catalog search, filters, sorting and rescue links, the basket
+  store (stock limit, undo position, reservations), phone and plural helpers; component tests
+  (Testing Library, happy-dom) for `Stepper`, `Select`, `ChipCheckbox`, `OfferTag`, `AddToOrder`,
+  `StockBadge`, `OrderToast` timing, `Field`, `Price`, `NoResults`, `EmptyState` and
+  `SearchForm`; new e2e flows for the product page, catalog 404s and rescues, sorting, Back,
+  the «/» shortcut, phone search, basket totals across tabs, reservation and order lookup.
+  `e2e/` is now typechecked.
+
 - CI on GitHub Actions: one entry (`ci.yml`) that runs only the apps a change touches (their own
   files, a package they import or a root config), through `store.yml` and `erp.yml`; format,
   tokens, commit messages and the packages' tests always run; a final **CI** job is the single
@@ -62,6 +70,7 @@ All notable changes are recorded here. Versions follow SemVer; releases are PRs 
 
 ### Fixed
 
+- The order page formatted any 8-digit phone as a mobile; only Cuban mobiles are grouped now.
 - Store: a failed reservation focuses the first field to fix; confirming no longer flashes «No
   hay nada que reservar»; a filter keeps the category of a scoped search; on phones the hidden
   category scope is no longer sent; the search field follows the URL; basket lines whose product
