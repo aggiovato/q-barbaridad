@@ -1,0 +1,64 @@
+# Changelog
+
+All notable changes are recorded here. Versions follow SemVer; releases are PRs (`task release:*`).
+
+## [Unreleased]
+
+### Added
+
+- Monorepo (pnpm): `apps/store` (React Router on Workers), `apps/erp` (Vite PWA), `@qb/ui`
+  (tokens light/dark, Tailwind theme, shared components), `@qb/domain` (Money in cents).
+- Multi-page store: home with offers banner and shelves, catalog by category with search, filters
+  and sort in the URL, product page, cart, reserve form (name and Cuban mobile) and order page
+  with a demo order number and lookup; category menu and «Tu pedido» panel on wide screens, sticky
+  order bar on phones; the logo's awning under the header; light only for now.
+- Store controls: branded `Select` (WAI-ARIA select-only combobox, native on touch) and filter
+  chips (Ofertas, Disponibles); one deep-teal focus ring with a halo (white on dark teal).
+- Store order: the cart survives reloads, focus follows the add control, removals can be undone,
+  «Añadido» notice where the order panel is hidden, copy/share the order number and a list of
+  this device's orders.
+- Store on phones: a sticky buy bar on product pages, a sticky «Reservar pedido» bar on the
+  basket, sideways-scrolling shelves (offers first) and a shorter banner.
+- Store banner: the illustrated basket of goods on the logo's disc, with Caja Clara's striped and
+  outlined circles (new `stripes` motif in `@qb/ui`); the basket lands, catches three products
+  dropping in, the circles drift and the stage leans toward the mouse.
+- Store motion: products fly into the basket and the basket swells; «Añadir» opens into the
+  stepper, digits roll, new basket lines glow, bars rise from the bottom, buttons and chips press;
+  pages swap with a short rise and the product art morphs from its card to the product page (and
+  back). Reduced motion keeps only short fades.
+- Store art: packshots as WebP (256/512 px, about 830 KB for all 83 files instead of 35 MB of
+  PNG), lazy below the fold and high priority on the product page; a hairline that follows each
+  silhouette and a soft shadow under it, so white and cream packshots stand out from the mint well
+  (outline only at icon sizes).
+- Store empty search: names the cause (search, category or filters), leads with the way out that
+  finds something and says how many («Quitar filtros», «Buscar en todo el catálogo»), suggests
+  words that always find products and shows «Lo más pedido» below.
+- Store offers: a scalloped offer sticker (`OfferTag` in `@qb/ui`, the awning's scallops closed into
+  a ring) that straightens on hover and is stamped on the product page; the saving is a pill.
+- `@qb/ui` button variant `chrome`: the secondary action on deep teal (banner «Catálogo», copy and
+  share the order number); its hover no longer turns light mint with white text.
+- Store basket: a line just added slides in without the orange tint, which read as a stuck hover.
+- Store wells: a deeper mint that reads against the grey canvas; the product page's art sits in a
+  white frame like its info card.
+- Store wording: the cart is «Mi cesta»; «pedido» is only the reservation. The confirmation says
+  plainly that reservations are a demo until the shop takes online orders, and where and when to
+  collect (shop facts still pending).
+
+### Changed
+
+- Store architecture: each feature exposes a public `index.ts`; `order` depends on `catalog` and
+  never the other way round (the add controls moved to `order`; product cards take their action
+  as a slot). The order store has no provider: slice hooks over `useSyncExternalStore`
+  (`useLineQuantity`, `useOrderSummary`…), so a change to one line no longer re-renders every
+  card. Saved carts and reservations are validated (`lib/stored-list`).
+- Store components: `panelClass` (`@qb/ui`), `EmptyState`, `OrderTotals`, `LineSummary`,
+  `BottomBar`; `plural()` and `pageTitle()`; offer discount as `discountPercent` in `@qb/domain`.
+- `DESIGN.md` and its sidecar, documented from the built store.
+
+### Fixed
+
+- Store: a failed reservation focuses the first field to fix; confirming no longer flashes «No
+  hay nada que reservar»; a filter keeps the category of a scoped search; on phones the hidden
+  category scope is no longer sent; the search field follows the URL; basket lines whose product
+  left the catalog can still be changed and removed; the removal notice closes by itself after a
+  mouse removal and waits after a keyboard one; a corrupt saved cart no longer breaks the store.
