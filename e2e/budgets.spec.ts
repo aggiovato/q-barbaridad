@@ -19,7 +19,9 @@ test.describe('first-load budgets', () => {
   for (const route of ROUTES) {
     test(`${route} fits the budgets`, async ({ request }, info) => {
       const html = await (await request.get(route)).text();
-      const assets = new Set([...html.matchAll(ASSET)].map((match) => match[1] ?? match[2]));
+      const assets = new Set(
+        [...html.matchAll(ASSET)].flatMap((match) => match[1] ?? match[2] ?? []),
+      );
       const size = { js: 0, css: 0 };
       for (const asset of assets) {
         const body = await (await request.get(asset)).body();

@@ -9,7 +9,7 @@ import {
   findProducts,
   getCategory,
   popular,
-  type Rescue,
+  rescueFor,
   type SortKey,
 } from '../features/catalog';
 import { AddToOrder } from '../features/order';
@@ -47,26 +47,6 @@ export function loader({ params, request }: Route.LoaderArgs) {
     rescue: products.length ? null : rescueFor(category?.slug, q, onlyAvailable || onlyOffers),
     popular: products.length ? [] : popular().slice(0, 4),
   };
-}
-
-/** The way out of an empty result that keeps the most of what was asked: drop the filters, then
- * the category. Null when neither finds anything. */
-function rescueFor(category: string | undefined, q: string, filtered: boolean): Rescue | null {
-  const search = q ? `?q=${encodeURIComponent(q)}` : '';
-  if (filtered) {
-    const count = findProducts({ category, q }).length;
-    if (count)
-      return {
-        kind: 'filters',
-        to: `/catalogo${category ? `/${category}` : ''}${search}`,
-        count,
-      };
-  }
-  if (category && q) {
-    const count = findProducts({ q }).length;
-    if (count) return { kind: 'category', to: `/catalogo${search}`, count };
-  }
-  return null;
 }
 
 export const meta: Route.MetaFunction = ({ loaderData }) => [

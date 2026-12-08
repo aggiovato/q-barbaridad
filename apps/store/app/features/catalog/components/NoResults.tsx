@@ -3,14 +3,7 @@ import { SearchX } from 'lucide-react';
 import { Link } from 'react-router';
 import { buttonClass, panelClass, cn } from '@qb/ui/components';
 import { plural } from '../../../lib/plural';
-
-/** A way out of an empty result, with how many products it leads to. */
-export interface Rescue {
-  /** What it drops: the filters, or the category the search ran in. */
-  kind: 'filters' | 'category';
-  to: string;
-  count: number;
-}
+import type { Rescue } from '../data/catalog';
 
 const RESCUE = {
   filters: { label: 'Quitar filtros', where: 'sin los filtros' },
