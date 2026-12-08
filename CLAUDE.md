@@ -44,6 +44,9 @@ CI (`.github/workflows/`): `ci.yml` is the one entry. It works out which apps a 
 their workflows (`store.yml`, `erp.yml`); format, tokens, commit messages and the packages' tests
 always run. Its final job, **CI**, is the single required check. Actions are pinned by SHA
 (Dependabot moves them); the Playwright image tag follows the locked `@playwright/test`.
+`main` is protected: changes arrive by PR and merge only with **CI** green. Dependabot proposes
+releases at least 7 days old and pnpm resolves none younger than a day (`minimumReleaseAge`);
+squash-merge its PRs with a header-only message.
 
 ## Git
 

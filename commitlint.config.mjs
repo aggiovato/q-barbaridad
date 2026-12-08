@@ -1,9 +1,12 @@
 /**
  * Commit messages: Conventional Commits, header only (`type(scope): summary`), as CLAUDE.md
- * requires. Checked by `.husky/commit-msg`. Merge and revert commits from git are ignored.
+ * requires. Checked by `.husky/commit-msg` and, for every commit of a PR, by CI. Merge and revert
+ * commits from git are ignored, and so are Dependabot's (they carry a body and a sign-off it
+ * cannot drop; its PRs are squash-merged with a header-only message).
  */
 export default {
   extends: ['@commitlint/config-conventional'],
+  ignores: [(message) => /^Signed-off-by: dependabot\[bot\]/m.test(message)],
   rules: {
     'type-enum': [
       2,

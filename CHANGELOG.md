@@ -46,6 +46,8 @@ All notable changes are recorded here. Versions follow SemVer; releases are PRs 
 
 ### Changed
 
+- Supply chain: Dependabot waits 7 days for a release, pnpm resolves none younger than a day,
+  `@types/node` stays on the Node major in use, and commitlint skips the bot's commits.
 - Store tests: unit tests for the catalog search, filters, sorting and rescue links, the basket
   store (stock limit, undo position, reservations), phone and plural helpers; component tests
   (Testing Library, happy-dom) for `Stepper`, `Select`, `ChipCheckbox`, `OfferTag`, `AddToOrder`,
@@ -53,7 +55,6 @@ All notable changes are recorded here. Versions follow SemVer; releases are PRs 
   `SearchForm`; new e2e flows for the product page, catalog 404s and rescues, sorting, Back,
   the «/» shortcut, phone search, basket totals across tabs, reservation and order lookup.
   `e2e/` is now typechecked.
-
 - CI on GitHub Actions: one entry (`ci.yml`) that runs only the apps a change touches (their own
   files, a package they import or a root config), through `store.yml` and `erp.yml`; format,
   tokens, commit messages and the packages' tests always run; a final **CI** job is the single

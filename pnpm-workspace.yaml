@@ -2,6 +2,10 @@ packages:
   - apps/*
   - packages/*
 
+# Supply chain: a version must be public for a day before pnpm resolves it (most compromised
+# releases are pulled within hours); Dependabot waits longer still (`cooldown`).
+minimumReleaseAge: 1440
+
 # workerd downloads the platform binary and esbuild builds native bindings.
 allowBuilds:
   esbuild: true
