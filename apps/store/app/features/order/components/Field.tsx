@@ -1,0 +1,41 @@
+import { useId, type InputHTMLAttributes } from 'react';
+import { cn } from '@qb/ui/components';
+
+export interface FieldProps extends InputHTMLAttributes<HTMLInputElement> {
+  label: string;
+  hint?: string;
+  error?: string;
+}
+
+/** Labelled text input with an optional hint and an error tied to it for screen readers. */
+export function Field({ label, hint, error, className, ...input }: FieldProps) {
+  const id = useId();
+  const described = [hint && `${id}-hint`, error && `${id}-error`].filter(Boolean).join(' ');
+  return (
+    <div className={className}>
+      <label htmlFor={id} className="font-semibold text-ink-strong">
+        {label}
+      </label>
+      {hint && (
+        <p id={`${id}-hint`} className="text-small text-ink-muted">
+          {hint}
+        </p>
+      )}
+      <input
+        id={id}
+        aria-invalid={error ? true : undefined}
+        aria-describedby={described || undefined}
+        className={cn(
+          'mt-1.5 h-12 w-full rounded-control border bg-surface px-4 text-body text-ink-strong focus:border-accent',
+          error ? 'border-danger' : 'border-line-control',
+        )}
+        {...input}
+      />
+      {error && (
+        <p id={`${id}-error`} className="mt-1 text-small font-semibold text-danger">
+          {error}
+        </p>
+      )}
+    </div>
+  );
+}
