@@ -9,5 +9,5 @@ export const isCubanMobile = (phone: string) => CUBAN_MOBILE.test(normalizePhone
 /** Shows a Cuban mobile as «5123 4567» (and keeps anything else as typed). */
 export function formatPhone(phone: string): string {
   const digits = phone.replace(/\D/g, '').replace(/^53(?=5\d{7}$)/, '');
-  return /^\d{8}$/.test(digits) ? `${digits.slice(0, 4)} ${digits.slice(4)}` : phone;
+  return /^5\d{7}$/.test(digits) ? `${digits.slice(0, 4)} ${digits.slice(4)}` : phone;
 }
