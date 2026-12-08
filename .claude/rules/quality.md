@@ -1,0 +1,15 @@
+# Quality
+
+| Layer      | Tool                                       | Minimum                                              |
+| ---------- | ------------------------------------------ | ---------------------------------------------------- |
+| Domain     | Vitest (Node)                              | Every rule in `@qb/domain` and every regression      |
+| Components | Vitest + Testing Library                   | Logic-bearing components: states, labels, keyboard   |
+| API        | Vitest + `@cloudflare/vitest-pool-workers` | Each endpoint; sync idempotency and conflicts        |
+| E2E        | Playwright (Chromium desktop + Pixel 7)    | Order flow; ERP sale offline → online sync; axe a11y |
+
+- Query by role and accessible name; no fixed sleeps; no whole-page snapshots.
+- Prettier (single quotes, trailing commas, width 100). ESLint with zero warnings, type-aware rules,
+  `jsx-a11y` and `eslint-plugin-boundaries` for the dependency table in `CLAUDE.md` (to set up).
+- `pnpm check:tokens` rejects raw colours outside `packages/ui/src/styles/`.
+- Budgets (store, per route, gzip): JS ≤ 120 kB first load, CSS ≤ 15 kB, fonts latin only. Measure
+  before raising one.

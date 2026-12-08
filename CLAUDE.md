@@ -1,0 +1,140 @@
+# Q'Barbaridad
+
+The shop system of Q'Barbaridad, a small physical shop in Cuba: an offline-first ERP (PWA) for the
+owner and one assistant, and a public store (landing, catalog, cart, pre-order with an order
+number, WhatsApp contact). Web successor of the Android app Caja Clara
+(`github.com/aggiovato/caja-clara`), whose domain rules carry over. Everything runs on Cloudflare.
+
+- Product truth: `PRODUCT.md` (impeccable). Visual system: `DESIGN.md` (impeccable `document`,
+  written from the built UI; regenerate it after a visual change). The store home's direction
+  contract: `apps/store/.impeccable/surfaces/app-routes-home-tsx.md` («La Libreta»). Read both
+  before changing store UI; neither goes into source or the bundle.
+- Language: everything versioned is English (code, comments, `.claude/`, commits). User-facing copy
+  is Spanish (Cuba), `lang="es"`. Money is CUP only, in integer cents.
+- Brand: logo reference `docs/brand/logo-reference.png` (local only; raster, the vector is pending
+  from the owner). The `Logo` component is a provisional stand-in.
+
+## Environment
+
+- Node `24.22.3` (`.nvmrc`), pnpm 12 workspaces (`pnpm-workspace.yaml`), TypeScript 7, Task v3.
+- `task setup` installs (and the git hooks). `task` alone lists every task.
+- `docs/` is **local only** (gitignored): specs, brand references (`docs/brand/`), notes. Never
+  commit it or copy long passages into versioned files; it may be missing in another clone.
+
+## Commands
+
+| Task                          | What it does                                                         |
+| ----------------------------- | -------------------------------------------------------------------- |
+| `task setup`                  | `pnpm install --frozen-lockfile` (+ husky hooks)                     |
+| `task dev:store`              | Store dev server, http://localhost:5173 (workerd runtime)            |
+| `task dev:erp`                | ERP dev server, http://localhost:5174                                |
+| `task preview:store` / `:erp` | Production build served locally (4173 / 4174; the ERP with its SW)   |
+| `task fmt` / `task fmt-check` | Prettier write / check                                               |
+| `task lint`                   | Typecheck every package + token check (ESLint joins later)           |
+| `task unit` / `unit:watch`    | Vitest across the workspace                                          |
+| `task build`                  | Production build of every app                                        |
+| `task e2e` (`:ui`, `:headed`) | Playwright on the store build, desktop + Pixel 7, with axe           |
+| `task shots`                  | Impeccable screenshots (desktop, tablet, phone) of the running store |
+| `task check`                  | `fmt-check`, `lint`, `unit`, `e2e` in CI order                       |
+
+A change is not done until `task check` is green.
+
+## Git
+
+- Remote (to create) `git@github-aggiovato:aggiovato/q-barbaridad.git` (SSH alias for the
+  **aggiovato** key); local identity `Aggiovato <144490504+aggiovato@users.noreply.github.com>` (GitHub's noreply address, so the public history carries no personal email), already set in this repo.
+  Never use the global (work) identity.
+- **One branch per phase or feature, from `main`** (`phase/<n>-<slug>`, `feat/<slug>`), merged
+  through a PR so CI validates it. Never commit directly to `main`.
+- Conventional Commits, **header only**: `type(scope): summary`, lowercase, imperative, no body,
+  **no `Co-Authored-By` or any trailer**, at most 100 characters. Types: `feat`, `fix`, `refactor`,
+  `test`, `docs`, `chore`, `ci`, `build`, `perf`. Scopes: `store`, `erp`, `api`, `ui`, `domain`,
+  `contracts`, `db`, `deps`, `release`. Example: `feat(store): reserve an order from the catalog`.
+  Enforced by the `commit-msg` hook (commitlint); `pre-commit` runs Prettier and the token check on
+  staged files (lint-staged).
+- PR descriptions record the commands run, real versions and measurements (widths and themes
+  checked for UI). No attribution trailers in PRs either.
+- Releases are PRs: notable changes go under `## [Unreleased]` in `CHANGELOG.md` as they land; a
+  release turns that section into the version (SemVer) and merging the release PR is the release.
+  Never push a tag by hand. (Release scripts and CI/CD arrive with the first deploy.)
+- **Commit or push only when asked.**
+
+## Architecture (fixed)
+
+```
+apps/
+  store/     React Router 8, framework mode, SSR on Workers: landing, catalog, cart, order
+  erp/       React 19 + Vite + vite-plugin-pwa: offline-first back office (Dexie + outbox sync)
+  api/       (to come) Hono on Workers, D1 via Drizzle, R2 for product images
+packages/
+  ui/        @qb/ui: design tokens (CSS), Tailwind theme, shared React components
+  domain/    @qb/domain: pure business rules (Money, margin, stock movements, cash close)
+  contracts/ (to come) @qb/contracts: Zod schemas shared by apps and API (REST + sync)
+  db/        (to come) @qb/db: Drizzle schema and D1 migrations
+```
+
+### Dependency direction
+
+| Package / layer     | May import                                                |
+| ------------------- | --------------------------------------------------------- |
+| `@qb/domain`        | nothing (no React, DOM, Workers or I/O)                   |
+| `@qb/contracts`     | `@qb/domain`, `zod`                                       |
+| `@qb/db`            | `@qb/domain`, `drizzle-orm`                               |
+| `@qb/ui`            | `react`, `lucide-react`; never an app, never domain logic |
+| `apps/api`          | `@qb/domain`, `@qb/contracts`, `@qb/db`                   |
+| `apps/store`, `erp` | `@qb/ui`, `@qb/domain`, `@qb/contracts`; never each other |
+
+Packages are imported only through their `exports` entry (`@qb/ui/components`,
+`@qb/ui/styles.css`, `@qb/domain`), never by deep path.
+
+### Inside an app (feature-first)
+
+```
+app/ (store) | src/ (erp)
+  root.tsx / app/        document, providers, router, app shell
+  routes/                thin route modules: meta, loader/action, compose features (store)
+  features/<feature>/    index.ts (public API), components/, hooks/, api/, data/, <feature>-store.ts
+  components/            app-wide pieces used by 2+ features or routes (layout/, home/, EmptyState)
+  lib/                   app-wide helpers with no feature knowledge (plural, page-title, phone,
+                         shop facts, stored-list)
+```
+
+- Each feature exposes its public API in `features/<f>/index.ts`; everything outside the feature
+  (routes, `components/`, other features) imports only from there, never a deep path. Shared
+  needs move to `components/`, `lib/`, `@qb/ui` or `@qb/domain`.
+- Features depend in one direction, no cycles. Store: `order` → `catalog` (a product is what gets
+  ordered); the catalog knows nothing of the order, and a card's add control comes in as a slot
+  (`action={AddToOrder}`, composed by the route). ERP features: `sales`, `products`, `purchases`,
+  `stock`, `cash`, `stats`, `settings`, `auth`, `sync`.
+- Business rules live in `@qb/domain`, not in components. Components render and dispatch.
+- Create a folder only with its first file; split a folder when it stops being easy to scan.
+- Enforced later by `eslint-plugin-boundaries` and `scripts/check-tokens.mjs` (see `quality`).
+
+### Non-negotiables (from Caja Clara)
+
+Money in integer cents (`Cents`), never floats. Sales keep a snapshot of cost and price. Products
+are never physically deleted (pause / retire). Stock and cash change only through movements.
+
+## Rules (`.claude/rules/`)
+
+| Rule                | Scope                        | Purpose                                          |
+| ------------------- | ---------------------------- | ------------------------------------------------ |
+| `coding-guidelines` | always                       | Simplicity, surgical changes, TS strict, done    |
+| `react`             | `apps/**`, `packages/ui/**`  | React 19 conventions, state, data, skills to use |
+| `design-tokens`     | styles, components           | Token layers, semantic contract, no raw colours  |
+| `responsive`        | `apps/**`, `packages/ui/**`  | Phone, tablet, desktop for both apps; checks     |
+| `accessibility`     | `apps/**`, `packages/ui/**`  | WCAG 2.2 AA                                      |
+| `offline-sync`      | `apps/erp/**`, `apps/api/**` | Offline-first, outbox, conflicts, PWA updates    |
+| `quality`           | everything                   | Tests per layer, lint, budgets                   |
+
+## Skills
+
+`react-best-practices`, `composition-patterns`, `react-view-transitions` (Vercel, pinned) and
+`react-router` (from Cloudflare's template). Origins in `.claude/sources.md`. UI work also uses
+`impeccable` (always) and `frontend-design`.
+
+## Definition of done
+
+Works on phone (320–430), tablet (768–1024) and desktop (≥1280) in light and dark; keyboard and
+screen-reader names checked; `pnpm typecheck` and `pnpm build` pass; for UI, impeccable's detector
+is clean and the change was looked at in screenshots at those widths.
