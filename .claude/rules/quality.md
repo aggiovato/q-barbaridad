@@ -7,6 +7,10 @@
 | API        | Vitest + `@cloudflare/vitest-pool-workers` | Each endpoint; sync idempotency and conflicts        |
 | E2E        | Playwright (Chromium desktop + Pixel 7)    | Order flow; ERP sale offline → online sync; axe a11y |
 
+- Specs sit beside their module (`*.spec.ts(x)`). Node by default; a spec that renders or needs
+  the DOM starts with `// @vitest-environment happy-dom`. happy-dom ignores a disabled
+  `fieldset` (in `FormData` and `:disabled`) and counts script focus as `:focus-visible`: test
+  those paths in Playwright. E2E share `e2e/helpers.ts`; `e2e/` is typechecked (`tsc -p e2e`).
 - Query by role and accessible name; no fixed sleeps; no whole-page snapshots.
 - Prettier (single quotes, trailing commas, width 100). ESLint with zero warnings, type-aware rules,
   `jsx-a11y` and `eslint-plugin-boundaries` for the dependency table in `CLAUDE.md` (to set up).
