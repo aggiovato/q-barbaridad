@@ -1,0 +1,22 @@
+name: ERP
+
+# The ERP's gates, called by ci.yml when the ERP or something it imports changed: types (the ERP
+# and the packages it imports), its unit tests and the PWA build. Its offline e2e (sale offline →
+# online sync) joins with the sync phase.
+on:
+  workflow_call:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    name: Types, unit tests & build
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: ./.github/actions/setup
+      - run: pnpm --filter "erp..." typecheck
+      - run: pnpm exec vitest run apps/erp --passWithNoTests
+      - run: pnpm --filter erp build

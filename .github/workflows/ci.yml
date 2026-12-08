@@ -1,0 +1,95 @@
+name: CI
+
+# Integration for the whole monorepo, one entry point that runs only what a change can break:
+#   changes   → which apps the change touches (scripts/affected.mjs): an app runs when its own
+#               files, a package it imports (packages/*) or a root config changed; docs run nothing
+#   workspace → always: format, token check, commit messages (PRs) and the packages' unit tests
+#   store     → store.yml: types, unit tests, production build, then Playwright (desktop and
+#               Pixel 7, axe, budgets) against that very build
+#   erp       → erp.yml: types, unit tests and the PWA build
+#   ci        → the one check branch protection requires: green when every job that ran passed
+#               (a skipped app counts as passed), red if any failed or was cancelled
+# It holds no secrets; delivery (Cloudflare) arrives with the first deploy and will publish the
+# builds these jobs tested, never one built on its own.
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+# A newer push to a PR replaces its run; runs on main queue, so none is cut short.
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  changes:
+    name: Changes
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    if: github.event_name == 'push' || !github.event.pull_request.draft
+    outputs:
+      store: ${{ steps.affected.outputs.store }}
+      erp: ${{ steps.affected.outputs.erp }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+      - name: Apps this change touches
+        id: affected
+        env:
+          BASE: ${{ github.event.pull_request.base.sha || github.event.before }}
+        run: node scripts/affected.mjs "$BASE" | tee -a "$GITHUB_OUTPUT"
+
+  workspace:
+    name: Format, tokens, commits & packages
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    if: github.event_name == 'push' || !github.event.pull_request.draft
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+      - uses: ./.github/actions/setup
+      - run: task fmt-check
+      - run: task tokens
+      # The commit-msg hook can be skipped locally; here every commit of the PR is checked.
+      - name: Commit messages
+        if: github.event_name == 'pull_request'
+        env:
+          FROM: ${{ github.event.pull_request.base.sha }}
+          TO: ${{ github.event.pull_request.head.sha }}
+        run: pnpm exec commitlint --from "$FROM" --to "$TO" --verbose
+      - name: Unit tests (packages)
+        run: pnpm exec vitest run packages
+
+  store:
+    name: Store
+    needs: changes
+    if: needs.changes.outputs.store == 'true'
+    uses: ./.github/workflows/store.yml
+
+  erp:
+    name: ERP
+    needs: changes
+    if: needs.changes.outputs.erp == 'true'
+    uses: ./.github/workflows/erp.yml
+
+  ci:
+    name: CI
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    needs: [changes, workspace, store, erp]
+    if: always()
+    steps:
+      - name: Every job that ran passed
+        env:
+          RESULTS: ${{ join(needs.*.result, ' ') }}
+        run: |
+          echo "Results: $RESULTS"
+          case " $RESULTS " in
+            *" failure "* | *" cancelled "*) echo "::error::A CI job failed or was cancelled."; exit 1 ;;
+          esac
