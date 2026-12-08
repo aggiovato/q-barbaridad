@@ -1,0 +1,50 @@
+/*
+ * Layer 1 · Palette primitives. Sampled from the Q'Barbaridad logo (docs/brand/logo-reference.png)
+ * and the Caja Clara theme. Only token files may read `--ref-*`; app code uses semantic tokens.
+ */
+:root {
+  /* Teal: the logo's ring and wordmark. */
+  --ref-teal-50: #eef8f5;
+  --ref-teal-100: #d5ece6;
+  --ref-teal-200: #adc3b9; /* logo mint */
+  --ref-teal-300: #7fcbc0;
+  --ref-teal-400: #4db6ac; /* Caja Clara dark primary */
+  --ref-teal-500: #1e8378; /* logo teal */
+  --ref-teal-600: #176b62;
+  --ref-teal-700: #1b5858; /* logo deep ink */
+  --ref-teal-800: #154545;
+  --ref-teal-900: #0f3232;
+  --ref-teal-950: #0b2323;
+  --ref-teal-990: #081a1a;
+
+  /* Orange: the logo's awning, sun rays and tagline ticks. */
+  --ref-orange-100: #fdebdc;
+  --ref-orange-200: #f9c9a2;
+  --ref-orange-300: #f99754; /* logo light orange */
+  --ref-orange-400: #f5af6c; /* Caja Clara dark accent */
+  --ref-orange-500: #ee7b30; /* logo orange */
+  --ref-orange-700: #a84a10;
+  --ref-orange-900: #3a1d08;
+
+  /* Paper: the libreta's sheet. */
+  --ref-paper-50: #fefbf7; /* logo ground */
+  --ref-paper-100: #f8f2e8;
+  --ref-paper-200: #efe6d6;
+  --ref-paper-300: #e2d6c1;
+
+  /* States (Caja Clara semantics). */
+  --ref-green-100: #dcf1e7;
+  --ref-green-300: #7fc8a3;
+  --ref-green-600: #30795a;
+  --ref-green-900: #13392a;
+  --ref-red-100: #fbe3e3;
+  --ref-red-300: #e8a0a0;
+  --ref-red-600: #c23b3b;
+  --ref-red-900: #4a2020;
+  --ref-amber-100: #fcefcf;
+  --ref-amber-300: #eac377;
+  --ref-amber-700: #8a5a00;
+  --ref-amber-900: #4a3a12;
+  --ref-blue-300: #8cc3da;
+  --ref-blue-600: #3b82a0;
+}

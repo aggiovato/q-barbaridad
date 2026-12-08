@@ -1,0 +1,25 @@
+{
+  "name": "@qb/ui",
+  "private": true,
+  "type": "module",
+  "exports": {
+    "./styles.css": "./src/styles/index.css",
+    "./components": "./src/components/index.ts",
+    "./meta-colors": "./src/styles/meta-colors.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@fontsource/barlow": "5.3.1",
+    "lucide-react": "^1.88.0"
+  },
+  "peerDependencies": {
+    "react": "^19.3.1"
+  },
+  "devDependencies": {
+    "@types/react": "^19.3.0",
+    "react": "^19.3.1",
+    "typescript": "7.0.2"
+  }
+}

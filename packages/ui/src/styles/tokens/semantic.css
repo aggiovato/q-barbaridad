@@ -1,0 +1,107 @@
+/*
+ * Layer 2 · Semantic roles: the contract components use. Light and dark live in one declaration
+ * through `light-dark()`; `color-scheme` on <html> picks the side. `data-theme="light|dark"`
+ * forces one, otherwise the system preference rules.
+ */
+:root {
+  color-scheme: light dark;
+
+  /* Grounds: a soft canvas, white cards on it, tinted wells for product art. */
+  --color-canvas: light-dark(#f3f5f4, var(--ref-teal-990));
+  --color-surface: light-dark(#ffffff, var(--ref-teal-950));
+  --color-surface-raised: light-dark(#ffffff, var(--ref-teal-900));
+  /* Deep enough to read as mint against the grey canvas (teal-50 alone matched its lightness);
+     ink-muted on it stays ≥ 4.5:1 (4.96). */
+  --color-well: light-dark(
+    color-mix(in oklab, var(--ref-teal-100) 65%, var(--ref-teal-50)),
+    color-mix(in oklab, var(--ref-teal-400) 10%, var(--ref-teal-950))
+  );
+  --color-chrome: light-dark(var(--ref-teal-700), var(--ref-teal-990));
+  --color-on-chrome: light-dark(var(--ref-teal-100), var(--ref-teal-200));
+  --color-on-chrome-strong: light-dark(#ffffff, var(--ref-paper-50));
+  --color-promo-on-chrome: light-dark(var(--ref-orange-300), var(--ref-orange-400));
+
+  /* Lines */
+  --color-line: light-dark(#e3e9e6, color-mix(in oklab, var(--ref-paper-50) 12%, transparent));
+  --color-line-strong: light-dark(
+    var(--ref-teal-200),
+    color-mix(in oklab, var(--ref-paper-50) 26%, transparent)
+  );
+  /* Boundaries of inputs, selects and chips: at least 3:1 on surface and canvas (WCAG 1.4.11). */
+  --color-line-control: light-dark(
+    #738d86,
+    color-mix(in oklab, var(--ref-paper-50) 45%, transparent)
+  );
+
+  /* Ink */
+  --color-ink: light-dark(var(--ref-teal-800), var(--ref-paper-100));
+  --color-ink-strong: light-dark(var(--ref-teal-700), var(--ref-paper-50));
+  --color-ink-muted: light-dark(#4f6a66, #a9c2bb);
+  --color-ink-faint: light-dark(#5b706c, #8aa59e);
+
+  /* Teal: actions, selection, focus points. */
+  --color-accent: light-dark(var(--ref-teal-500), var(--ref-teal-400));
+  --color-accent-hover: light-dark(var(--ref-teal-600), var(--ref-teal-300));
+  --color-on-accent: light-dark(#ffffff, var(--ref-teal-990));
+  --color-accent-soft: light-dark(
+    var(--ref-teal-50),
+    color-mix(in oklab, var(--ref-teal-400) 16%, transparent)
+  );
+  --color-accent-text: light-dark(var(--ref-teal-600), var(--ref-teal-300));
+
+  /* Orange: offers, the order button, the order number. */
+  --color-promo: light-dark(var(--ref-orange-500), var(--ref-orange-400));
+  --color-promo-hover: light-dark(#e26d22, var(--ref-orange-300));
+  --color-on-promo: var(--ref-orange-900);
+  --color-promo-soft: light-dark(
+    var(--ref-orange-100),
+    color-mix(in oklab, var(--ref-orange-400) 16%, transparent)
+  );
+  --color-promo-text: light-dark(var(--ref-orange-700), var(--ref-orange-300));
+  --color-on-promo-muted: light-dark(#5a2d0c, var(--ref-orange-900));
+
+  /* States */
+  --color-success: light-dark(var(--ref-green-600), var(--ref-green-300));
+  --color-success-soft: light-dark(var(--ref-green-100), var(--ref-green-900));
+  --color-danger: light-dark(var(--ref-red-600), var(--ref-red-300));
+  --color-danger-soft: light-dark(var(--ref-red-100), var(--ref-red-900));
+  --color-warning: light-dark(var(--ref-amber-700), var(--ref-amber-300));
+  --color-warning-soft: light-dark(var(--ref-amber-100), var(--ref-amber-900));
+  --color-info: light-dark(var(--ref-blue-600), var(--ref-blue-300));
+
+  /*
+   * Focus: a deep teal-ink ring with a halo, set apart from teal fills (actions, selection) and
+   * from orange (offers, the order). On chrome surfaces the pair flips (see base.css).
+   */
+  --color-focus: light-dark(var(--ref-teal-900), var(--ref-paper-50));
+  --color-focus-halo: light-dark(#ffffff, var(--ref-teal-990));
+  --color-shade: light-dark(
+    color-mix(in oklab, var(--ref-teal-950) 12%, transparent),
+    color-mix(in oklab, #000 45%, transparent)
+  );
+  /* Packshot outline: half the art is white or cream and melts into the mint well without it. */
+  --color-art-edge: light-dark(
+    color-mix(in oklab, var(--ref-teal-950) 30%, transparent),
+    color-mix(in oklab, #000 55%, transparent)
+  );
+  --color-scrim: color-mix(in oklab, var(--ref-teal-990) 55%, transparent);
+
+  /* Size, radius, motion roles */
+  --control: var(--ref-line);
+  --radius-control: 0.75rem;
+  --radius-card: 0.875rem;
+  --radius-panel: 1.25rem;
+  --duration-quick: var(--ref-duration-quick);
+  --duration-base: var(--ref-duration-base);
+  --duration-slow: var(--ref-duration-slow);
+  --ease-out: var(--ref-ease-out);
+  --ease-drop: var(--ref-ease-drop);
+}
+
+:root[data-theme='light'] {
+  color-scheme: light;
+}
+
+:root[data-theme='dark'] {
+  color-scheme: dark;
+}

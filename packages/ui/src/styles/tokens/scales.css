@@ -1,0 +1,13 @@
+/* Layer 1 · Scales: control size and motion. */
+:root {
+  /* One control is 44 px tall: the minimum touch target for buttons, inputs and steppers. */
+  --ref-line: 2.75rem;
+
+  --ref-duration-quick: 120ms;
+  --ref-duration-base: 200ms;
+  --ref-duration-slow: 320ms;
+  /* Confident arrivals. */
+  --ref-ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  /* Things that fall into the basket: start slow, land fast. */
+  --ref-ease-drop: cubic-bezier(0.45, 0, 0.8, 0.35);
+}
