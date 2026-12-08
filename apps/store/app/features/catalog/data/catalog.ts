@@ -284,6 +284,38 @@ export function findProducts({
   return [...found].sort(sorters[sort]);
 }
 
+/** A way out of an empty result, with how many products it leads to. */
+export interface Rescue {
+  /** What it drops: the filters, or the category the search ran in. */
+  kind: 'filters' | 'category';
+  to: string;
+  count: number;
+}
+
+/** The way out of an empty result that keeps the most of what was asked: drop the filters, then
+ * the category. Null when neither finds anything. */
+export function rescueFor(
+  category: string | undefined,
+  q: string,
+  filtered: boolean,
+): Rescue | null {
+  const search = q ? `?q=${encodeURIComponent(q)}` : '';
+  if (filtered) {
+    const count = findProducts({ category, q }).length;
+    if (count)
+      return {
+        kind: 'filters',
+        to: `/catalogo${category ? `/${category}` : ''}${search}`,
+        count,
+      };
+  }
+  if (category && q) {
+    const count = findProducts({ q }).length;
+    if (count) return { kind: 'category', to: `/catalogo${search}`, count };
+  }
+  return null;
+}
+
 export const offers = () => PRODUCTS.filter((product) => isOffer(product) && product.stock > 0);
 export const popular = () => PRODUCTS.filter((product) => product.popular && product.stock > 0);
 

@@ -16,6 +16,8 @@ export {
   offers,
   popular,
   related,
+  rescueFor,
+  type Rescue,
   type Category,
   type Product,
   type ProductQuery,
@@ -23,7 +25,7 @@ export {
 } from './data/catalog';
 export { CategoryMenu } from './components/CategoryMenu';
 export { CategoryTiles } from './components/CategoryTiles';
-export { NoResults, type Rescue } from './components/NoResults';
+export { NoResults } from './components/NoResults';
 export { Price } from './components/Price';
 export { ProductCard, type ProductAction } from './components/ProductCard';
 export { ProductGrid } from './components/ProductGrid';
