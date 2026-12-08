@@ -1,0 +1,104 @@
+import { ViewTransition } from 'react';
+import {
+  isRouteErrorResponse,
+  useLocation,
+  Links,
+  Meta,
+  Outlet,
+  Scripts,
+  ScrollRestoration,
+} from 'react-router';
+import { META_THEME_COLOR } from '@qb/ui/meta-colors';
+import { EmptyState } from './components/EmptyState';
+import { SiteFooter } from './components/layout/SiteFooter';
+import { SiteHeader } from './components/layout/SiteHeader';
+import { UtilityBar } from './components/layout/UtilityBar';
+import { MobileOrderBar, OrderToast } from './features/order';
+
+import type { Route } from './+types/root';
+import './app.css';
+
+export const links: Route.LinksFunction = () => [
+  { rel: 'icon', href: '/favicon.svg', type: 'image/svg+xml' },
+];
+
+export function Layout({ children }: { children: React.ReactNode }) {
+  return (
+    // Light only for now: the owner switched dark mode off until it is reviewed. `data-theme`
+    // pins the tokens to their light side whatever the system preference.
+    <html lang="es" data-theme="light">
+      <head>
+        <meta charSet="utf-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+        <meta name="theme-color" content={META_THEME_COLOR.light} />
+        <Meta />
+        <Links />
+      </head>
+      <body className="flex flex-col">
+        {children}
+        <ScrollRestoration />
+        <Scripts />
+      </body>
+    </html>
+  );
+}
+
+/** The store chrome around every page, error pages included. */
+function Shell({ children }: { children: React.ReactNode }) {
+  const { pathname } = useLocation();
+  return (
+    <>
+      <a
+        href="#contenido"
+        className="sr-only z-50 rounded-control bg-surface px-4 py-2 font-semibold focus:not-sr-only focus:fixed focus:top-2 focus:left-2"
+      >
+        Saltar al contenido
+      </a>
+      <UtilityBar />
+      <SiteHeader />
+      {/*
+        A new page (pathname) swaps in with a short fade and rise (base.css); the header and awning
+        stay still, and named pieces inside (side columns, product art) keep their own continuity.
+        Keyed enter/exit rather than `update`: filters (search params), prefetch links and other
+        updates inside the page must not replay the page entrance.
+      */}
+      <ViewTransition key={pathname} default="none" enter="page-swap" exit="page-swap">
+        <main id="contenido" className="flex-1 px-4 pt-12 sm:px-6 sm:pt-14 xl:px-8">
+          {children}
+        </main>
+      </ViewTransition>
+      <SiteFooter />
+      <MobileOrderBar />
+      <OrderToast />
+    </>
+  );
+}
+
+export default function App() {
+  return (
+    <Shell>
+      <Outlet />
+    </Shell>
+  );
+}
+
+export function ErrorBoundary({ error }: Route.ErrorBoundaryProps) {
+  const message = '¡Qué barbaridad!';
+  let details = 'Algo salió mal. Vuelve a intentarlo en un momento.';
+  if (isRouteErrorResponse(error) && error.status === 404) {
+    details = 'Esta página no existe o se ha movido.';
+  } else if (import.meta.env.DEV && error instanceof Error) {
+    details = error.message;
+  }
+  return (
+    <Shell>
+      <EmptyState
+        title={message}
+        action={{ to: '/catalogo', label: 'Ir al catálogo' }}
+        className="mx-auto max-w-xl"
+      >
+        {details}
+      </EmptyState>
+    </Shell>
+  );
+}
