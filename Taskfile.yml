@@ -1,0 +1,80 @@
+version: '3'
+
+# Each entry lands with the pnpm script it calls. `task` alone lists them.
+tasks:
+  default:
+    cmds: [task --list]
+    silent: true
+  setup:
+    desc: Install locked dependencies (also installs the git hooks)
+    cmds: [pnpm install --frozen-lockfile]
+  dev:store:
+    desc: Store (landing + catalog) dev server on http://localhost:5173, workerd runtime
+    cmds: [pnpm dev:store]
+  dev:erp:
+    desc: ERP dev server on http://localhost:5174 (the PWA service worker only runs in preview)
+    cmds: [pnpm --filter erp dev --port 5174]
+  preview:store:
+    desc: Build the store and serve the production build as Cloudflare would on http://localhost:4173
+    cmds: [pnpm --filter store build, pnpm --filter store exec vite preview --port 4173]
+  preview:erp:
+    desc: Build the ERP and serve it with its service worker (offline install) on http://localhost:4174
+    cmds: [pnpm --filter erp build, pnpm --filter erp preview --port 4174]
+  fmt:
+    desc: Format with Prettier
+    cmds: [pnpm format]
+  fmt-check:
+    desc: Check formatting
+    cmds: [pnpm format:check]
+  typecheck:
+    desc: TypeScript in every package and app
+    cmds: [pnpm typecheck]
+  tokens:
+    desc: No raw colours or primitives outside packages/ui/src/styles
+    cmds: [pnpm check:tokens]
+  lint:
+    desc: Static checks (typecheck + tokens; ESLint joins later)
+    cmds:
+      - task: typecheck
+      - task: tokens
+  unit:
+    desc: Unit tests (Vitest) across the workspace
+    cmds: [pnpm test]
+  unit:watch:
+    desc: Unit tests in watch mode
+    cmds: [pnpm exec vitest]
+  build:
+    desc: Production build of every app
+    run: once
+    cmds: [pnpm build]
+  e2e:
+    desc: Playwright on the store's production build, desktop and Pixel 7 (needs `pnpm exec playwright install chromium` once)
+    cmds:
+      - task: build
+      - pnpm test:e2e -- {{.CLI_ARGS}}
+  e2e:ui:
+    desc: Build, then Playwright UI mode to run and replay each flow
+    cmds:
+      - task: build
+      - pnpm test:e2e:ui -- {{.CLI_ARGS}}
+  e2e:headed:
+    desc: 'Build, then watch the flows in a visible browser, one at a time (task e2e:headed -- --project=mobile)'
+    cmds:
+      - task: build
+      - pnpm test:e2e:headed -- {{.CLI_ARGS}}
+  shots:
+    desc: Impeccable screenshots of the running store (dev:store) at desktop, tablet and phone into .impeccable/review/
+    cmds:
+      - '"$HOME/.claude/plugins/cache/impeccable/impeccable/4.13.1/skills/impeccable/scripts/impeccable" shot {{.URL | default "http://localhost:5173/"}} --viewport 1440x900,820x1180,375x812 --out .impeccable/review/light'
+  check:
+    desc: Full verification, CI order
+    cmds:
+      - task: fmt-check
+      - task: lint
+      - task: unit
+      - task: e2e
+  ci:
+    desc: Clean install and full verification
+    cmds:
+      - task: setup
+      - task: check

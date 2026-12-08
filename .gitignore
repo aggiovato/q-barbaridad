@@ -1,0 +1,54 @@
+# Dependencies and builds
+node_modules/
+dist/
+build/
+.react-router/
+*.tsbuildinfo
+apps/*/dev-dist/
+
+# Cloudflare local state and secrets
+.wrangler/
+.dev.vars*
+.env
+.env.*
+!.env.example
+
+# Tool caches
+.eslintcache
+.vite/
+
+# Tests and coverage
+coverage/
+test-results/
+playwright-report/
+blob-report/
+playwright/.cache/
+
+# Local-only documentation (specs, brand references, notes)
+docs/
+
+# Impeccable runtime, at the root and inside each app (surface briefs, config and the DESIGN.md
+# sidecar are versioned). `**/` because a pattern with an inner slash only matches at the root.
+**/.impeccable/review/
+**/.impeccable/questions/
+**/.impeccable/mocks/
+**/.impeccable/build/
+**/.impeccable/live/
+**/.impeccable/critique/
+**/.impeccable/reference/
+**/.impeccable/config.local.json
+
+# Claude Code local settings
+.claude/settings.local.json
+.claude/scheduled_tasks.lock
+.claude/worktrees/
+CLAUDE.local.md
+
+# Editors and OS
+.idea/
+*.swp
+.DS_Store
+Thumbs.db
+*.log
+*.local
+.task/

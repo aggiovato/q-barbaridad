@@ -1,0 +1,8 @@
+packages:
+  - apps/*
+  - packages/*
+
+# workerd downloads the platform binary and esbuild builds native bindings.
+allowBuilds:
+  esbuild: true
+  workerd: true

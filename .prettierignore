@@ -1,0 +1,8 @@
+pnpm-lock.yaml
+**/build/
+**/dist/
+**/.react-router/
+apps/store/worker-configuration.d.ts
+.claude/skills/
+.impeccable/
+docs/brand/
