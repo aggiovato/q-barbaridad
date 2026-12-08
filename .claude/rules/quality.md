@@ -11,5 +11,7 @@
 - Prettier (single quotes, trailing commas, width 100). ESLint with zero warnings, type-aware rules,
   `jsx-a11y` and `eslint-plugin-boundaries` for the dependency table in `CLAUDE.md` (to set up).
 - `pnpm check:tokens` rejects raw colours outside `packages/ui/src/styles/`.
-- Budgets (store, per route, gzip): JS ≤ 120 kB first load, CSS ≤ 15 kB, fonts latin only. Measure
-  before raising one.
+- Budgets (store, per route, gzip): JS ≤ 140 kB first load, CSS ≤ 15 kB, fonts latin only; checked
+  by `e2e/budgets.spec.ts` on the production build. React 19.3, react-dom and React Router 8 alone
+  are about 108 kB, so the store's own code has about 30 kB (raised from 120 kB once measured, in
+  December 2026: 134 kB). Measure before raising one.

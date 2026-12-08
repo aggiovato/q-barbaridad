@@ -39,6 +39,12 @@ number, WhatsApp contact). Web successor of the Android app Caja Clara
 
 A change is not done until `task check` is green.
 
+CI (`.github/workflows/`): `ci.yml` is the one entry. It works out which apps a change touches
+(`scripts/affected.mjs`: an app's own files, a package it imports, or a root config) and calls only
+their workflows (`store.yml`, `erp.yml`); format, tokens, commit messages and the packages' tests
+always run. Its final job, **CI**, is the single required check. Actions are pinned by SHA
+(Dependabot moves them); the Playwright image tag follows the locked `@playwright/test`.
+
 ## Git
 
 - Remote (to create) `git@github-aggiovato:aggiovato/q-barbaridad.git` (SSH alias for the

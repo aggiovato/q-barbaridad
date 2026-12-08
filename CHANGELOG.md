@@ -46,6 +46,11 @@ All notable changes are recorded here. Versions follow SemVer; releases are PRs 
 
 ### Changed
 
+- CI on GitHub Actions: one entry (`ci.yml`) that runs only the apps a change touches (their own
+  files, a package they import or a root config), through `store.yml` and `erp.yml`; format,
+  tokens, commit messages and the packages' tests always run; a final **CI** job is the single
+  required check. First-load budgets per store route are now tested (JS ≤ 140 kB, CSS ≤ 15 kB
+  gzip). Dependabot weekly, actions pinned by SHA.
 - Store architecture: each feature exposes a public `index.ts`; `order` depends on `catalog` and
   never the other way round (the add controls moved to `order`; product cards take their action
   as a slot). The order store has no provider: slice hooks over `useSyncExternalStore`
