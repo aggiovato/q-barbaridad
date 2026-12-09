@@ -35,7 +35,11 @@ beforeEach(() => {
 const run = (sql: string) => () => db.exec(sql);
 
 describe('migrations', () => {
-  it('create the settings row and the order counter', () => {
+  it('create the settings row and the order and till counters', () => {
+    expect(db.prepare('SELECT name, value FROM counters ORDER BY name').all()).toEqual([
+      { name: 'order', value: 0 },
+      { name: 'till', value: 0 },
+    ]);
     expect(db.prepare('SELECT id, time_zone, order_hold_minutes FROM settings').all()).toEqual([
       { id: 1, time_zone: 'America/Havana', order_hold_minutes: 180 },
     ]);
@@ -45,6 +49,10 @@ describe('migrations', () => {
         .prepare("UPDATE counters SET value = value + 1 WHERE name = 'order' RETURNING value")
         .get(),
     ).toEqual({ value: 1 });
+  });
+
+  it('start every product with no field edited yet', () => {
+    expect(db.prepare('SELECT field_times FROM products').get()).toEqual({ field_times: '{}' });
   });
 
   it('refuse values the domain does not know', () => {
