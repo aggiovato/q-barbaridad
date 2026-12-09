@@ -9,12 +9,15 @@ import { ordersController } from './features/orders/orders.controller';
 import { syncController } from './features/sync/sync.controller';
 import { errorResponse } from './lib/errors';
 
-/** Only the ERP's origins may call it from a browser with the session cookie. */
-const erpOnly: MiddlewareHandler<AppEnv> = async (c, next) => {
+/**
+ * Only the ERP's origins may call it from a browser with the session cookie. The CORS middleware's
+ * answer is returned: for a preflight it is the whole response (204), never reaching a route.
+ */
+const erpOnly: MiddlewareHandler<AppEnv> = (c, next) => {
   const origins = c.env.ALLOWED_ORIGINS.split(',')
     .map((origin) => origin.trim())
     .filter(Boolean);
-  await cors({ origin: origins, credentials: true })(c, async () => {
+  return cors({ origin: origins, credentials: true })(c, async () => {
     await csrf({ origin: origins })(c, next);
   });
 };
