@@ -46,6 +46,9 @@ All notable changes are recorded here. Versions follow SemVer; releases are PRs 
 
 ### Changed
 
+- The store deploys to Cloudflare Workers from CI: a preview per PR and production on `main`,
+  always the build e2e tested, then checked live. It asks search engines not to index it while
+  the catalog is a demo.
 - Supply chain: Dependabot waits 7 days for a release, pnpm resolves none younger than a day,
   `@types/node` stays on the Node major in use, and commitlint skips the bot's commits.
 - Store tests: unit tests for the catalog search, filters, sorting and rescue links, the basket

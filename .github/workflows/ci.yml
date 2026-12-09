@@ -9,8 +9,9 @@ name: CI
 #   erp       → erp.yml: types, unit tests and the PWA build
 #   ci        → the one check branch protection requires: green when every job that ran passed
 #               (a skipped app counts as passed), red if any failed or was cancelled
-# It holds no secrets; delivery (Cloudflare) arrives with the first deploy and will publish the
-# builds these jobs tested, never one built on its own.
+#   deploy    → only once CI is green and the store was checked: deploy-store.yml publishes the
+#               very build e2e tested, a pr-N preview for a PR and production for main
+# Only the deploy job sees secrets (Cloudflare); every check runs without them.
 on:
   pull_request:
     types: [opened, synchronize, reopened, ready_for_review]
@@ -93,3 +94,22 @@ jobs:
           case " $RESULTS " in
             *" failure "* | *" cancelled "*) echo "::error::A CI job failed or was cancelled."; exit 1 ;;
           esac
+
+  deploy:
+    name: Deploy the store
+    needs: [ci, store]
+    if: >-
+      !cancelled() && needs.ci.result == 'success' && needs.store.result == 'success' &&
+      (github.event_name == 'pull_request' || github.ref == 'refs/heads/main')
+    permissions:
+      contents: read
+      pull-requests: write
+    uses: ./.github/workflows/deploy-store.yml
+    with:
+      environment: ${{ github.event_name == 'pull_request' && 'preview' || 'production' }}
+      pr-number: ${{ github.event.pull_request.number || 0 }}
+      # Cloudflare keeps at most 100 characters: the PR, or main and its commit.
+      message: >-
+        ${{ github.event_name == 'pull_request' && format('PR #{0} at {1}', github.event.pull_request.number,
+        github.event.pull_request.head.sha) || format('main at {0}', github.sha) }}
+    secrets: inherit
