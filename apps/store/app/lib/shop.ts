@@ -9,3 +9,11 @@ export const SHOP: { address: string | null; hours: string | null; whatsapp: str
 };
 
 export const PENDING = 'por confirmar';
+
+/**
+ * Whether search engines may index the store. False while the catalog and prices are examples
+ * and reservations reach nobody: a neighbour must not find a demo and take it for the shop. The
+ * page says so (`<meta name="robots">`) and so does every response the Worker renders
+ * (`X-Robots-Tag`). Turn it on when the catalog comes from the ERP.
+ */
+export const INDEXABLE = false;

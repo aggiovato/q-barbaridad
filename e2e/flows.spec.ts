@@ -192,3 +192,9 @@ test.describe('order lookup', () => {
     await expect(page.getByRole('heading', { name: 'Consultar mi pedido' })).toBeVisible();
   });
 });
+
+test('the demo store asks search engines not to index it', async ({ page }) => {
+  const response = await page.goto('/catalogo');
+  expect(response?.headers()['x-robots-tag']).toBe('noindex, nofollow');
+  await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', 'noindex, nofollow');
+});

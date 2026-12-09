@@ -44,6 +44,10 @@ CI (`.github/workflows/`): `ci.yml` is the one entry. It works out which apps a 
 their workflows (`store.yml`, `erp.yml`); format, tokens, commit messages and the packages' tests
 always run. Its final job, **CI**, is the single required check. Actions are pinned by SHA
 (Dependabot moves them); the Playwright image tag follows the locked `@playwright/test`.
+Delivery: once **CI** is green, `deploy-store.yml` publishes the tested store build to Cloudflare
+Workers (`qb-store`): a `pr-N` preview linked in each PR, production on `main`. Secrets:
+`CLOUDFLARE_API_TOKEN` (Workers Scripts: Edit), `CLOUDFLARE_ACCOUNT_ID`. While the catalog is a
+demo the store is `noindex` (`INDEXABLE` in `apps/store/app/lib/shop.ts`).
 `main` is protected: changes arrive by PR and merge only with **CI** green. Dependabot proposes
 releases at least 7 days old and pnpm resolves none younger than a day (`minimumReleaseAge`);
 squash-merge its PRs with a header-only message.

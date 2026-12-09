@@ -9,6 +9,7 @@ import {
   ScrollRestoration,
 } from 'react-router';
 import { META_THEME_COLOR } from '@qb/ui/meta-colors';
+import { INDEXABLE } from './lib/shop';
 import { EmptyState } from './components/EmptyState';
 import { SiteFooter } from './components/layout/SiteFooter';
 import { SiteHeader } from './components/layout/SiteHeader';
@@ -31,6 +32,7 @@ export function Layout({ children }: { children: React.ReactNode }) {
         <meta charSet="utf-8" />
         <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
         <meta name="theme-color" content={META_THEME_COLOR.light} />
+        {!INDEXABLE && <meta name="robots" content="noindex, nofollow" />}
         <Meta />
         <Links />
       </head>

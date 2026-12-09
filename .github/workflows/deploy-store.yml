@@ -1,0 +1,129 @@
+name: Deploy the store
+
+# Publishes the store build that this CI run just tested (its `store-build` artifact: build/ and
+# the .wrangler/deploy redirect to build/server/wrangler.json), never one built here.
+#   preview    (a PR)   → a version of qb-store uploaded, not deployed: served only at its alias
+#                          pr-N-qb-store.<account>.workers.dev, linked in the PR
+#   production (main)   → `wrangler deploy`: the live qb-store Worker
+# Then the URL must answer the home page, marked noindex while the catalog is a demo. Without
+# the Cloudflare secrets (Dependabot's PRs, a fork) the job skips with a notice.
+# Secrets: CLOUDFLARE_API_TOKEN (Workers Scripts: Edit) and CLOUDFLARE_ACCOUNT_ID.
+on:
+  workflow_call:
+    inputs:
+      environment:
+        description: preview or production
+        type: string
+        required: true
+      pr-number:
+        description: The PR a preview belongs to; 0 otherwise
+        type: number
+        default: 0
+      message:
+        description: What Cloudflare records with the version
+        type: string
+        required: true
+
+permissions:
+  contents: read
+
+jobs:
+  deploy:
+    name: Deploy (${{ inputs.environment }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    # A newer push replaces a preview's deploy; production always runs to the end, in order.
+    concurrency:
+      group: deploy-store-${{ inputs.environment }}-${{ inputs.pr-number }}
+      cancel-in-progress: ${{ inputs.environment == 'preview' }}
+    environment:
+      name: ${{ inputs.environment }}
+      url: ${{ steps.deploy.outputs.url }}
+    permissions:
+      contents: read
+      pull-requests: write
+    env:
+      ENVIRONMENT: ${{ inputs.environment }}
+      PR_NUMBER: ${{ inputs.pr-number }}
+      MESSAGE: ${{ inputs.message }}
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+      WRANGLER_SEND_METRICS: 'false'
+    steps:
+      - name: Check credentials
+        id: creds
+        run: |
+          if [ -n "$CLOUDFLARE_API_TOKEN" ] && [ -n "$CLOUDFLARE_ACCOUNT_ID" ]; then
+            echo "ok=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "::notice::Cloudflare secrets are not available to this run; skipping the deploy."
+          fi
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        if: steps.creds.outputs.ok == 'true'
+      # Wrangler at the locked version (the store's devDependencies), as in development.
+      - uses: ./.github/actions/setup
+        if: steps.creds.outputs.ok == 'true'
+        with:
+          task: 'false'
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        if: steps.creds.outputs.ok == 'true'
+        with:
+          name: store-build
+          path: apps/store/
+      - name: Deploy
+        id: deploy
+        if: steps.creds.outputs.ok == 'true'
+        working-directory: apps/store
+        run: |
+          set -o pipefail
+          wrangler=(pnpm exec wrangler)
+          if [ "$ENVIRONMENT" = "production" ]; then
+            "${wrangler[@]}" deploy --message "$MESSAGE" | tee deploy.log
+            url=$(grep -oE 'https://qb-store\.[a-z0-9-]+\.workers\.dev' deploy.log | head -1)
+          else
+            alias="pr-$PR_NUMBER"
+            # Versions exist only for a Worker that exists: the first production deploy (main)
+            # creates qb-store, and previews start from then on.
+            if ! "${wrangler[@]}" versions upload --preview-alias "$alias" --message "$MESSAGE" \
+              2>&1 | tee deploy.log; then
+              if grep -q 'Worker that does not yet exist' deploy.log; then
+                echo "::warning::qb-store does not exist yet; the first deploy of main creates it."
+                echo "No preview: qb-store is created by the first deploy of main." >> "$GITHUB_STEP_SUMMARY"
+                exit 0
+              fi
+              exit 1
+            fi
+            url=$(grep -oE "https://$alias-qb-store\.[a-z0-9-]+\.workers\.dev" deploy.log | head -1)
+          fi
+          if [ -z "$url" ]; then
+            echo "::error::No URL in wrangler's output."; exit 1
+          fi
+          echo "url=$url" >> "$GITHUB_OUTPUT"
+          echo "Deployed ($ENVIRONMENT): $url" >> "$GITHUB_STEP_SUMMARY"
+      - name: Check the deployed store
+        if: steps.deploy.outputs.url != ''
+        env:
+          URL: ${{ steps.deploy.outputs.url }}
+        run: |
+          # A new workers.dev host can take a moment to answer.
+          for _ in $(seq 24); do
+            if curl -fsS -D headers.txt -o home.html "$URL/"; then
+              grep -qi '^x-robots-tag: noindex' headers.txt \
+                || { echo "::error::$URL/ is not marked noindex."; exit 1; }
+              grep -q 'Q’Barbaridad' home.html \
+                || { echo "::error::$URL/ does not render the store."; exit 1; }
+              echo "The store answers at $URL" >> "$GITHUB_STEP_SUMMARY"; exit 0
+            fi
+            sleep 5
+          done
+          echo "::error::$URL/ did not answer."; exit 1
+      - name: Link the preview in the PR
+        if: steps.deploy.outputs.url != '' && inputs.environment == 'preview'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          URL: ${{ steps.deploy.outputs.url }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          body="Store preview: $URL (commit ${HEAD_SHA::7}, after types, unit tests, build and e2e passed)"
+          gh pr comment "$PR_NUMBER" --repo "$GITHUB_REPOSITORY" --edit-last --body "$body" \
+            || gh pr comment "$PR_NUMBER" --repo "$GITHUB_REPOSITORY" --body "$body"
