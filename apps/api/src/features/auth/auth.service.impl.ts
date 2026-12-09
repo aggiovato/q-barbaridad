@@ -1,7 +1,6 @@
-import { LOGIN_ITERATIONS, type Me } from '@qb/contracts';
+import { LOGIN_ITERATIONS, uuidv7, type Me } from '@qb/contracts';
 import { fromBase64, hmac, randomToken, sameText, sha256 } from '../../lib/crypto';
 import { AppError } from '../../lib/errors';
-import { uuidv7 } from '../../lib/uuid';
 import {
   FAILED_LOGINS_PER_IP,
   FAILED_LOGINS_PER_USER,

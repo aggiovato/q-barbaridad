@@ -11,7 +11,7 @@ import {
 } from '@qb/domain';
 import type { SessionUser } from '../auth/auth.types';
 import { ChangedEntity } from '../../lib/change-log';
-import { uuidv7 } from '../../lib/uuid';
+import { uuidv7 } from '@qb/contracts';
 import { Rejection } from './push.rejection';
 import { closingFromSummary } from './till-summary';
 import type {

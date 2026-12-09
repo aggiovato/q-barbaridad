@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest';
-import { BusinessDayCode, Money, Quantity } from './primitives';
+import { BusinessDayCode, Id, Money, Quantity } from './primitives';
 import { OrderLookup, PlaceOrder } from './store';
 import { Command, PullResponse, PushRequest } from './sync';
+import { uuidv7 } from './uuid';
 
 const ID = '019afb3c-7d10-7a2b-9c3d-4e5f60718293';
 const OTHER = '019afb3c-7d10-7a2b-9c3d-4e5f60718294';
@@ -154,5 +155,14 @@ describe('pull', () => {
         changes: { products: [{ ...product, unit: 'oz' }] },
       }).success,
     ).toBe(false);
+  });
+});
+
+describe('uuidv7', () => {
+  it('makes ids the contracts accept, in time order', () => {
+    const first = uuidv7(1_796_838_227_339);
+    const later = uuidv7(1_796_838_227_340);
+    expect(Id.safeParse(first).success).toBe(true);
+    expect(first < later).toBe(true);
   });
 });

@@ -238,6 +238,8 @@ export const PullResponse = z.object({
 });
 
 export type Command = z.infer<typeof Command>;
+/** A command as a device writes it, before parsing brands its numbers. */
+export type CommandInput = z.input<typeof Command>;
 export type CommandType = Command['type'];
 export type PushRequest = z.infer<typeof PushRequest>;
 export type CommandResult = z.infer<typeof CommandResult>;

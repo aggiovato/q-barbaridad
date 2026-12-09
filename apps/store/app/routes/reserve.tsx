@@ -1,10 +1,9 @@
 import { useState, type FormEvent } from 'react';
 import { useNavigate } from 'react-router';
-import { Button, cn, panelClass } from '@qb/ui/components';
+import { Button, cn, panelClass, TextField } from '@qb/ui/components';
 import { Breadcrumbs } from '../components/layout/Breadcrumbs';
 import {
   EmptyBasket,
-  Field,
   LineSummary,
   OrderTotals,
   clearOrder,
@@ -83,8 +82,8 @@ export default function Reserve() {
           <p className="text-ink-muted">
             Solo necesitamos saber quién recoge. No hace falta cuenta y pagas en la tienda.
           </p>
-          <Field label="Nombre" name="name" autoComplete="name" error={errors.name} />
-          <Field
+          <TextField label="Nombre" name="name" autoComplete="name" error={errors.name} />
+          <TextField
             label="Teléfono móvil"
             name="phone"
             type="tel"
@@ -93,7 +92,7 @@ export default function Reserve() {
             hint="Por ejemplo 5123 4567. Te escribimos por WhatsApp si hay algún cambio."
             error={errors.phone}
           />
-          <Field label="Nota (opcional)" name="note" hint="Por ejemplo, a qué hora pasas." />
+          <TextField label="Nota (opcional)" name="note" hint="Por ejemplo, a qué hora pasas." />
           <Button type="submit" size="lg" disabled={placed} className="w-full sm:w-auto">
             Confirmar reserva
           </Button>

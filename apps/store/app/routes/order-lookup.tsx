@@ -2,8 +2,8 @@ import { useState, type FormEvent } from 'react';
 import { ChevronRight } from 'lucide-react';
 import { Link, useNavigate } from 'react-router';
 import { normalizeOrderCode } from '@qb/domain';
-import { Button, panelClass } from '@qb/ui/components';
-import { Field, useReservations } from '../features/order';
+import { Button, panelClass, TextField } from '@qb/ui/components';
+import { useReservations } from '../features/order';
 import { pageTitle } from '../lib/page-title';
 import { countProducts } from '../lib/plural';
 import type { Route } from './+types/order-lookup';
@@ -43,7 +43,7 @@ export default function OrderLookup() {
           onSubmit={onSubmit}
           className="mt-6 grid gap-3 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-start"
         >
-          <Field
+          <TextField
             label="Número de pedido"
             name="numero"
             autoComplete="off"

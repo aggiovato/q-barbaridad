@@ -1,0 +1,41 @@
+import type { Command, CommandResult, Me, PullResponse } from '@qb/contracts';
+
+/** The rows a device keeps, exactly as a pull gives them. */
+type Changes = Required<PullResponse['changes']>;
+export type CategoryRow = Changes['categories'][number];
+export type ProductRow = Changes['products'][number];
+export type UserRow = Changes['users'][number];
+export type OrderRow = Changes['orders'][number];
+export type SaleRow = Changes['sales'][number];
+export type CashDayRow = Changes['cashDays'][number];
+export type SettingsRow = Changes['settings'];
+
+/** A command waiting to reach the server, in the order it was recorded. */
+export interface OutboxEntry {
+  /** Its place in the queue; Dexie numbers it. */
+  seq?: number;
+  command: Command;
+}
+
+/** A command the server refused for good, kept so the owner sees what did not count and why. */
+export interface RejectedCommand {
+  id: string;
+  command: Command;
+  code: Extract<CommandResult, { status: 'rejected' }>['code'];
+  message: string;
+  /** When the server refused it (ms). */
+  at: number;
+}
+
+/** Small facts about this device's copy, one row each. */
+export type MetaEntry =
+  /** Who signed in on this device last: their data is what the tables hold. */
+  | { key: 'session'; value: Me }
+  /** The cursor of the last pull. */
+  | { key: 'cursor'; value: number }
+  /** When the last sync finished (ms). */
+  | { key: 'lastSyncAt'; value: number }
+  | { key: 'settings'; value: SettingsRow };
+
+export type MetaKey = MetaEntry['key'];
+export type MetaValue<K extends MetaKey> = Extract<MetaEntry, { key: K }>['value'];

@@ -1,7 +1,6 @@
 import { CheckCircle2, Clock, Info, MapPin, MessageCircle } from 'lucide-react';
 import { Link, useSearchParams } from 'react-router';
-import { Badge, buttonClass, cn, panelClass } from '@qb/ui/components';
-import { EmptyState } from '../components/EmptyState';
+import { Badge, buttonClass, cn, EmptyState, panelClass } from '@qb/ui/components';
 import {
   LineSummary,
   ORDERS_ARE_DEMO,
@@ -33,7 +32,11 @@ export default function Order({ params }: Route.ComponentProps) {
     return (
       <EmptyState
         title={`No encontramos el pedido ${params.numero}`}
-        action={{ to: '/pedido', label: 'Probar otro número' }}
+        action={
+          <Link to="/pedido" className={buttonClass('primary', 'lg')}>
+            Probar otro número
+          </Link>
+        }
         className="mx-auto max-w-lg"
       >
         Revisa el número. Por ahora solo puedes consultar pedidos hechos desde este dispositivo.

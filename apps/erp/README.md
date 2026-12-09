@@ -1,32 +1,34 @@
-# React + TypeScript + Vite
+# ERP (Gestión)
 
-This template provides a minimal setup to get React working in Vite with HMR and some Oxlint rules.
+The shop's back office: an installable, offline-first PWA for the owner and the assistant.
+React 19, Vite, React Router (declarative), Dexie, `vite-plugin-pwa`.
 
-Currently, two official plugins are available:
-
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
-
-## React Compiler
-
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
-
-## Expanding the Oxlint configuration
-
-If you are developing a production application, we recommend enabling type-aware lint rules by installing `tsrs` and editing `.oxlintrc.json`:
-
-```json
-{
-  "$schema": "./node_modules/oxlint/configuration_schema.json",
-  "plugins": ["react", "typescript", "oxc"],
-  "options": {
-    "typeAware": true
-  },
-  "rules": {
-    "react/rules-of-hooks": "error",
-    "react/only-export-components": ["warn", { "allowConstantExport": true }]
-  }
-}
+```sh
+task dev        # store, ERP (http://localhost:5174) and API together
+task dev:seed   # demo catalogue and the two local users (see apps/api/scripts/seed-dev.mjs)
 ```
 
-See the [Oxlint rules documentation](https://oxc.rs/docs/guide/usage/linter/rules) for the full list of rules and categories.
+`VITE_API_URL` overrides the API's origin (by default the local one in development).
+
+## Layout
+
+```
+src/
+  main.tsx            reads the stored session, then renders
+  app/                router, shell/ (header, side panel, tab bar, update prompt), screens/
+  components/         pieces screens share (page header, titled panel)
+  db/                 Dexie: the device's copy of the shop, the outbox, meta (session, cursor)
+  lib/                API client, device id, page titles
+  features/
+    auth/             sign-in (PBKDF2 on the device), session store, sign-out
+    sync/             outbox, push then pull, status store and component
+  test/               a fake API for specs
+```
+
+- Screens read Dexie with `useLiveQuery`; a write changes Dexie and queues its command
+  (`recordCommand`) in one transaction. Only `api/` folders call the network.
+- Shared client state is a feature store (`useSyncExternalStore`, no provider).
+- `auth` and `sync` never import each other: `app/` wires them (sync runs while signed in; a
+  refused session ends it).
+- Signing out empties the device, so it is refused while changes wait to be sent. Signing in as
+  someone else is refused while the previous person's changes wait.

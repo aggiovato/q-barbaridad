@@ -1,4 +1,5 @@
-import { EmptyState } from '../../../components/EmptyState';
+import { Link } from 'react-router';
+import { buttonClass, EmptyState } from '@qb/ui/components';
 
 export interface EmptyBasketProps {
   /** `h1` where it is the whole page (reserve), `h2` under the page's own heading (basket). */
@@ -12,7 +13,11 @@ export function EmptyBasket({ level = 'h1', className }: EmptyBasketProps) {
     <EmptyState
       level={level}
       title="Tu cesta está vacía"
-      action={{ to: '/catalogo', label: 'Ir al catálogo' }}
+      action={
+        <Link to="/catalogo" className={buttonClass('primary', 'lg')}>
+          Ir al catálogo
+        </Link>
+      }
       className={className}
       art={
         <img

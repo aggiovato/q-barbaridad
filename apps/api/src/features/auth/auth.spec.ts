@@ -42,6 +42,22 @@ async function login(password = PASSWORD, username = 'Dueno') {
 
 const cookieOf = (response: Response) => response.headers.get('Set-Cookie')?.split(';')[0] ?? '';
 
+describe('the ERP origin', () => {
+  it('passes the browser preflight, so the ERP can send JSON with its cookie', async () => {
+    const response = await api.call('/auth/challenge', {
+      method: 'OPTIONS',
+      headers: {
+        ...ORIGIN,
+        'Access-Control-Request-Method': 'POST',
+        'Access-Control-Request-Headers': 'content-type',
+      },
+    });
+    expect(response.status).toBe(204);
+    expect(response.headers.get('Access-Control-Allow-Origin')).toBe(ORIGIN.Origin);
+    expect(response.headers.get('Access-Control-Allow-Credentials')).toBe('true');
+  });
+});
+
 describe('sign-in', () => {
   it('gives the salt to derive with, and a stable one for usernames that do not exist', async () => {
     expect(await challengeFor('dueno')).toEqual({ salt: SALT, iterations: LOGIN_ITERATIONS });

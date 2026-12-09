@@ -1,4 +1,7 @@
-/** UUID v7: a millisecond timestamp then random bits, so ids sort by creation time. */
+/**
+ * Ids are UUID v7, made where the fact is recorded (a device offline, the server): a millisecond
+ * timestamp then random bits, so they never collide and sort by creation time. `Id` checks them.
+ */
 export function uuidv7(now = Date.now()): string {
   const bytes = crypto.getRandomValues(new Uint8Array(16));
   const time = BigInt(now);

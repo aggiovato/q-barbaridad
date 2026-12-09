@@ -1,8 +1,7 @@
 import { useId } from 'react';
 import { SearchX } from 'lucide-react';
 import { Link } from 'react-router';
-import { buttonClass, panelClass, cn } from '@qb/ui/components';
-import { plural } from '../../../lib/plural';
+import { buttonClass, panelClass, cn, plural } from '@qb/ui/components';
 import type { Rescue } from '../data/catalog';
 
 const RESCUE = {

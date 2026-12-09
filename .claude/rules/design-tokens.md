@@ -22,8 +22,9 @@ Adapted from super3t. Three layers, so a change of look is a token edit, never a
   (`pnpm check:tokens`). A one-off arbitrary value must still be built from roles
   (`bg-[color-mix(in_oklab,var(--color-on-chrome)_8%,transparent)]`).
 - Theme: `color-scheme` on `<html>`; `data-theme="light|dark"` forces one, otherwise the system
-  decides. **The store is light only for now** (`data-theme="light"` in its root, no toggle); keep
-  both sides of each role valid for when dark returns.
+  decides. **The store is light only for now** (`data-theme="light"` in its root, no toggle). The
+  ERP follows the system and offers `ThemeToggle` (system, light, dark) in «Más», so both sides
+  of each role must stay valid.
 - Focus: one ring everywhere, `--color-focus` (deep teal ink) with `--color-focus-halo`, flipped
   to white on `bg-chrome`. Composite controls use the `focus-ring` utility on the part that should
   carry it (`has-[a:focus-visible]:focus-ring`). Never orange (that is offers and the order) and
