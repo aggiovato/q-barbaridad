@@ -40,3 +40,17 @@ export function formatMoney(amount: Cents, options: FormatMoneyOptions = {}): st
   const sign = negative ? '-' : '';
   return `${sign}${grouped}${decimals}${withCode ? ` ${CURRENCY_CODE}` : ''}`;
 }
+
+/**
+ * Reads an amount of pesos typed by people: `500`, `1.870` (dots group thousands), `1870,50` or
+ * `12.5` (comma, or a dot followed by one or two digits, marks the cents). Returns undefined for
+ * anything else, negatives and empty text included.
+ */
+export function parseMoney(input: string): Cents | undefined {
+  let text = input.trim().replace(/\s/g, '');
+  if (/^\d{1,3}(\.\d{3})+(,\d{1,2})?$/.test(text)) text = text.replaceAll('.', '');
+  const match = /^(\d+)(?:[.,](\d{1,2}))?$/.exec(text);
+  if (!match) return undefined;
+  const [, pesos = '0', rest = ''] = match;
+  return cents(Number(pesos) * 100 + Number(rest.padEnd(2, '0')));
+}
