@@ -66,7 +66,7 @@ export async function startApi() {
     await env.DB.batch([
       ...TABLES.map((table) => env.DB.prepare(`DELETE FROM ${table}`)),
       env.DB.prepare('INSERT INTO settings (id) VALUES (1)'),
-      env.DB.prepare("INSERT INTO counters (name, value) VALUES ('order', 0)"),
+      env.DB.prepare("INSERT INTO counters (name, value) VALUES ('order', 0), ('till', 0)"),
     ]);
   }
 

@@ -3,8 +3,14 @@ import type { Database } from './db';
 
 /** What devices are told to pull again. Values match the `entity` column of `change_log`. */
 export const ChangedEntity = {
-  Order: 'order',
+  Category: 'category',
   Product: 'product',
+  User: 'user',
+  Order: 'order',
+  Sale: 'sale',
+  /** A till session; its id is the business day (YYYYMMDD). */
+  CashDay: 'cash_day',
+  Settings: 'settings',
 } as const;
 export type ChangedEntity = (typeof ChangedEntity)[keyof typeof ChangedEntity];
 

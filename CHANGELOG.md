@@ -57,6 +57,16 @@ All notable changes are recorded here. Versions follow SemVer; releases are PRs 
   store's endpoints: the catalogue, placing an order (numbered, its goods reserved atomically, the
   last unit to one order only, safe to resend) and looking it up with the link secret or the
   phone's last digits. A cron expires held orders and frees their goods. Tested against a local D1.
+- API sync for the ERP: `POST /sync/push` applies a device's outbox in order (sales at the price
+  charged, voids, purchases with averaged costs, stock counts and waste, products created and
+  edited, the till's movements and counts, online orders collected as sales). A resent command
+  gets its stored result; a refused one says why, for good; a push lands whole or not at all,
+  and retries when another device wrote what it read. Stock and the till are rebuilt from their
+  facts, so a count or a sale that syncs late lands where it happened; product edits merge field
+  by field, the latest winning. `GET /sync/pull` brings a first snapshot, then what changed, a
+  page at a time; costs, users and the till reach only the owner.
+- `@qb/domain`: a till count is a timed fact like a stock count (the till holds the latest count
+  plus what moved after it), so a sale made after a count is never lost from the day's close.
 - `@qb/db`: the D1 schema in Drizzle (users and sessions, catalogue, stock and cash movements,
   sales, purchases, online orders, settings, sync log) with CHECKs that mirror the domain rules,
   and its first migrations, tested on SQLite. `@qb/contracts`: Zod schemas for sign-in, the

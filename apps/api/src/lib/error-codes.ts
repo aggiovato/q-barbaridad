@@ -8,10 +8,14 @@ export const ERROR_STATUS = {
   invalid_json: 400,
   signed_out: 401,
   wrong_credentials: 401,
+  /** The session belongs to another device than the one the request names. */
+  wrong_device: 403,
   order_not_found: 404,
   short: 409,
   option_unavailable: 422,
   too_many_attempts: 429,
+  /** Other writes kept getting in the way; nothing was applied, the device retries later. */
+  sync_busy: 503,
 } as const satisfies Record<string, ContentfulStatusCode>;
 
 export type AppErrorCode = keyof typeof ERROR_STATUS;

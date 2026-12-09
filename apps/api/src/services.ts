@@ -8,6 +8,12 @@ import { createCatalogService } from './features/catalog/catalog.service.impl';
 import { createD1OrdersRepository } from './features/orders/orders.repository.d1';
 import type { OrdersService } from './features/orders/orders.service';
 import { createOrdersService } from './features/orders/orders.service.impl';
+import { createD1PullRepository } from './features/sync/pull.repository.d1';
+import type { PullService } from './features/sync/pull.service';
+import { createPullService } from './features/sync/pull.service.impl';
+import { createD1PushRepository } from './features/sync/push.repository.d1';
+import type { PushService } from './features/sync/push.service';
+import { createPushService } from './features/sync/push.service.impl';
 import { systemClock, type Clock } from './lib/clock';
 import { database } from './lib/db';
 import { createD1RateLimiter } from './lib/rate-limit/rate-limiter.d1';
@@ -17,6 +23,8 @@ export interface Services {
   auth: AuthService;
   catalog: CatalogService;
   orders: OrdersService;
+  push: PushService;
+  pull: PullService;
   limiter: RateLimiter;
 }
 
@@ -37,6 +45,8 @@ export function services(env: Bindings, clock: Clock = systemClock): Services {
     }),
     catalog: createCatalogService({ catalog: createD1CatalogRepository(db) }),
     orders: createOrdersService({ orders: createD1OrdersRepository(db), limiter, clock }),
+    push: createPushService({ pushes: createD1PushRepository(db), clock }),
+    pull: createPullService({ pulls: createD1PullRepository(db), clock }),
     limiter,
   };
 }

@@ -157,8 +157,18 @@ features/<feature>/
   <f>.constants.ts           limits, lifetimes, cache policies
   <f>.mappers.ts             records → contract responses, when there are several
   <f>.spec.ts                the feature's endpoints against a local D1 (`test/harness.ts`)
-lib/                         errors and their status table, clock, crypto, db, rate limiter, uuid
+lib/                         errors and their status table, clock, crypto, db, rate limiter, uuid,
+                             batch reads and guards
 ```
+
+A feature with more than one use case names each file by it: `sync` has `push.*` and `pull.*`,
+one controller, and `apply/` with one file of command appliers per area. Never name a module
+`*.sql.ts`: Wrangler loads an import ending in `.sql` as a text module.
+
+D1 has no interactive transactions. A use case reads in one or two batches (`readBatch`; a batch
+counts as one of the 50 queries a free-plan request may make), decides in memory, and writes in
+one batch whose conditional updates are followed by `abortUnlessChanged`: if something changed
+since it was read, nothing is written and the use case reads again.
 
 Controllers and the cron get services from `services(env)` and see only their interfaces; a
 service depends on repository interfaces, never on D1. A new storage (Dexie in the ERP, another
