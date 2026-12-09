@@ -18,7 +18,8 @@
     "test": "vitest run",
     "test:e2e": "playwright test",
     "test:e2e:ui": "playwright test --ui",
-    "test:e2e:headed": "playwright test --headed --workers=1"
+    "test:e2e:headed": "playwright test --headed --workers=1",
+    "lint": "oxlint --deny-warnings apps packages e2e scripts"
   },
   "devDependencies": {
     "@axe-core/playwright": "^4.14.1",
@@ -32,6 +33,7 @@
     "happy-dom": "^21.0.4",
     "husky": "^9.1.7",
     "lint-staged": "^17.7.0",
+    "oxlint": "1.97.0",
     "prettier": "^3.10.2",
     "typescript": "7.0.2",
     "vitest": "^5.1.2"

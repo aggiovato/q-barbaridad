@@ -21,6 +21,8 @@ export function useFocusSwap<T extends HTMLElement>(key: unknown) {
     const active = document.activeElement;
     if (active !== document.body && !root.contains(active)) return;
     root.querySelector<HTMLElement>(`[data-part="${part}"]`)?.focus();
+    // `key` is the trigger, not an input: the work runs only once the control has swapped.
+    // oxlint-disable-next-line react/exhaustive-effect-dependencies
   }, [key]);
 
   return {

@@ -2,13 +2,14 @@ import { ViewTransition } from 'react';
 import { Store } from 'lucide-react';
 import { data } from 'react-router';
 import { OfferTag, ProductArt, cn, panelClass } from '@qb/ui/components';
-import { formatMoney, subtractCents } from '@qb/domain';
+import { subtractCents } from '@qb/domain';
 import { Breadcrumbs } from '../components/layout/Breadcrumbs';
 import { ShopColumns } from '../components/layout/ShopColumns';
 import { Price, Shelf, getCategory, getProduct, offerPercent, related } from '../features/catalog';
 import { AddToOrder, BuyBox, ProductBuyBar, StockBadge } from '../features/order';
 import { pageTitle } from '../lib/page-title';
 import type { Route } from './+types/product';
+import { formatPrice } from '../lib/money';
 
 export function loader({ params }: Route.LoaderArgs) {
   const product = getProduct(params.slug);
@@ -71,8 +72,7 @@ export default function ProductPage({ loaderData }: Route.ComponentProps) {
             <Price price={product.price} listPrice={product.listPrice} size="lg" />
             {product.listPrice && (
               <p className="mt-2.5 inline-flex rounded-full bg-promo-soft px-3 py-1 font-semibold text-promo-text">
-                Ahorras{' '}
-                {formatMoney(subtractCents(product.listPrice, product.price), { compact: true })}
+                Ahorras {formatPrice(subtractCents(product.listPrice, product.price))}
               </p>
             )}
           </div>

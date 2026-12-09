@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react';
+import { useState } from 'react';
 import { Minus, Plus } from 'lucide-react';
 import { cn } from '../lib/cn';
 
@@ -28,11 +28,13 @@ export function Stepper({
   stretch = false,
   className,
 }: StepperProps) {
-  const previous = useRef(value);
-  const direction = value > previous.current ? 'up' : value < previous.current ? 'down' : null;
-  useEffect(() => {
-    previous.current = value;
-  }, [value]);
+  // The roll's direction, adjusted during render when the value changes (no effect, no ref).
+  const [previous, setPrevious] = useState(value);
+  const [direction, setDirection] = useState<'up' | 'down' | null>(null);
+  if (value !== previous) {
+    setPrevious(value);
+    setDirection(value > previous ? 'up' : 'down');
+  }
 
   const cell = cn(
     'grid shrink-0 place-items-center rounded-control transition-[background-color,color,transform] duration-150 motion-safe:active:scale-90 disabled:cursor-not-allowed disabled:opacity-35 disabled:active:scale-100',

@@ -52,18 +52,21 @@ function useHydrated() {
   );
 }
 
+const COARSE = '(pointer: coarse)';
+
+function subscribeCoarse(listener: () => void) {
+  const query = matchMedia(COARSE);
+  query.addEventListener('change', listener);
+  return () => query.removeEventListener('change', listener);
+}
+
 /** Touch-first devices keep the native picker. */
-function useCoarsePointer(hydrated: boolean) {
-  const [coarse, setCoarse] = useState(false);
-  useEffect(() => {
-    if (!hydrated) return;
-    const query = matchMedia('(pointer: coarse)');
-    setCoarse(query.matches);
-    const update = () => setCoarse(query.matches);
-    query.addEventListener('change', update);
-    return () => query.removeEventListener('change', update);
-  }, [hydrated]);
-  return coarse;
+function useCoarsePointer() {
+  return useSyncExternalStore(
+    subscribeCoarse,
+    () => matchMedia(COARSE).matches,
+    () => false,
+  );
 }
 
 export function Select({
@@ -79,7 +82,7 @@ export function Select({
 }: SelectProps) {
   const id = useId();
   const hydrated = useHydrated();
-  const coarse = useCoarsePointer(hydrated);
+  const coarse = useCoarsePointer();
   const [open, setOpen] = useState(false);
   const selectedIndex = Math.max(
     0,

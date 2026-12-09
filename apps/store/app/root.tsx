@@ -15,7 +15,6 @@ import { SiteFooter } from './components/layout/SiteFooter';
 import { SiteHeader } from './components/layout/SiteHeader';
 import { UtilityBar } from './components/layout/UtilityBar';
 import { MobileOrderBar, OrderToast } from './features/order';
-
 import type { Route } from './+types/root';
 import './app.css';
 
@@ -85,7 +84,6 @@ export default function App() {
 }
 
 export function ErrorBoundary({ error }: Route.ErrorBoundaryProps) {
-  const message = '¡Qué barbaridad!';
   let details = 'Algo salió mal. Vuelve a intentarlo en un momento.';
   if (isRouteErrorResponse(error) && error.status === 404) {
     details = 'Esta página no existe o se ha movido.';
@@ -95,7 +93,7 @@ export function ErrorBoundary({ error }: Route.ErrorBoundaryProps) {
   return (
     <Shell>
       <EmptyState
-        title={message}
+        title="¡Qué barbaridad!"
         action={{ to: '/catalogo', label: 'Ir al catálogo' }}
         className="mx-auto max-w-xl"
       >

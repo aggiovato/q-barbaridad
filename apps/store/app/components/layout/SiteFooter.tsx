@@ -1,6 +1,6 @@
 import { Link } from 'react-router';
 import { Logo } from '@qb/ui/components';
-import { PENDING, SHOP } from '../../lib/shop';
+import { PENDING, SHOP, WHATSAPP } from '../../lib/shop';
 
 /** Footer: brand, store links and shop facts. Facts the owner has not supplied stay pending. */
 export function SiteFooter() {
@@ -52,9 +52,7 @@ export function SiteFooter() {
                 Cómo funciona
               </Link>
             </li>
-            <li className="flex min-h-10 items-center">
-              WhatsApp: {SHOP.whatsapp ?? `número ${PENDING}`}
-            </li>
+            <li className="flex min-h-10 items-center">{WHATSAPP}</li>
           </ul>
         </div>
         <div>

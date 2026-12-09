@@ -46,7 +46,7 @@ jobs:
         run: node scripts/affected.mjs "$BASE" | tee -a "$GITHUB_OUTPUT"
 
   workspace:
-    name: Format, tokens, commits & packages
+    name: Format, lint, tokens, commits & packages
     runs-on: ubuntu-latest
     timeout-minutes: 10
     if: github.event_name == 'push' || !github.event.pull_request.draft
@@ -56,6 +56,7 @@ jobs:
           fetch-depth: 0
       - uses: ./.github/actions/setup
       - run: task fmt-check
+      - run: task oxlint
       - run: task tokens
       # The commit-msg hook can be skipped locally; here every commit of the PR is checked.
       - name: Commit messages

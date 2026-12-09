@@ -14,7 +14,7 @@ import {
 } from '../features/catalog';
 import { AddToOrder } from '../features/order';
 import { pageTitle } from '../lib/page-title';
-import { plural } from '../lib/plural';
+import { countProducts } from '../lib/plural';
 import type { Route } from './+types/catalog';
 
 const SORTS: Array<{ value: SortKey; label: string }> = [
@@ -82,7 +82,7 @@ export default function Catalog({ loaderData }: Route.ComponentProps) {
     : onlyOffers
       ? 'Ofertas de la semana'
       : (category?.name ?? 'Todo el catálogo');
-  const count = plural(products.length, 'producto', 'productos');
+  const count = countProducts(products.length);
 
   return (
     <ShopColumns>

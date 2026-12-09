@@ -46,6 +46,11 @@ All notable changes are recorded here. Versions follow SemVer; releases are PRs 
 
 ### Changed
 
+- Lint with Oxlint in `task lint`, CI and pre-commit: React hooks and React Compiler rules,
+  jsx-a11y and imports, zero warnings (typescript-eslint cannot run on TypeScript 7).
+- Store: «Reservar pedido» with an empty basket shows the same empty basket as the cart
+  (`EmptyBasket`); prices, counts, the WhatsApp line and a line's art are each written once
+  (`formatPrice`, `countItems`, `countProducts`, `WHATSAPP`, `LineArt`).
 - The store lives at https://qb-store.aggiovato.dev (PR previews stay on workers.dev); its hashed
   assets are cached for a year.
 - The store deploys to Cloudflare Workers from CI: a preview per PR and production on `main`,
@@ -76,6 +81,8 @@ All notable changes are recorded here. Versions follow SemVer; releases are PRs 
 
 ### Fixed
 
+- Hooks: `Stepper`'s direction is derived during render (no ref read in render), `Select` and
+  `ThemeToggle` no longer set state in an effect, and «Añadido» cancels its pending frame.
 - On phones the first product added did not fly into the basket: the basket bar mounts with it
   and was not there yet. The flight now waits a frame and aims where the bar comes to rest.
 - The awning showed hairlines on phones (fractional pixel ratios): it is drawn without a pattern

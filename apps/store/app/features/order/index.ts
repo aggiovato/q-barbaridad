@@ -23,6 +23,7 @@ export {
 } from './order-store';
 export { AddToOrder } from './components/AddToOrder';
 export { BuyBox } from './components/BuyBox';
+export { EmptyBasket } from './components/EmptyBasket';
 export { Field } from './components/Field';
 export { LineSummary } from './components/LineSummary';
 export { MobileOrderBar } from './components/MobileOrderBar';

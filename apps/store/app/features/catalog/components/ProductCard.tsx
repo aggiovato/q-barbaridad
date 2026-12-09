@@ -21,13 +21,11 @@ export interface ProductCardProps {
 }
 
 /**
- * A product in a grid. Fixed rows keep every card in a row the same height whatever its state:
- * art, two lines of name, unit/stock, price (struck list price beside it), the add control.
- * The whole card is clickable through the name link's stretched hit area; the add control sits
- * above it. The art carries a view-transition name (`art-<slug>`) so it morphs into the product page;
- * a page must not show the same product twice.
- * The link prefetches the product page on intent (hover, focus or touch). `action` fills the
- * last row, the same height in every card.
+ * A product in a grid. Fixed rows (art, two lines of name, unit and stock, price, `action`) keep
+ * every card in a row the same height whatever its state. The name's link stretches over the
+ * whole card and prefetches the product page on intent; the action sits above it. The art is the
+ * view transition `art-<slug>` that morphs into the product page, so a page must not show the
+ * same product twice.
  */
 export function ProductCard({ product, action: Action }: ProductCardProps) {
   const percent = offerPercent(product);

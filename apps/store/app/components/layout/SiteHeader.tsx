@@ -7,7 +7,7 @@ import { SearchForm } from './SearchForm';
  * Store header: logo, search, offers and the order button, then the logo's awning as the
  * storefront edge. From 1280 px it sits on the same three columns as the page below (categories ·
  * content · order), so the search lines up with the products and the order button with «Tu
- * pedido». On phones the search drops to its own row.
+ * cesta». On phones the search drops to its own row.
  */
 export function SiteHeader() {
   const { pathname } = useLocation();

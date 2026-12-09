@@ -10,6 +10,9 @@ export const SHOP: { address: string | null; hours: string | null; whatsapp: str
 
 export const PENDING = 'por confirmar';
 
+/** How the footer and the help card name the WhatsApp line. */
+export const WHATSAPP = `WhatsApp: ${SHOP.whatsapp ?? `número ${PENDING}`}`;
+
 /**
  * Whether search engines may index the store. False while the catalog and prices are examples
  * and reservations reach nobody: a neighbour must not find a demo and take it for the shop. The

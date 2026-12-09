@@ -2,7 +2,7 @@ import { useId } from 'react';
 import { Store } from 'lucide-react';
 import { Link } from 'react-router';
 import { buttonClass, cn, panelClass } from '@qb/ui/components';
-import { plural } from '../../../lib/plural';
+import { countItems } from '../../../lib/plural';
 import { useOrderLines, useOrderSummary } from '../order-store';
 import { OrderLineRow } from './OrderLineRow';
 import { OrderTotals } from './OrderTotals';
@@ -33,7 +33,7 @@ export function OrderPanel() {
             empty ? 'bg-canvas text-ink-muted' : 'bg-promo text-on-promo',
           )}
         >
-          {plural(items, 'artículo', 'artículos')}
+          {countItems(items)}
         </span>
       </header>
       {empty ? (

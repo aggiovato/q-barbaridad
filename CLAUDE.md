@@ -30,7 +30,7 @@ number, WhatsApp contact). Web successor of the Android app Caja Clara
 | `task dev:erp`                | ERP dev server, http://localhost:5174                                |
 | `task preview:store` / `:erp` | Production build served locally (4173 / 4174; the ERP with its SW)   |
 | `task fmt` / `task fmt-check` | Prettier write / check                                               |
-| `task lint`                   | Typecheck every package + token check (ESLint joins later)           |
+| `task lint`                   | Oxlint (hooks, a11y), typecheck every package, token check           |
 | `task unit` / `unit:watch`    | Vitest across the workspace                                          |
 | `task build`                  | Production build of every app                                        |
 | `task e2e` (`:ui`, `:headed`) | Playwright on the store build, desktop + Pixel 7, with axe           |
@@ -124,7 +124,8 @@ app/ (store) | src/ (erp)
   `stock`, `cash`, `stats`, `settings`, `auth`, `sync`.
 - Business rules live in `@qb/domain`, not in components. Components render and dispatch.
 - Create a folder only with its first file; split a folder when it stops being easy to scan.
-- Enforced later by `eslint-plugin-boundaries` and `scripts/check-tokens.mjs` (see `quality`).
+- Tokens are enforced by `scripts/check-tokens.mjs`; import boundaries are still to automate (see
+  `quality`).
 
 ### Non-negotiables (from Caja Clara)
 
