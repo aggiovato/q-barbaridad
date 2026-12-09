@@ -4,10 +4,12 @@ name: Deploy the store
 # the .wrangler/deploy redirect to build/server/wrangler.json), never one built here.
 #   preview    (a PR)   → a version of qb-store uploaded, not deployed: served only at its alias
 #                          pr-N-qb-store.<account>.workers.dev, linked in the PR
-#   production (main)   → `wrangler deploy`: the live qb-store Worker
+#   production (main)   → `wrangler deploy`: the live qb-store Worker, on qb-store.aggiovato.dev
+#                          (custom domain from wrangler.jsonc: the token needs the zone too)
 # Then the URL must answer the home page, marked noindex while the catalog is a demo. Without
 # the Cloudflare secrets (Dependabot's PRs, a fork) the job skips with a notice.
-# Secrets: CLOUDFLARE_API_TOKEN (Workers Scripts: Edit) and CLOUDFLARE_ACCOUNT_ID.
+# Secrets: CLOUDFLARE_API_TOKEN (account: Workers Scripts Edit, Account Settings Read; zone
+# aggiovato.dev: Workers Routes Edit) and CLOUDFLARE_ACCOUNT_ID.
 on:
   workflow_call:
     inputs:
@@ -79,7 +81,7 @@ jobs:
           wrangler=(pnpm exec wrangler)
           if [ "$ENVIRONMENT" = "production" ]; then
             "${wrangler[@]}" deploy --message "$MESSAGE" | tee deploy.log
-            url=$(grep -oE 'https://qb-store\.[a-z0-9-]+\.workers\.dev' deploy.log | head -1)
+            url=https://qb-store.aggiovato.dev
           else
             alias="pr-$PR_NUMBER"
             # Versions exist only for a Worker that exists: the first production deploy (main)
@@ -105,7 +107,7 @@ jobs:
         env:
           URL: ${{ steps.deploy.outputs.url }}
         run: |
-          # A new workers.dev host can take a moment to answer.
+          # A new host (a domain's first certificate) can take a couple of minutes to answer.
           for _ in $(seq 24); do
             if curl -fsS -D headers.txt -o home.html "$URL/"; then
               grep -qi '^x-robots-tag: noindex' headers.txt \

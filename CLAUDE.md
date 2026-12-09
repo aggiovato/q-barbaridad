@@ -45,8 +45,11 @@ their workflows (`store.yml`, `erp.yml`); format, tokens, commit messages and th
 always run. Its final job, **CI**, is the single required check. Actions are pinned by SHA
 (Dependabot moves them); the Playwright image tag follows the locked `@playwright/test`.
 Delivery: once **CI** is green, `deploy-store.yml` publishes the tested store build to Cloudflare
-Workers (`qb-store`): a `pr-N` preview linked in each PR, production on `main`. Secrets:
-`CLOUDFLARE_API_TOKEN` (Workers Scripts: Edit), `CLOUDFLARE_ACCOUNT_ID`. While the catalog is a
+Workers (`qb-store`): a `pr-N` preview on workers.dev linked in each PR, production on `main` at
+https://qb-store.aggiovato.dev (custom domain in `apps/store/wrangler.jsonc`). Secrets:
+`CLOUDFLARE_API_TOKEN` (account: Workers Scripts Edit, Account Settings Read; zone aggiovato.dev:
+Workers Routes Edit), `CLOUDFLARE_ACCOUNT_ID`. Hashed `/assets/*` are cached a year
+(`apps/store/public/_headers`). While the catalog is a
 demo the store is `noindex` (`INDEXABLE` in `apps/store/app/lib/shop.ts`).
 `main` is protected: changes arrive by PR and merge only with **CI** green. Dependabot proposes
 releases at least 7 days old and pnpm resolves none younger than a day (`minimumReleaseAge`);
