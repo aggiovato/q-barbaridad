@@ -6,16 +6,35 @@ tasks:
     cmds: [task --list]
     silent: true
   setup:
-    desc: Install locked dependencies (also installs the git hooks)
-    cmds: [pnpm install --frozen-lockfile]
+    desc: 'Install, create local secrets and the local database; safe to repeat (then: task dev)'
+    cmds:
+      - pnpm install --frozen-lockfile
+      - pnpm --filter api dev:vars
+      - task: db:migrate
+  dev:
+    desc: 'Store, ERP and API together, each line prefixed; migrates the local database first'
+    cmds:
+      - task: db:migrate
+      - task --output prefixed dev:apps
+  # No `desc`, so `task --list` hides it; `internal` would stop `task dev` from calling it.
+  dev:apps:
+    deps: [dev:store, dev:erp, dev:api]
+  dev:seed:
+    desc: 'Demo data in the local database: the demo catalogue, stock and two ERP users (see apps/api/scripts/seed-dev.mjs)'
+    cmds:
+      - task: db:migrate
+      - pnpm --filter api db:seed:local
   dev:store:
     desc: Store (landing + catalog) dev server on http://localhost:5173, workerd runtime
+    prefix: tienda
     cmds: [pnpm dev:store]
   dev:erp:
     desc: ERP dev server on http://localhost:5174 (the PWA service worker only runs in preview)
+    prefix: erp
     cmds: [pnpm --filter erp dev --port 5174]
   dev:api:
-    desc: API on http://localhost:8787 against a local D1 (apply migrations first with db:migrate)
+    desc: API on http://localhost:8787 against the local D1
+    prefix: api
     cmds: [pnpm --filter api dev]
   db:migrate:
     desc: Apply the D1 migrations to the local database the API's dev server uses
