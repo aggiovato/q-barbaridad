@@ -1,0 +1,211 @@
+{
+  "categories": [
+    {
+      "slug": "alimentos",
+      "name": "Alimentos",
+      "sort": 0
+    },
+    {
+      "slug": "hogar",
+      "name": "Hogar",
+      "sort": 1
+    },
+    {
+      "slug": "aseo",
+      "name": "Aseo",
+      "sort": 2
+    },
+    {
+      "slug": "papeleria",
+      "name": "Papelería",
+      "sort": 3
+    },
+    {
+      "slug": "mas",
+      "name": "Y mucho más",
+      "sort": 4
+    }
+  ],
+  "products": [
+    {
+      "slug": "arroz",
+      "name": "Arroz",
+      "category": "alimentos",
+      "unit": "lb",
+      "description": "Arroz blanco de grano largo, por libra.",
+      "artKey": "rice",
+      "pricePesos": 260,
+      "offerPricePesos": null,
+      "costPesos": 195,
+      "stock": 40
+    },
+    {
+      "slug": "frijoles-negros",
+      "name": "Frijoles negros",
+      "category": "alimentos",
+      "unit": "lb",
+      "description": "Frijoles negros secos, por libra.",
+      "artKey": "beans",
+      "pricePesos": 420,
+      "offerPricePesos": 380,
+      "costPesos": 315,
+      "stock": 22
+    },
+    {
+      "slug": "aceite-vegetal",
+      "name": "Aceite vegetal",
+      "category": "alimentos",
+      "unit": "u",
+      "description": "Aceite vegetal para cocinar, botella de un litro.",
+      "artKey": "oil",
+      "pricePesos": 950,
+      "offerPricePesos": null,
+      "costPesos": 712,
+      "stock": 6
+    },
+    {
+      "slug": "cafe-molido",
+      "name": "Café molido",
+      "category": "alimentos",
+      "unit": "u",
+      "description": "Café molido, paquete de 250 gramos.",
+      "artKey": "coffee",
+      "pricePesos": 1350,
+      "offerPricePesos": 1200,
+      "costPesos": 1012,
+      "stock": 3
+    },
+    {
+      "slug": "azucar",
+      "name": "Azúcar refino",
+      "category": "alimentos",
+      "unit": "u",
+      "description": "Azúcar refino, bolsa de un kilo.",
+      "artKey": "sugar",
+      "pricePesos": 460,
+      "offerPricePesos": 420,
+      "costPesos": 345,
+      "stock": 18
+    },
+    {
+      "slug": "leche-en-polvo",
+      "name": "Leche en polvo",
+      "category": "alimentos",
+      "unit": "u",
+      "description": "Leche entera en polvo, bolsa de un kilo.",
+      "artKey": "milk-powder",
+      "pricePesos": 2400,
+      "offerPricePesos": null,
+      "costPesos": 1800,
+      "stock": 0
+    },
+    {
+      "slug": "detergente",
+      "name": "Detergente en polvo",
+      "category": "hogar",
+      "unit": "u",
+      "description": "Detergente en polvo para ropa, 500 gramos.",
+      "artKey": "detergent",
+      "pricePesos": 450,
+      "offerPricePesos": null,
+      "costPesos": 338,
+      "stock": 14
+    },
+    {
+      "slug": "lavaplatos",
+      "name": "Lavaplatos",
+      "category": "hogar",
+      "unit": "u",
+      "description": "Lavaplatos líquido, 500 mililitros.",
+      "artKey": "dish-soap",
+      "pricePesos": 420,
+      "offerPricePesos": 380,
+      "costPesos": 315,
+      "stock": 9
+    },
+    {
+      "slug": "fosforos",
+      "name": "Fósforos",
+      "category": "hogar",
+      "unit": "u",
+      "description": "Paquete de diez cajas de fósforos.",
+      "artKey": "matches",
+      "pricePesos": 120,
+      "offerPricePesos": null,
+      "costPesos": 90,
+      "stock": 25
+    },
+    {
+      "slug": "velas",
+      "name": "Velas",
+      "category": "mas",
+      "unit": "u",
+      "description": "Paquete de cuatro velas blancas.",
+      "artKey": "candles",
+      "pricePesos": 240,
+      "offerPricePesos": null,
+      "costPesos": 180,
+      "stock": 0
+    },
+    {
+      "slug": "jabon-de-bano",
+      "name": "Jabón de baño",
+      "category": "aseo",
+      "unit": "u",
+      "description": "Pastilla de jabón de baño.",
+      "artKey": "soap",
+      "pricePesos": 170,
+      "offerPricePesos": 150,
+      "costPesos": 128,
+      "stock": 30
+    },
+    {
+      "slug": "libreta-escolar",
+      "name": "Libreta escolar",
+      "category": "papeleria",
+      "unit": "u",
+      "description": "Libreta de rayas, 100 hojas.",
+      "artKey": "notebook",
+      "pricePesos": 180,
+      "offerPricePesos": null,
+      "costPesos": 135,
+      "stock": 35
+    },
+    {
+      "slug": "lapiz-hb",
+      "name": "Lápiz HB",
+      "category": "papeleria",
+      "unit": "u",
+      "description": "Lápiz de grafito HB.",
+      "artKey": "pencil",
+      "pricePesos": 40,
+      "offerPricePesos": null,
+      "costPesos": 30,
+      "stock": 60
+    },
+    {
+      "slug": "boligrafo-azul",
+      "name": "Bolígrafo azul",
+      "category": "papeleria",
+      "unit": "u",
+      "description": "Bolígrafo de tinta azul.",
+      "artKey": "pen",
+      "pricePesos": 75,
+      "offerPricePesos": 60,
+      "costPesos": 56,
+      "stock": 4
+    },
+    {
+      "slug": "pilas-aa",
+      "name": "Pilas AA",
+      "category": "mas",
+      "unit": "u",
+      "description": "Pareja de pilas alcalinas AA.",
+      "artKey": "batteries",
+      "pricePesos": 340,
+      "offerPricePesos": 300,
+      "costPesos": 255,
+      "stock": 12
+    }
+  ]
+}

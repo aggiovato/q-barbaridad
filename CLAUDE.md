@@ -18,7 +18,8 @@ number, WhatsApp contact). Web successor of the Android app Caja Clara
 ## Environment
 
 - Node `24.22.3` (`.nvmrc`), pnpm 12 workspaces (`pnpm-workspace.yaml`), TypeScript 7, Task v3.
-- `task setup` installs (and the git hooks). `task` alone lists every task.
+- `task setup` installs (and the git hooks), creates the local secrets and database; `task dev`
+  starts everything. `task` alone lists every task.
 - `docs/` is **local only** (gitignored): specs, brand references (`docs/brand/`), notes. Never
   commit it or copy long passages into versioned files; it may be missing in another clone.
 
@@ -26,10 +27,12 @@ number, WhatsApp contact). Web successor of the Android app Caja Clara
 
 | Task                          | What it does                                                         |
 | ----------------------------- | -------------------------------------------------------------------- |
-| `task setup`                  | `pnpm install --frozen-lockfile` (+ husky hooks)                     |
+| `task setup`                  | Install (+ hooks), local `PEPPER` in `.dev.vars`, local D1 migrated  |
+| `task dev`                    | Store, ERP and API together, lines prefixed; migrates the local D1   |
+| `task dev:seed`               | Demo catalogue, stock and two local ERP users in the local D1        |
 | `task dev:store`              | Store dev server, http://localhost:5173 (workerd runtime)            |
 | `task dev:erp`                | ERP dev server, http://localhost:5174                                |
-| `task dev:api`                | API on http://localhost:8787, local D1 (`task db:migrate` first)     |
+| `task dev:api`                | API alone on http://localhost:8787 against the local D1              |
 | `task preview:store` / `:erp` | Production build served locally (4173 / 4174; the ERP with its SW)   |
 | `task fmt` / `task fmt-check` | Prettier write / check                                               |
 | `task lint`                   | Oxlint (hooks, a11y), typecheck every package, token check           |
@@ -55,7 +58,7 @@ Workers Routes Edit), `CLOUDFLARE_ACCOUNT_ID`. Hashed `/assets/*` are cached a y
 demo the store is `noindex` (`INDEXABLE` in `apps/store/app/lib/shop.ts`).
 The API (`qb-api`) is not deployed yet: it needs the D1 database (`wrangler d1 create qb`, its id
 in `apps/api/wrangler.jsonc`) and the `PEPPER` secret, set by the owner; locally,
-`apps/api/.dev.vars` (gitignored) holds `PEPPER=…`. The first owner is created with
+`apps/api/.dev.vars` (gitignored, made by `task setup`) holds a local `PEPPER=…`. The first owner is created with
 `pnpm --filter api user:hash` (password on stdin), which prints the SQL to run with `wrangler d1`.
 `main` is protected: changes arrive by PR and merge only with **CI** green. Dependabot proposes
 releases at least 7 days old and pnpm resolves none younger than a day (`minimumReleaseAge`);
