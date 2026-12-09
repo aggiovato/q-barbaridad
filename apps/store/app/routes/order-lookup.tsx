@@ -1,6 +1,7 @@
 import { useState, type FormEvent } from 'react';
 import { ChevronRight } from 'lucide-react';
 import { Link, useNavigate } from 'react-router';
+import { normalizeOrderCode } from '@qb/domain';
 import { Button, panelClass } from '@qb/ui/components';
 import { Field, useReservations } from '../features/order';
 import { pageTitle } from '../lib/page-title';
@@ -20,9 +21,11 @@ export default function OrderLookup() {
 
   function onSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    const number = String(new FormData(event.currentTarget).get('numero') ?? '').replace(/\D/g, '');
-    if (number.length !== 4) {
-      setError('El número de pedido tiene 4 cifras.');
+    const number = normalizeOrderCode(
+      String(new FormData(event.currentTarget).get('numero') ?? ''),
+    );
+    if (!number) {
+      setError('Escribe el número como aparece al reservar, por ejemplo QB_0001AA.');
       return;
     }
     navigate(`/pedido/${number}`);
@@ -32,7 +35,9 @@ export default function OrderLookup() {
     <div className="mx-auto max-w-lg space-y-6">
       <div className={panelClass('lg')}>
         <h1 className="text-heading font-bold">Consultar mi pedido</h1>
-        <p className="mt-2 text-ink-muted">Escribe el número que recibiste al reservar.</p>
+        <p className="mt-2 text-ink-muted">
+          Escribe el número que recibiste al reservar, como QB_0001AA.
+        </p>
         <form
           noValidate
           onSubmit={onSubmit}
@@ -41,9 +46,10 @@ export default function OrderLookup() {
           <Field
             label="Número de pedido"
             name="numero"
-            inputMode="numeric"
             autoComplete="off"
-            maxLength={4}
+            autoCapitalize="characters"
+            spellCheck={false}
+            maxLength={16}
             error={error}
           />
           {/* Lines up with the input under the field's label. */}
@@ -67,12 +73,15 @@ export default function OrderLookup() {
                   to={`/pedido/${reservation.number}`}
                   className="flex items-center gap-4 rounded-control py-3 hover:bg-canvas"
                 >
-                  <span className="rounded-control bg-promo px-2.5 py-1 font-bold text-on-promo tabular-nums">
-                    {reservation.number}
-                  </span>
-                  <span className="min-w-0 flex-1 text-small text-ink-muted">
-                    {dateFormat.format(new Date(reservation.createdAt))} ·{' '}
-                    {countProducts(reservation.lines.length)}
+                  {/* The code over its date: the longer QB_0001AA codes leave no room beside them on phones. */}
+                  <span className="min-w-0 flex-1">
+                    <span className="inline-block rounded-control bg-promo px-2.5 py-1 font-bold text-on-promo tabular-nums">
+                      {reservation.number}
+                    </span>
+                    <span className="mt-1 block text-small text-ink-muted">
+                      {dateFormat.format(new Date(reservation.createdAt))} ·{' '}
+                      {countProducts(reservation.lines.length)}
+                    </span>
                   </span>
                   <span className="font-semibold tabular-nums">
                     {formatPrice(reservation.total)}

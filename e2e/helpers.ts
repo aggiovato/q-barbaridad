@@ -28,6 +28,6 @@ export async function reserve(page: Page) {
   await page.getByLabel('Nombre').fill('Ana');
   await page.getByLabel('Teléfono móvil').fill('5123 4567');
   await page.getByRole('button', { name: 'Confirmar reserva' }).click();
-  await expect(page).toHaveURL(/\/pedido\/\d{4}\?nuevo=1$/);
+  await expect(page).toHaveURL(/\/pedido\/QB_\d{4}[A-Z]{2}\?nuevo=1$/);
   return new URL(page.url()).pathname.split('/').pop() ?? '';
 }
