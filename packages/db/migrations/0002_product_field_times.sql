@@ -1,0 +1,1 @@
+ALTER TABLE `products` ADD `field_times` text DEFAULT '{}' NOT NULL;

@@ -50,7 +50,20 @@ const ProductFields = z.object({
 });
 
 export const Command = z.discriminatedUnion('type', [
-  command('sale.register', z.object({ saleId: Id, lines: z.array(line).min(1).max(200) })),
+  /**
+   * Each line carries the price the device charged: the money in the till is what the customer
+   * paid, even when the price changed on another device while this one was offline.
+   */
+  command(
+    'sale.register',
+    z.object({
+      saleId: Id,
+      lines: z
+        .array(line.extend({ unitPrice: Amount }))
+        .min(1)
+        .max(200),
+    }),
+  ),
   command('sale.void', z.object({ saleId: Id, reason: Reason })),
   command(
     'purchase.register',
@@ -109,8 +122,11 @@ export const CommandResult = z.discriminatedUnion('status', [
 export const PushResponse = z.object({ results: z.array(CommandResult) });
 
 export const PullRequest = z.object({
-  /** The last change-log sequence this device has; 0 for a first sync. */
-  since: z.int().nonnegative(),
+  /**
+   * The cursor of the device's last pull. Absent on a first sync, which gets a snapshot. A cursor
+   * of 0 is a real one: nothing had changed yet when the device last pulled.
+   */
+  since: z.int().nonnegative().optional(),
   limit: z.int().min(1).max(1000).default(500),
 });
 
@@ -174,7 +190,8 @@ export const SaleRow = z.object({
   soldAt: Instant,
   day: BusinessDayCode,
   total: Amount,
-  cost: Amount,
+  /** At the average cost of the moment; reaches only an owner's device. */
+  cost: Amount.optional(),
   byUser: Id,
   voided: z.object({ reason: z.string(), at: Instant }).nullable(),
   lines: z.array(
@@ -185,6 +202,7 @@ export const SaleRow = z.object({
 export const CashDayRow = z.object({
   day: BusinessDayCode,
   opening: Money,
+  /** What the till should hold now: the latest count plus what moved after it. */
   expected: Money,
   lastCount: Amount.nullable(),
   closedAt: Instant.nullable(),
@@ -223,5 +241,13 @@ export type Command = z.infer<typeof Command>;
 export type CommandType = Command['type'];
 export type PushRequest = z.infer<typeof PushRequest>;
 export type CommandResult = z.infer<typeof CommandResult>;
+export type PushResponse = z.infer<typeof PushResponse>;
+export type PullRequest = z.infer<typeof PullRequest>;
 export type PullResponse = z.infer<typeof PullResponse>;
+export type CategoryRow = z.infer<typeof CategoryRow>;
+export type UserRow = z.infer<typeof UserRow>;
+export type OrderRow = z.infer<typeof OrderRow>;
+export type SaleRow = z.infer<typeof SaleRow>;
+export type CashDayRow = z.infer<typeof CashDayRow>;
+export type SettingsRow = z.infer<typeof SettingsRow>;
 export type ProductRow = z.infer<typeof ProductRow>;

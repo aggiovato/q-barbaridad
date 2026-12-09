@@ -141,6 +141,11 @@ export const products = sqliteTable(
     stockOnHandMilli: integer('stock_on_hand_milli').notNull().default(0),
     /** Projection: what open online orders hold. */
     reservedMilli: integer('reserved_milli').notNull().default(0),
+    /**
+     * JSON: when each editable field was last set, on the editing device's clock. An edit that
+     * arrives late changes only the fields nobody set after it (last writer wins, field by field).
+     */
+    fieldTimes: text('field_times').$type<string>().notNull().default('{}'),
     /** Server version, raised on every change, for sync. */
     rev: integer('rev').notNull().default(0),
     createdAt: at('created_at'),
@@ -508,7 +513,10 @@ export const settings = sqliteTable(
   () => [check('settings_single_row', sql`id = 1`)],
 );
 
-/** Named counters, bumped atomically with UPDATE … RETURNING (online order codes). */
+/**
+ * Named counters, bumped atomically with UPDATE … RETURNING: `order` numbers online orders; `till`
+ * is the till's version, raised by every sync that changes it, so two never fold it at once.
+ */
 export const counters = sqliteTable('counters', {
   name: text('name').primaryKey(),
   value: integer('value').notNull(),

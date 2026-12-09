@@ -1,19 +1,11 @@
 import { counters, customerOrders, orderLines, products, settings } from '@qb/db';
 import { and, eq, inArray, lt, sql } from 'drizzle-orm';
+import { abortUnlessChanged, isGuardFailure } from '../../lib/batch-guard';
 import { ChangedEntity, logChange } from '../../lib/change-log';
 import type { Database } from '../../lib/db';
 import { uuidv7 } from '../../lib/uuid';
 import type { OrdersRepository } from './orders.repository';
 import { EXPIRABLE_STATUSES, ReservationOutcome } from './orders.types';
-
-/**
- * D1 has no interactive transactions, only batches that apply whole or not at all. A reservation
- * is an UPDATE that holds goods only if they are still free, followed by this guard: if the update
- * changed nothing, it inserts a NULL into a NOT NULL column, which aborts the whole batch. It
- * stands in for the row lock a transaction would take.
- */
-const RESERVATION_GUARD = 'reservation_guard';
-const GUARD_FAILURE = 'counters.value';
 
 export function createD1OrdersRepository(db: Database): OrdersRepository {
   return {
@@ -84,7 +76,8 @@ export function createD1OrdersRepository(db: Database): OrdersRepository {
               sql`${products.stockOnHandMilli} - ${products.reservedMilli} >= ${line.qtyMilli}`,
             ),
           ),
-        db.insert(counters).select(sql`SELECT ${RESERVATION_GUARD}, NULL WHERE changes() = 0`),
+        // A reservation holds goods only if they are still free: if not, the batch aborts.
+        abortUnlessChanged(db),
         logChange(db, ChangedEntity.Product, line.productId, now),
       ]);
       try {
@@ -96,7 +89,7 @@ export function createD1OrdersRepository(db: Database): OrdersRepository {
         ]);
         return ReservationOutcome.Saved;
       } catch (error) {
-        if (String(error).includes(GUARD_FAILURE)) return ReservationOutcome.Taken;
+        if (isGuardFailure(error)) return ReservationOutcome.Taken;
         throw error;
       }
     },
