@@ -52,6 +52,11 @@ All notable changes are recorded here. Versions follow SemVer; releases are PRs 
   (`EmptyBasket`); prices, counts, the WhatsApp line and a line's art are each written once
   (`formatPrice`, `countItems`, `countProducts`, `WHATSAPP`, `LineArt`).
 - The logo, favicons and app icons use one orange, `#EE7B30`; the symbol's awning was `#F47A20`.
+- The API (`apps/api`, Hono on Workers, D1): ERP sign-in (PBKDF2 on the device, HMAC with a
+  secret pepper on the server, HttpOnly session cookie, back-off after failed tries) and the
+  store's endpoints: the catalogue, placing an order (numbered, its goods reserved atomically, the
+  last unit to one order only, safe to resend) and looking it up with the link secret or the
+  phone's last digits. A cron expires held orders and frees their goods. Tested against a local D1.
 - `@qb/db`: the D1 schema in Drizzle (users and sessions, catalogue, stock and cash movements,
   sales, purchases, online orders, settings, sync log) with CHECKs that mirror the domain rules,
   and its first migrations, tested on SQLite. `@qb/contracts`: Zod schemas for sign-in, the

@@ -7,6 +7,7 @@ name: CI
 #   store     → store.yml: types, unit tests, production build, then Playwright (desktop and
 #               Pixel 7, axe, budgets) against that very build
 #   erp       → erp.yml: types, unit tests and the PWA build
+#   api       → api.yml: types and endpoint tests against a local D1
 #   ci        → the one check branch protection requires: green when every job that ran passed
 #               (a skipped app counts as passed), red if any failed or was cancelled
 #   deploy    → only once CI is green and the store was checked: deploy-store.yml publishes the
@@ -35,6 +36,7 @@ jobs:
     outputs:
       store: ${{ steps.affected.outputs.store }}
       erp: ${{ steps.affected.outputs.erp }}
+      api: ${{ steps.affected.outputs.api }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -82,11 +84,17 @@ jobs:
     if: needs.changes.outputs.erp == 'true'
     uses: ./.github/workflows/erp.yml
 
+  api:
+    name: API
+    needs: changes
+    if: needs.changes.outputs.api == 'true'
+    uses: ./.github/workflows/api.yml
+
   ci:
     name: CI
     runs-on: ubuntu-latest
     timeout-minutes: 2
-    needs: [changes, workspace, store, erp]
+    needs: [changes, workspace, store, erp, api]
     if: always()
     steps:
       - name: Every job that ran passed

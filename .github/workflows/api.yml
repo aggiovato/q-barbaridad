@@ -1,0 +1,21 @@
+name: API
+
+# The API's gates, called by ci.yml when the API or something it imports changed: types (the API
+# and the packages it imports) and its tests, which run every endpoint against a local D1
+# (Miniflare, through wrangler's getPlatformProxy) with the migrations applied.
+on:
+  workflow_call:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    name: Types & tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: ./.github/actions/setup
+      - run: pnpm --filter "api..." typecheck
+      - run: pnpm exec vitest run apps/api

@@ -1,0 +1,17 @@
+import type { ContentfulStatusCode } from 'hono/utils/http-status';
+
+/**
+ * The API's own error codes and the HTTP status each answers with. Services throw by code and
+ * never think in HTTP; this table is the one place that maps the two.
+ */
+export const ERROR_STATUS = {
+  invalid_json: 400,
+  signed_out: 401,
+  wrong_credentials: 401,
+  order_not_found: 404,
+  short: 409,
+  option_unavailable: 422,
+  too_many_attempts: 429,
+} as const satisfies Record<string, ContentfulStatusCode>;
+
+export type AppErrorCode = keyof typeof ERROR_STATUS;

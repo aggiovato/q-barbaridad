@@ -29,6 +29,7 @@ number, WhatsApp contact). Web successor of the Android app Caja Clara
 | `task setup`                  | `pnpm install --frozen-lockfile` (+ husky hooks)                     |
 | `task dev:store`              | Store dev server, http://localhost:5173 (workerd runtime)            |
 | `task dev:erp`                | ERP dev server, http://localhost:5174                                |
+| `task dev:api`                | API on http://localhost:8787, local D1 (`task db:migrate` first)     |
 | `task preview:store` / `:erp` | Production build served locally (4173 / 4174; the ERP with its SW)   |
 | `task fmt` / `task fmt-check` | Prettier write / check                                               |
 | `task lint`                   | Oxlint (hooks, a11y), typecheck every package, token check           |
@@ -42,7 +43,7 @@ A change is not done until `task check` is green.
 
 CI (`.github/workflows/`): `ci.yml` is the one entry. It works out which apps a change touches
 (`scripts/affected.mjs`: an app's own files, a package it imports, or a root config) and calls only
-their workflows (`store.yml`, `erp.yml`); format, tokens, commit messages and the packages' tests
+their workflows (`store.yml`, `erp.yml`, `api.yml`); format, tokens, commit messages and the packages' tests
 always run. Its final job, **CI**, is the single required check. Actions are pinned by SHA
 (Dependabot moves them); the Playwright image tag follows the locked `@playwright/test`.
 Delivery: once **CI** is green, `deploy-store.yml` publishes the tested store build to Cloudflare
@@ -52,6 +53,10 @@ https://qb-store.aggiovato.dev (custom domain in `apps/store/wrangler.jsonc`). S
 Workers Routes Edit), `CLOUDFLARE_ACCOUNT_ID`. Hashed `/assets/*` are cached a year
 (`apps/store/public/_headers`). While the catalog is a
 demo the store is `noindex` (`INDEXABLE` in `apps/store/app/lib/shop.ts`).
+The API (`qb-api`) is not deployed yet: it needs the D1 database (`wrangler d1 create qb`, its id
+in `apps/api/wrangler.jsonc`) and the `PEPPER` secret, set by the owner; locally,
+`apps/api/.dev.vars` (gitignored) holds `PEPPER=…`. The first owner is created with
+`pnpm --filter api user:hash` (password on stdin), which prints the SQL to run with `wrangler d1`.
 `main` is protected: changes arrive by PR and merge only with **CI** green. Dependabot proposes
 releases at least 7 days old and pnpm resolves none younger than a day (`minimumReleaseAge`);
 squash-merge its PRs with a header-only message.
@@ -82,7 +87,7 @@ squash-merge its PRs with a header-only message.
 apps/
   store/     React Router 8, framework mode, SSR on Workers: landing, catalog, cart, order
   erp/       React 19 + Vite + vite-plugin-pwa: offline-first back office (Dexie + outbox sync)
-  api/       (to come) Hono on Workers, D1 via Drizzle, R2 for product images
+  api/       Hono on Workers, D1 via Drizzle (R2 for product images to come)
 packages/
   ui/        @qb/ui: design tokens (CSS), Tailwind theme, shared React components
   domain/    @qb/domain: pure business rules (Money, margin, stock movements, cash close)
@@ -124,6 +129,30 @@ app/ (store) | src/ (erp)
   (`action={AddToOrder}`, composed by the route). ERP features: `sales`, `products`, `purchases`,
   `stock`, `cash`, `stats`, `settings`, `auth`, `sync`.
 - Business rules live in `@qb/domain`, not in components. Components render and dispatch.
+
+### Inside the API (`apps/api/src`)
+
+```
+index.ts                     Worker entry: fetch → app, scheduled → cron housekeeping
+app.ts                       Hono app: secure headers, CORS + CSRF for the ERP, routes, errors
+services.ts                  composition root: the one place that picks implementations
+features/<feature>/
+  <f>.controller.ts          HTTP only: parse with the contract, call the service, status, headers
+  <f>.service.ts             the service's interface and its dependencies (what it needs)
+  <f>.service.impl.ts        the use cases; never sees HTTP, throws `AppError` by code
+  <f>.repository.ts          the repository's interface, in the feature's own types
+  <f>.repository.d1.ts       its D1 implementation (Drizzle); no rules, only reads and writes
+  <f>.types.ts               records, value types and named values (`as const` objects, not `enum`)
+  <f>.constants.ts           limits, lifetimes, cache policies
+  <f>.mappers.ts             records → contract responses, when there are several
+  <f>.spec.ts                the feature's endpoints against a local D1 (`test/harness.ts`)
+lib/                         errors and their status table, clock, crypto, db, rate limiter, uuid
+```
+
+Controllers and the cron get services from `services(env)` and see only their interfaces; a
+service depends on repository interfaces, never on D1. A new storage (Dexie in the ERP, another
+database) is a new `*.repository.<tech>.ts` and one line in the composition root.
+
 - Create a folder only with its first file; split a folder when it stops being easy to scan.
 - Tokens are enforced by `scripts/check-tokens.mjs`; import boundaries are still to automate (see
   `quality`).

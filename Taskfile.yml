@@ -14,6 +14,12 @@ tasks:
   dev:erp:
     desc: ERP dev server on http://localhost:5174 (the PWA service worker only runs in preview)
     cmds: [pnpm --filter erp dev --port 5174]
+  dev:api:
+    desc: API on http://localhost:8787 against a local D1 (apply migrations first with db:migrate)
+    cmds: [pnpm --filter api dev]
+  db:migrate:
+    desc: Apply the D1 migrations to the local database the API's dev server uses
+    cmds: [pnpm --filter api db:migrate:local]
   preview:store:
     desc: Build the store and serve the production build as Cloudflare would on http://localhost:4173
     cmds: [pnpm --filter store build, pnpm --filter store exec vite preview --port 4173]

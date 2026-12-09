@@ -1,12 +1,14 @@
 # Quality
 
-| Layer      | Tool                                       | Minimum                                              |
-| ---------- | ------------------------------------------ | ---------------------------------------------------- |
-| Domain     | Vitest (Node)                              | Every rule in `@qb/domain` and every regression      |
-| Components | Vitest + Testing Library                   | Logic-bearing components: states, labels, keyboard   |
-| API        | Vitest + `@cloudflare/vitest-pool-workers` | Each endpoint; sync idempotency and conflicts        |
-| E2E        | Playwright (Chromium desktop + Pixel 7)    | Order flow; ERP sale offline → online sync; axe a11y |
+| Layer      | Tool                                     | Minimum                                              |
+| ---------- | ---------------------------------------- | ---------------------------------------------------- |
+| Domain     | Vitest (Node)                            | Every rule in `@qb/domain` and every regression      |
+| Components | Vitest + Testing Library                 | Logic-bearing components: states, labels, keyboard   |
+| API        | Vitest + a local D1 (`getPlatformProxy`) | Each endpoint; sync idempotency and conflicts        |
+| E2E        | Playwright (Chromium desktop + Pixel 7)  | Order flow; ERP sale offline → online sync; axe a11y |
 
+- API specs start the API on Miniflare's D1 with the migrations applied (`apps/api/src/test/`).
+  `@cloudflare/vitest-pool-workers` would run them inside workerd, but it requires Vitest 4.
 - Specs sit beside their module (`*.spec.ts(x)`). Node by default; a spec that renders or needs
   the DOM starts with `// @vitest-environment happy-dom`. happy-dom ignores a disabled
   `fieldset` (in `FormData` and `:disabled`) and counts script focus as `:focus-visible`: test
