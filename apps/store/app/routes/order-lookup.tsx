@@ -1,12 +1,12 @@
 import { useState, type FormEvent } from 'react';
 import { ChevronRight } from 'lucide-react';
 import { Link, useNavigate } from 'react-router';
-import { formatMoney } from '@qb/domain';
 import { Button, panelClass } from '@qb/ui/components';
 import { Field, useReservations } from '../features/order';
 import { pageTitle } from '../lib/page-title';
-import { plural } from '../lib/plural';
+import { countProducts } from '../lib/plural';
 import type { Route } from './+types/order-lookup';
+import { formatPrice } from '../lib/money';
 
 export const meta: Route.MetaFunction = () => [{ title: pageTitle('Consultar mi pedido') }];
 
@@ -72,10 +72,10 @@ export default function OrderLookup() {
                   </span>
                   <span className="min-w-0 flex-1 text-small text-ink-muted">
                     {dateFormat.format(new Date(reservation.createdAt))} ·{' '}
-                    {plural(reservation.lines.length, 'producto', 'productos')}
+                    {countProducts(reservation.lines.length)}
                   </span>
                   <span className="font-semibold tabular-nums">
-                    {formatMoney(reservation.total, { compact: true })}
+                    {formatPrice(reservation.total)}
                   </span>
                   <ChevronRight className="size-4 text-ink-faint" aria-hidden="true" />
                 </Link>

@@ -2,6 +2,7 @@ import { useId } from 'react';
 import { LayoutGrid } from 'lucide-react';
 import { Link } from 'react-router';
 import { ProductArt } from '@qb/ui/components';
+import { countProducts } from '../../../lib/plural';
 import { CATEGORIES, PRODUCTS } from '../data/catalog';
 
 /**
@@ -42,7 +43,7 @@ export function CategoryTiles() {
             <LayoutGrid className="size-7" aria-hidden="true" />
             <span>
               <span className="block text-lead font-bold">Todo el catálogo</span>
-              <span className="text-small tabular-nums">{PRODUCTS.length} productos</span>
+              <span className="text-small tabular-nums">{countProducts(PRODUCTS.length)}</span>
             </span>
           </Link>
         </li>

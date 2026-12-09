@@ -1,5 +1,6 @@
-import { formatMoney, type Cents } from '@qb/domain';
+import type { Cents } from '@qb/domain';
 import { cn } from '@qb/ui/components';
+import { formatPrice } from '../../../lib/money';
 
 export interface PriceProps {
   price: Cents;
@@ -22,12 +23,12 @@ export function Price({ price, listPrice, size = 'md', className }: PriceProps) 
           size === 'lg' ? 'text-[2rem] leading-none' : 'text-lead',
         )}
       >
-        {formatMoney(price, { compact: true })}
+        {formatPrice(price)}
       </span>
       {listPrice && (
         <span className="text-small whitespace-nowrap text-ink-faint tabular-nums line-through">
           <span className="sr-only">Antes </span>
-          {formatMoney(listPrice, { compact: true })}
+          {formatPrice(listPrice)}
         </span>
       )}
     </p>

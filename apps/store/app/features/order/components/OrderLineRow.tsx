@@ -1,8 +1,10 @@
 import { Trash2 } from 'lucide-react';
 import { Link } from 'react-router';
-import { formatMoney, multiplyCents } from '@qb/domain';
+import { multiplyCents } from '@qb/domain';
 import { ProductArt, Stepper, cn } from '@qb/ui/components';
+import { LineArt } from './LineArt';
 import { changeLine, removeLine, useOrderNotice, type OrderLine } from '../order-store';
+import { formatPrice } from '../../../lib/money';
 
 export interface OrderLineRowProps {
   line: OrderLine;
@@ -17,7 +19,7 @@ export interface OrderLineRowProps {
 export function OrderLineRow({ line, variant = 'row' }: OrderLineRowProps) {
   const notice = useOrderNotice();
   const fresh = notice?.kind === 'added' && notice.slug === line.slug;
-  const lineTotal = formatMoney(multiplyCents(line.price, line.quantity), { compact: true });
+  const lineTotal = formatPrice(multiplyCents(line.price, line.quantity));
   const stepper = (className?: string) => (
     <Stepper
       value={line.quantity}
@@ -36,9 +38,7 @@ export function OrderLineRow({ line, variant = 'row' }: OrderLineRowProps) {
           fresh && 'animate-line-in',
         )}
       >
-        <span className="grid size-12 place-items-center rounded-[0.625rem] bg-well">
-          <ProductArt art={line.art} sizes="40px" shadow="edge" className="size-10" />
-        </span>
+        <LineArt art={line.art} />
         <div className="min-w-0">
           <Link
             to={`/producto/${line.slug}`}
@@ -47,7 +47,7 @@ export function OrderLineRow({ line, variant = 'row' }: OrderLineRowProps) {
             {line.name}
           </Link>
           <p className="truncate text-caption text-ink-muted tabular-nums">
-            {line.unit} · {formatMoney(line.price, { compact: true })} c/u
+            {line.unit} · {formatPrice(line.price)} c/u
           </p>
         </div>
         <p className="text-small font-bold whitespace-nowrap tabular-nums text-ink-strong">
@@ -71,7 +71,7 @@ export function OrderLineRow({ line, variant = 'row' }: OrderLineRowProps) {
           {line.name}
         </Link>
         <p className="text-small text-ink-muted tabular-nums">
-          {line.unit} · {formatMoney(line.price, { compact: true })} c/u
+          {line.unit} · {formatPrice(line.price)} c/u
         </p>
       </div>
       {/* Wraps at 320 px so the line total drops under the controls instead of overflowing. */}

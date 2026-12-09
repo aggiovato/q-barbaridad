@@ -1,8 +1,8 @@
 import { useId } from 'react';
 import { MessageCircle, Search } from 'lucide-react';
 import { Link } from 'react-router';
-import { PENDING, SHOP } from '../../lib/shop';
 import { panelClass, cn } from '@qb/ui/components';
+import { WHATSAPP } from '../../lib/shop';
 
 /** Help under the category menu: order lookup and WhatsApp (number pending from the owner). */
 export function HelpCard() {
@@ -27,7 +27,7 @@ export function HelpCard() {
         </li>
         <li className="flex h-10 items-center gap-2 text-ink-muted">
           <MessageCircle className="size-4" aria-hidden="true" />
-          WhatsApp: {SHOP.whatsapp ?? `número ${PENDING}`}
+          {WHATSAPP}
         </li>
       </ul>
     </section>

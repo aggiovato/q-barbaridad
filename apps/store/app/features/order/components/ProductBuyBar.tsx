@@ -1,8 +1,8 @@
-import { formatMoney } from '@qb/domain';
 import type { Product } from '../../catalog';
 import { useLineQuantity } from '../order-store';
 import { BottomBar } from './BottomBar';
 import { BuyBox } from './BuyBox';
+import { formatPrice } from '../../../lib/money';
 
 export interface ProductBuyBarProps {
   product: Product;
@@ -23,7 +23,7 @@ export function ProductBuyBar({ product }: ProductBuyBarProps) {
           <p className="min-w-0">
             <span className="block truncate text-small text-ink-muted">{product.name}</span>
             <span className="block text-title font-bold whitespace-nowrap text-ink-strong tabular-nums">
-              {formatMoney(product.price, { compact: true })}
+              {formatPrice(product.price)}
             </span>
           </p>
         )}
