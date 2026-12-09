@@ -1,12 +1,26 @@
-# Weekly dependency updates, grouped so related packages arrive in one PR; CI is the gate. Actions
-# are pinned by SHA and Dependabot moves the pin with its version comment.
+# Weekly dependency updates, grouped so related packages arrive in one PR; CI is the gate and
+# nothing merges itself. Actions are pinned by SHA and Dependabot moves the pin with its version
+# comment. A release waits 7 days before it is proposed (security updates do not wait), so a
+# compromised version is usually pulled before it reaches us.
+# - @types/node follows the Node major in .nvmrc (24), never the latest Node.
+# - @playwright/test also sets the e2e container tag in store.yml: bump both together.
+# Commits come as `build(deps): …` / `ci(deps): …`; commitlint ignores the bot's commit, and a
+# squash merge gives main a header-only message.
 version: 2
 updates:
   - package-ecosystem: npm
     directory: /
     schedule:
       interval: weekly
+    cooldown:
+      default-days: 7
     open-pull-requests-limit: 5
+    commit-message:
+      prefix: build
+      include: scope
+    ignore:
+      - dependency-name: '@types/node'
+        update-types: ['version-update:semver-major']
     groups:
       react:
         patterns:
@@ -32,3 +46,8 @@ updates:
     directories: ['/', '/.github/actions/*']
     schedule:
       interval: weekly
+    cooldown:
+      default-days: 7
+    commit-message:
+      prefix: ci
+      include: scope
