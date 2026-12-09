@@ -7,13 +7,15 @@ import { cents } from '../money/money';
  * in it. Each business day is a session that opens with the balance the previous day closed with
  * and records every cash movement, signed. Sales are cash only.
  */
-export type CashMovementKind =
-  | 'sale' // +, a sale paid in cash
-  | 'void' // −, a voided sale's money back out
-  | 'purchase' // −, goods paid from the till
-  | 'withdrawal' // −, money taken out, always with a reason
-  | 'deposit' // +, money put in
-  | 'correction'; // ±, the owner fixing a known mistake, with a reason
+export const CASH_MOVEMENT_KINDS = [
+  'sale', // +, a sale paid in cash
+  'void', // −, a voided sale's money back out
+  'purchase', // −, goods paid from the till
+  'withdrawal', // −, money taken out, always with a reason
+  'deposit', // +, money put in
+  'correction', // ±, the owner fixing a known mistake, with a reason
+] as const;
+export type CashMovementKind = (typeof CASH_MOVEMENT_KINDS)[number];
 
 export interface CashMovement {
   kind: CashMovementKind;

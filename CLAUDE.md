@@ -86,8 +86,8 @@ apps/
 packages/
   ui/        @qb/ui: design tokens (CSS), Tailwind theme, shared React components
   domain/    @qb/domain: pure business rules (Money, margin, stock movements, cash close)
-  contracts/ (to come) @qb/contracts: Zod schemas shared by apps and API (REST + sync)
-  db/        (to come) @qb/db: Drizzle schema and D1 migrations
+  contracts/ @qb/contracts: Zod schemas shared by apps and API (REST + sync)
+  db/        @qb/db: Drizzle schema and D1 migrations (`pnpm --filter @qb/db generate`)
 ```
 
 ### Dependency direction

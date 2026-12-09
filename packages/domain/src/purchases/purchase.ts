@@ -30,6 +30,10 @@ export interface PurchaseDraft {
   costs: { productId: string; before: ProductCost; after: ProductCost }[];
 }
 
+/** Where a purchase was paid from: the till (a cash movement) or the owner's pocket. */
+export const PURCHASE_PAYMENTS = ['till', 'outside'] as const;
+export type PurchasePayment = (typeof PURCHASE_PAYMENTS)[number];
+
 /** Builds a purchase: its lines and total, the stock it brings in and the new product costs. */
 export function buildPurchase(purchaseId: string, items: readonly PurchaseItem[]): PurchaseDraft {
   if (items.length === 0) throw new DomainError('no_lines', 'A purchase needs at least one line');

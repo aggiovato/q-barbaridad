@@ -3,7 +3,8 @@
  * sales, receives purchases and handles online orders, and stays out of the till, prices, the
  * range, reports, users and settings. The ERP hides what a role cannot do; the API enforces it.
  */
-export type Role = 'owner' | 'staff';
+export const ROLES = ['owner', 'staff'] as const;
+export type Role = (typeof ROLES)[number];
 
 export type Action =
   | 'sale.register'

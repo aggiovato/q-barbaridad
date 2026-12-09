@@ -6,16 +6,34 @@ import { cents } from '../money/money';
  * An online order holds its goods (reserved, not moved) until it is picked up or delivered, when
  * it becomes an ordinary sale, or until it is cancelled or expires, which frees them.
  */
-export type OrderStatus =
-  'placed' | 'ready' | 'out_for_delivery' | 'picked_up' | 'delivered' | 'cancelled' | 'expired';
+export const ORDER_STATUSES = [
+  'placed',
+  'ready',
+  'out_for_delivery',
+  'picked_up',
+  'delivered',
+  'cancelled',
+  'expired',
+] as const;
+export type OrderStatus = (typeof ORDER_STATUSES)[number];
 
-export type OrderEvent =
-  'prepare' | 'dispatch' | 'return' | 'pick_up' | 'deliver' | 'cancel' | 'expire';
+export const ORDER_EVENTS = [
+  'prepare',
+  'dispatch',
+  'return',
+  'pick_up',
+  'deliver',
+  'cancel',
+  'expire',
+] as const;
+export type OrderEvent = (typeof ORDER_EVENTS)[number];
 
 /** `standard` holds the order about three hours; `full_day` holds it until closing, for a fee. */
-export type OrderHold = 'standard' | 'full_day';
+export const ORDER_HOLDS = ['standard', 'full_day'] as const;
+export type OrderHold = (typeof ORDER_HOLDS)[number];
 
-export type OrderFulfilment = 'pickup' | 'delivery';
+export const ORDER_FULFILMENTS = ['pickup', 'delivery'] as const;
+export type OrderFulfilment = (typeof ORDER_FULFILMENTS)[number];
 
 const NEXT: Record<OrderStatus, Partial<Record<OrderEvent, OrderStatus>>> = {
   placed: { prepare: 'ready', cancel: 'cancelled', expire: 'expired' },

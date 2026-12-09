@@ -7,9 +7,11 @@ import { qty } from '../quantity/quantity';
  * not offered) or retired (out of the range, kept for history). «Sold out» is not a state: it is
  * read from the stock, so the two can never disagree.
  */
-export type Lifecycle = 'active' | 'paused' | 'retired';
+export const LIFECYCLES = ['active', 'paused', 'retired'] as const;
+export type Lifecycle = (typeof LIFECYCLES)[number];
 
-export type LifecycleAction = 'pause' | 'resume' | 'retire' | 'reactivate';
+export const LIFECYCLE_ACTIONS = ['pause', 'resume', 'retire', 'reactivate'] as const;
+export type LifecycleAction = (typeof LIFECYCLE_ACTIONS)[number];
 
 const NEXT: Record<Lifecycle, Partial<Record<LifecycleAction, Lifecycle>>> = {
   active: { pause: 'paused', retire: 'retired' },

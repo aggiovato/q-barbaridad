@@ -52,6 +52,12 @@ All notable changes are recorded here. Versions follow SemVer; releases are PRs 
   (`EmptyBasket`); prices, counts, the WhatsApp line and a line's art are each written once
   (`formatPrice`, `countItems`, `countProducts`, `WHATSAPP`, `LineArt`).
 - The logo, favicons and app icons use one orange, `#EE7B30`; the symbol's awning was `#F47A20`.
+- `@qb/db`: the D1 schema in Drizzle (users and sessions, catalogue, stock and cash movements,
+  sales, purchases, online orders, settings, sync log) with CHECKs that mirror the domain rules,
+  and its first migrations, tested on SQLite. `@qb/contracts`: Zod schemas for sign-in, the
+  store's catalogue and orders, and ERP sync commands and pulls. The domain exports its value
+  lists, which both build on; stock counts become timed facts (stock is the latest count plus the
+  movements after it), so a count synced late never undoes another device's sale.
 - `@qb/domain` business rules for the API and the ERP, ported from Caja Clara and reworked for
   several devices offline: quantities in thousandths (packs and loose goods by lb, kg or l),
   margins in basis points, weighted average and last cost, product lifecycle with sold out read
