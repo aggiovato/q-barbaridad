@@ -32,9 +32,13 @@ tasks:
   tokens:
     desc: No raw colours or primitives outside packages/ui/src/styles
     cmds: [pnpm check:tokens]
+  oxlint:
+    desc: Oxlint (React hooks and compiler rules, jsx-a11y, imports), zero warnings
+    cmds: [pnpm lint]
   lint:
-    desc: Static checks (typecheck + tokens; ESLint joins later)
+    desc: Static checks (oxlint + typecheck + tokens)
     cmds:
+      - task: oxlint
       - task: typecheck
       - task: tokens
   unit:

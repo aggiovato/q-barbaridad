@@ -12,8 +12,11 @@
   `fieldset` (in `FormData` and `:disabled`) and counts script focus as `:focus-visible`: test
   those paths in Playwright. E2E share `e2e/helpers.ts`; `e2e/` is typechecked (`tsc -p e2e`).
 - Query by role and accessible name; no fixed sleeps; no whole-page snapshots.
-- Prettier (single quotes, trailing commas, width 100). ESLint with zero warnings, type-aware rules,
-  `jsx-a11y` and `eslint-plugin-boundaries` for the dependency table in `CLAUDE.md` (to set up).
+- Prettier (single quotes, trailing commas, width 100). Oxlint with zero warnings (`.oxlintrc.json`):
+  React hooks and the React Compiler's rules (no refs read in render, no setState in an effect
+  body), `jsx-a11y`, imports. Not ESLint: typescript-eslint needs TypeScript's JS API, gone in
+  TypeScript 7; types are TypeScript's own job (`task typecheck`). A disable names its rule and
+  says why. Boundaries for the dependency table in `CLAUDE.md` are still to set up.
 - `pnpm check:tokens` rejects raw colours outside `packages/ui/src/styles/`.
 - Budgets (store, per route, gzip): JS ≤ 140 kB first load, CSS ≤ 15 kB, fonts latin only; checked
   by `e2e/budgets.spec.ts` on the production build. React 19.3, react-dom and React Router 8 alone

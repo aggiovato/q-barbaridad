@@ -1,0 +1,27 @@
+// Oxlint (Rust, reads TS and JSX itself; typescript-eslint needs TypeScript's JS API, which
+// TypeScript 7 no longer ships). Zero warnings (`--deny-warnings`). The react plugin carries the
+// React Compiler's hook rules: refs read during render, setState in an effect, effect deps.
+{
+  "$schema": "./node_modules/oxlint/configuration_schema.json",
+  "plugins": ["typescript", "react", "jsx-a11y", "import"],
+  "categories": { "correctness": "error", "suspicious": "warn" },
+  "rules": {
+    // The automatic JSX runtime needs no React in scope.
+    "react/react-in-jsx-scope": "off",
+    // A role on a host element is how WAI-ARIA patterns are built (the Select's combobox, the
+    // toast's status); the tag the rule prefers is not always the right one.
+    "jsx-a11y/prefer-tag-over-role": "off",
+    "import/no-unassigned-import": ["warn", { "allow": ["**/*.css"] }]
+  },
+  "overrides": [
+    {
+      // The select-only combobox: the keyboard stays on the trigger (aria-activedescendant), so
+      // the listbox's options take the pointer only.
+      "files": ["packages/ui/src/components/Select.tsx"],
+      "rules": {
+        "jsx-a11y/no-noninteractive-element-to-interactive-role": "off",
+        "jsx-a11y/click-events-have-key-events": "off"
+      }
+    }
+  ]
+}
