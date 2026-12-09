@@ -16,6 +16,8 @@ export interface StepperProps {
   max?: number;
   size?: 'md' | 'sm';
   stretch?: boolean;
+  /** Where the item sits, for the remove button's name: «la cesta» (store), «la venta» (ERP). */
+  from?: string;
   className?: string;
 }
 
@@ -26,6 +28,7 @@ export function Stepper({
   max = 99,
   size = 'md',
   stretch = false,
+  from = 'la cesta',
   className,
 }: StepperProps) {
   // The roll's direction, adjusted during render when the value changes (no effect, no ref).
@@ -57,7 +60,7 @@ export function Stepper({
         )}
         data-part="minus"
         onClick={() => onChange(Math.max(0, value - 1))}
-        aria-label={value === 1 ? `Quitar ${label} de la cesta` : `Quitar uno de ${label}`}
+        aria-label={value === 1 ? `Quitar ${label} de ${from}` : `Quitar uno de ${label}`}
       >
         <Minus className={icon} strokeWidth={2.5} aria-hidden="true" />
       </button>
