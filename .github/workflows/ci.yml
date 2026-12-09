@@ -12,6 +12,9 @@ name: CI
 #               (a skipped app counts as passed), red if any failed or was cancelled
 #   deploy    → only once CI is green and the store was checked: deploy-store.yml publishes the
 #               very build e2e tested, a pr-N preview for a PR and production for main
+#   deploy-api → on main only, once CI is green and the API was checked: deploy-api.yml applies
+#               the D1 migrations, then deploys qb-api (no previews: they would share production's
+#               database)
 # Only the deploy job sees secrets (Cloudflare); every check runs without them.
 on:
   pull_request:
@@ -123,4 +126,15 @@ jobs:
       message: >-
         ${{ github.event_name == 'pull_request' && format('PR #{0} at {1}', github.event.pull_request.number,
         github.event.pull_request.head.sha) || format('main at {0}', github.sha) }}
+    secrets: inherit
+
+  deploy-api:
+    name: Deploy the API
+    needs: [ci, api]
+    if: >-
+      !cancelled() && needs.ci.result == 'success' && needs.api.result == 'success' &&
+      github.event_name == 'push' && github.ref == 'refs/heads/main'
+    uses: ./.github/workflows/deploy-api.yml
+    with:
+      message: main at ${{ github.sha }}
     secrets: inherit
