@@ -52,6 +52,12 @@ All notable changes are recorded here. Versions follow SemVer; releases are PRs 
   (`EmptyBasket`); prices, counts, the WhatsApp line and a line's art are each written once
   (`formatPrice`, `countItems`, `countProducts`, `WHATSAPP`, `LineArt`).
 - The logo, favicons and app icons use one orange, `#EE7B30`; the symbol's awning was `#F47A20`.
+- `@qb/domain` business rules for the API and the ERP, ported from Caja Clara and reworked for
+  several devices offline: quantities in thousandths (packs and loose goods by lb, kg or l),
+  margins in basis points, weighted average and last cost, product lifecycle with sold out read
+  from stock, signed stock movements, sales with snapshots and voids, purchases, a running cash
+  till with reasoned withdrawals, online order states with hold and delivery fees, the business
+  day in Havana and the owner and assistant permissions.
 - Order numbers are codes in order, `QB_0001AA` onwards: four digits, then a two-letter series
   (6 760 000 codes). The format lives in `@qb/domain` (`orderCode`, `nextOrderCode`,
   `normalizeOrderCode`) for the API to issue them later; the lookup accepts them in any case,
