@@ -51,6 +51,7 @@ All notable changes are recorded here. Versions follow SemVer; releases are PRs 
 - Store: «Reservar pedido» with an empty basket shows the same empty basket as the cart
   (`EmptyBasket`); prices, counts, the WhatsApp line and a line's art are each written once
   (`formatPrice`, `countItems`, `countProducts`, `WHATSAPP`, `LineArt`).
+- The logo, favicons and app icons use one orange, `#EE7B30`; the symbol's awning was `#F47A20`.
 - Order numbers are codes in order, `QB_0001AA` onwards: four digits, then a two-letter series
   (6 760 000 codes). The format lives in `@qb/domain` (`orderCode`, `nextOrderCode`,
   `normalizeOrderCode`) for the API to issue them later; the lookup accepts them in any case,
