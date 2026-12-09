@@ -6,8 +6,9 @@ build/
 *.tsbuildinfo
 apps/*/dev-dist/
 
-# Cloudflare local state and secrets
+# Cloudflare local state and secrets, and the Worker types `wrangler types` generates
 .wrangler/
+apps/*/worker-configuration.d.ts
 .dev.vars*
 .env
 .env.*
