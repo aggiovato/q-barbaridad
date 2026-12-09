@@ -1,8 +1,8 @@
-import { useEffect, useRef, useState, type FocusEvent } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState, type FocusEvent } from 'react';
 import { CheckCircle2, Undo2, X } from 'lucide-react';
 import { Link } from 'react-router';
 import { cn } from '@qb/ui/components';
-import { plural } from '../../../lib/plural';
+import { countItems } from '../../../lib/plural';
 import { dismissNotice, undoRemove, useOrderNotice, useOrderSummary } from '../order-store';
 
 const DURATION = { added: 3500, removed: 6000 } as const;
@@ -44,8 +44,11 @@ export function OrderToast() {
     };
   }, []);
 
-  useEffect(() => {
+  // Whether to show depends on the page (is a basket already on screen?), so it is decided after
+  // render, before paint; that is the one setState an effect is for.
+  useLayoutEffect(() => {
     expired.current = false;
+    // oxlint-disable-next-line react/set-state-in-effect
     if (!notice) return setVisible(false);
     // getClientRects is empty for display:none, and unlike offsetParent it works on fixed bars.
     const shown = (selector: string) =>
@@ -54,17 +57,23 @@ export function OrderToast() {
       return setVisible(false);
     }
     setVisible(true);
-    if (notice.kind === 'removed') {
-      requestAnimationFrame(() => {
-        if (document.activeElement === document.body) undoRef.current?.focus();
-      });
-      if (lastInput.current === 'keyboard') return;
+    const frame =
+      notice.kind === 'removed'
+        ? requestAnimationFrame(() => {
+            if (document.activeElement === document.body) undoRef.current?.focus();
+          })
+        : 0;
+    if (notice.kind === 'removed' && lastInput.current === 'keyboard') {
+      return () => cancelAnimationFrame(frame);
     }
     const timer = setTimeout(() => {
       if (hovered.current || focused.current) expired.current = true;
       else dismissNotice();
     }, DURATION[notice.kind]);
-    return () => clearTimeout(timer);
+    return () => {
+      cancelAnimationFrame(frame);
+      clearTimeout(timer);
+    };
   }, [notice]);
 
   const resume = () => {
@@ -73,7 +82,7 @@ export function OrderToast() {
 
   const message =
     notice?.kind === 'added'
-      ? `${notice.name} añadido · ${plural(items, 'artículo', 'artículos')}`
+      ? `${notice.name} añadido · ${countItems(items)}`
       : notice?.kind === 'removed'
         ? `Quitaste ${notice.line.name} de la cesta`
         : '';

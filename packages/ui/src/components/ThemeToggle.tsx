@@ -1,5 +1,5 @@
 import { Monitor, Moon, Sun } from 'lucide-react';
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { cn } from '../lib/cn';
 
 export type ThemeChoice = 'system' | 'light' | 'dark';
@@ -17,12 +17,12 @@ const OPTIONS: Array<{ value: ThemeChoice; label: string; Icon: typeof Sun }> = 
 
 /** Three-way theme switch (system, light, dark), persisted on this device. */
 export function ThemeToggle({ className }: { className?: string }) {
-  const [choice, setChoice] = useState<ThemeChoice>('system');
-
-  useEffect(() => {
+  // Read once from <html>, where `themeInitScript` put the stored choice before paint. Only the
+  // ERP shows the toggle, and it renders in the browser alone (no server markup to match).
+  const [choice, setChoice] = useState<ThemeChoice>(() => {
     const stored = document.documentElement.dataset.theme;
-    if (stored === 'light' || stored === 'dark') setChoice(stored);
-  }, []);
+    return stored === 'light' || stored === 'dark' ? stored : 'system';
+  });
 
   const select = (next: ThemeChoice) => {
     setChoice(next);
