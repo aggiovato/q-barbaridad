@@ -55,7 +55,7 @@ describe('sync commands', () => {
     id: ID,
     type: 'sale.register',
     at: 1_796_838_227_339,
-    payload: { saleId: OTHER, lines: [{ productId: OTHER, qty: 1500 }] },
+    payload: { saleId: OTHER, lines: [{ productId: OTHER, qty: 1500, unitPrice: 26000 }] },
   };
 
   it('are told apart by their type', () => {
