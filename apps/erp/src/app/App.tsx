@@ -1,21 +1,15 @@
 import { useEffect } from 'react';
-import { ClipboardList, Package, ShoppingCart, Wallet } from 'lucide-react';
+import { ClipboardList, Package, Wallet } from 'lucide-react';
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router';
 import { expireSession, LoginScreen, useSession } from '../features/auth';
+import { SellScreen, TodaySalesScreen } from '../features/sales';
 import { startSync, SyncPhase, useSyncState } from '../features/sync';
 import { ComingSoon, type ComingSoonProps } from './screens/ComingSoon';
 import { MoreScreen } from './screens/MoreScreen';
 import { Shell } from './shell/Shell';
 
-/** The sections still to come (phase 5): what each will hold. */
+/** The sections still to come: what each will hold. */
 const SECTIONS: ReadonlyArray<ComingSoonProps & { path: string }> = [
-  {
-    path: 'vender',
-    title: 'Vender',
-    lead: 'Las ventas del mostrador.',
-    Icon: ShoppingCart,
-    children: 'Aquí se registrarán las ventas, también sin conexión, con su cobro en la caja.',
-  },
   {
     path: 'productos',
     title: 'Productos',
@@ -64,6 +58,8 @@ export function App() {
       <Routes>
         <Route element={<Shell />}>
           <Route index element={<Navigate to="/vender" replace />} />
+          <Route path="vender" element={<SellScreen userId={session.me.id} />} />
+          <Route path="vender/hoy" element={<TodaySalesScreen />} />
           {SECTIONS.map(({ path, ...section }) => (
             <Route key={path} path={path} element={<ComingSoon {...section} />} />
           ))}
