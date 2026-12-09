@@ -7,7 +7,15 @@ import type { CashCount, CashMovement, CashMovementKind } from './cash.types';
  * The till is one running balance: it is never emptied at night, and change is given from what is
  * in it. Each business day is a session that opens with the balance the previous day closed with
  * and records every cash movement, signed. Sales are cash only.
+ *
+ * A count is a timed fact, like a stock count: what the till held at that moment. What the till
+ * holds is the latest count plus every movement after it (or the opening plus every movement,
+ * before the first count). Devices sync late and in any order, so a sale made after a count still
+ * counts, whenever it arrives.
  */
+
+type TimedMovement = Pick<CashMovement, 'amount'> & { at: number };
+type TimedCount = { counted: Cents; at: number };
 
 const SIGN: Record<CashMovementKind, 1 | -1 | 0> = {
   sale: 1,
@@ -35,9 +43,25 @@ export function cashMovement(kind: CashMovementKind, amount: Cents, reason?: str
   return { kind, amount: sign === 0 ? amount : cents(sign * amount), ...(why && { reason: why }) };
 }
 
-/** What should be in the till: the opening balance plus every movement since. */
-export const expectedCash = (opening: Cents, movements: readonly CashMovement[]): Cents =>
-  cents(movements.reduce<number>((sum, movement) => sum + movement.amount, opening));
+/**
+ * What the till holds after a day's facts: its latest count plus every movement after it, or the
+ * opening balance plus every movement when nobody counted. A movement at the count's moment was
+ * already in the till when it was counted.
+ */
+export function tillBalance(
+  opening: Cents,
+  movements: readonly TimedMovement[],
+  counts: readonly TimedCount[] = [],
+): Cents {
+  const last = counts.reduce<TimedCount | undefined>(
+    (latest, count) => (!latest || count.at > latest.at ? count : latest),
+    undefined,
+  );
+  const since = movements.filter((movement) => !last || movement.at > last.at);
+  return cents(
+    since.reduce<number>((sum, movement) => sum + movement.amount, last?.counted ?? opening),
+  );
+}
 
 /** A count of the till against what it should hold. Counting again adds a count; none is lost. */
 export function countCash(counted: Cents, expected: Cents): CashCount {
@@ -46,11 +70,10 @@ export function countCash(counted: Cents, expected: Cents): CashCount {
 }
 
 /**
- * The balance a day opens with: what the last count of the previous session found, or, if that
- * day closed without a count, what it expected. The very first day opens at the balance the owner
- * sets once (0 by default).
+ * The balance a day opens with: what the previous session closed with (its `tillBalance`). The
+ * very first day opens at the balance the owner sets once (0 by default).
  */
 export const openingBalance = (
-  previous: { lastCount?: CashCount; expected: Cents } | undefined,
+  previousClosing: Cents | undefined,
   initial: Cents = cents(0),
-): Cents => (previous ? (previous.lastCount?.counted ?? previous.expected) : initial);
+): Cents => previousClosing ?? initial;
