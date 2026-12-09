@@ -1,9 +1,9 @@
 import { useState, type FormEvent } from 'react';
 import { useNavigate } from 'react-router';
 import { Button, cn, panelClass } from '@qb/ui/components';
-import { EmptyState } from '../components/EmptyState';
 import { Breadcrumbs } from '../components/layout/Breadcrumbs';
 import {
+  EmptyBasket,
   Field,
   LineSummary,
   OrderTotals,
@@ -61,15 +61,7 @@ export default function Reserve() {
   }
 
   if (lines.length === 0 && !placed) {
-    return (
-      <EmptyState
-        title="No hay nada que reservar"
-        action={{ to: '/catalogo', label: 'Ir al catálogo' }}
-        className="mx-auto max-w-lg"
-      >
-        Tu cesta está vacía. Añade productos desde el catálogo.
-      </EmptyState>
-    );
+    return <EmptyBasket className="mx-auto max-w-lg" />;
   }
 
   return (
@@ -102,13 +94,7 @@ export default function Reserve() {
             error={errors.phone}
           />
           <Field label="Nota (opcional)" name="note" hint="Por ejemplo, a qué hora pasas." />
-          <Button
-            type="submit"
-            variant="primary"
-            size="lg"
-            disabled={placed}
-            className="w-full sm:w-auto"
-          >
+          <Button type="submit" size="lg" disabled={placed} className="w-full sm:w-auto">
             Confirmar reserva
           </Button>
         </form>
