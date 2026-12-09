@@ -1,17 +1,7 @@
-import type { Cents } from '../money/money';
 import { cents } from '../money/money';
-import type { Qty } from '../quantity/quantity';
-
-/**
- * A product's cost after receiving a purchase. Two figures with two jobs:
- * - `last`: what the latest purchase cost per unit; the owner prices from it.
- * - `average`: the weighted average of what the goods on hand cost; sales record it, so profit
- *   reports stay true when the same product is bought at different prices.
- */
-export interface ProductCost {
-  average: Cents;
-  last: Cents;
-}
+import type { Cents } from '../money/money.types';
+import type { Qty } from '../quantity/quantity.types';
+import type { ProductCost } from './costing.types';
 
 /**
  * Weighted average after adding `received` units at `unitCost` to `onHand` units at `average`,

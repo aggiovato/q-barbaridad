@@ -59,8 +59,38 @@ export const PlacedOrder = z.object({
   deliveryFee: Amount,
   total: Amount,
   expiresAt: Instant,
-  /** Lines the shop could not hold, with what is left; the rest of the order stands. */
+});
+
+/**
+ * 409 when the shop cannot hold every line: nothing was reserved, and each short line says what is
+ * left, so the customer can adjust and send it again.
+ */
+export const OrderShort = z.object({
+  code: z.literal('short'),
   short: z.array(z.object({ productId: Id, available: z.int().nonnegative() })),
+});
+
+/** What the customer sees of an order they looked up. */
+export const OrderView = z.object({
+  code: z.string(),
+  status: OrderStatus,
+  hold: OrderHold,
+  fulfilment: OrderFulfilment,
+  lines: z.array(
+    z.object({
+      name: z.string(),
+      unit: SaleUnit,
+      qty: Quantity,
+      unitPrice: Amount,
+      amount: Amount,
+    }),
+  ),
+  goods: Amount,
+  holdFee: Amount,
+  deliveryFee: Amount,
+  total: Amount,
+  createdAt: Instant,
+  expiresAt: Instant,
 });
 
 /** Looking an order up needs the secret from the link or the last four digits of the phone. */
@@ -72,3 +102,6 @@ export const OrderLookup = z.union([
 export type StoreProduct = z.infer<typeof StoreProduct>;
 export type PlaceOrder = z.infer<typeof PlaceOrder>;
 export type PlacedOrder = z.infer<typeof PlacedOrder>;
+export type OrderShort = z.infer<typeof OrderShort>;
+export type OrderView = z.infer<typeof OrderView>;
+export type OrderLookup = z.infer<typeof OrderLookup>;

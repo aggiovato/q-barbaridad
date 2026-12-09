@@ -1,0 +1,30 @@
+/**
+ * The shop's API: the ERP's sign-in and sync, and what the public store reads and orders.
+ * https://developers.cloudflare.com/workers/wrangler/configuration/
+ */
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "qb-api",
+  "compatibility_date": "2026-12-01",
+  "main": "./src/index.ts",
+  "observability": { "enabled": true },
+  "upload_source_maps": true,
+  "workers_dev": false,
+  "preview_urls": true,
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "qb",
+      // The production database (not a secret). Local dev and tests run on a local copy.
+      "database_id": "1b7df81a-16a5-448c-8a7a-1c66d239dd7d",
+      "migrations_dir": "../../packages/db/migrations",
+    },
+  ],
+  "vars": {
+    // Origins allowed to call the API from a browser with the session cookie (the ERP).
+    "ALLOWED_ORIGINS": "http://localhost:5174,http://localhost:4174",
+  },
+  // Every five minutes: expire online orders whose hold ran out and free their goods.
+  "triggers": { "crons": ["*/5 * * * *"] },
+  // Secrets (`wrangler secret put`, never in this file): PEPPER, the HMAC key for passwords.
+}

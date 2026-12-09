@@ -1,6 +1,7 @@
 import { DomainError } from '../errors';
-import type { Qty } from '../quantity/quantity';
 import { qty } from '../quantity/quantity';
+import type { Qty } from '../quantity/quantity.types';
+import type { StockCount, StockDelta } from './stock.types';
 
 /**
  * Stock changes only through facts. Movements are signed deltas with a reason; counts are what
@@ -13,31 +14,6 @@ import { qty } from '../quantity/quantity';
  * pushed in between. A movement at or before the count's moment was on the shelf, or already gone,
  * when it was counted, so the count includes it.
  */
-export const STOCK_REASONS = [
-  'opening', // stock a product starts with
-  'purchase', // goods received
-  'sale', // sold at the counter or picked up
-  'sale_void', // a voided sale puts its goods back
-  'waste', // spoiled, broken, lost
-  'return', // a customer brings goods back
-] as const;
-export type StockReason = (typeof STOCK_REASONS)[number];
-
-export interface StockDelta {
-  productId: string;
-  delta: Qty;
-  reason: StockReason;
-  refId?: string;
-  note?: string;
-}
-
-export interface StockCount {
-  productId: string;
-  counted: Qty;
-  /** When it was counted, on the device's clock (ms since the epoch). */
-  at: number;
-  note?: string;
-}
 
 type Timed = { delta: Qty; at: number };
 

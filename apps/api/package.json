@@ -1,0 +1,26 @@
+{
+  "name": "api",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "wrangler dev",
+    "typecheck": "wrangler types && tsc --noEmit",
+    "db:migrate:local": "wrangler d1 migrations apply DB --local",
+    "user:hash": "node scripts/hash-password.mjs",
+    "cf-typegen": "wrangler types",
+    "postinstall": "wrangler types"
+  },
+  "dependencies": {
+    "@qb/contracts": "workspace:*",
+    "@qb/db": "workspace:*",
+    "@qb/domain": "workspace:*",
+    "drizzle-orm": "0.45.4",
+    "hono": "^4.13.24",
+    "zod": "4.6.7"
+  },
+  "devDependencies": {
+    "@types/node": "^24",
+    "typescript": "7.0.2",
+    "wrangler": "^4.171.0"
+  }
+}

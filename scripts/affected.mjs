@@ -1,19 +1,20 @@
 #!/usr/bin/env node
 /**
- * Which apps a change touches, for CI: `node scripts/affected.mjs <base-ref>` prints `store=…` and
- * `erp=…` (true/false), one per line, ready for $GITHUB_OUTPUT. Without a base (a first push) or
+ * Which apps a change touches, for CI: `node scripts/affected.mjs <base-ref>` prints `store=…`,
+ * `erp=…` and `api=…` (true/false), one per line, ready for $GITHUB_OUTPUT. Without a base (a first push) or
  * with one git cannot diff against, everything runs.
  *
  *   apps/store, e2e/, playwright.config.ts → store
  *   apps/erp                               → erp
- *   packages/* (ui, domain…)               → both apps, which import them
+ *   apps/api                               → api
+ *   packages/* (ui, domain…)               → every app, which import them
  *   documentation (*.md, .claude/, .impeccable/, docs/) → neither
- *   anything else (lockfile, root configs, scripts/, .github/) → both
+ *   anything else (lockfile, root configs, scripts/, .github/) → all
  */
 import { execFileSync } from 'node:child_process';
 
 const base = process.argv[2];
-const ALL = { store: true, erp: true };
+const ALL = { store: true, erp: true, api: true };
 
 function changedFiles() {
   if (!base || /^0+$/.test(base)) return null;
@@ -33,7 +34,7 @@ const isDocs = (file) =>
 
 function affected(files) {
   if (!files) return ALL;
-  const result = { store: false, erp: false };
+  const result = { store: false, erp: false, api: false };
   for (const file of files) {
     if (isDocs(file)) continue;
     if (
@@ -43,6 +44,7 @@ function affected(files) {
     )
       result.store = true;
     else if (file.startsWith('apps/erp/')) result.erp = true;
+    else if (file.startsWith('apps/api/')) result.api = true;
     else return ALL;
   }
   return result;
