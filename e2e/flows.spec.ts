@@ -198,3 +198,26 @@ test('the demo store asks search engines not to index it', async ({ page }) => {
   expect(response?.headers()['x-robots-tag']).toBe('noindex, nofollow');
   await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', 'noindex, nofollow');
 });
+
+test('the first product added on a phone flies into the basket bar', async ({ page, isMobile }) => {
+  test.skip(!isMobile, 'the basket bar is the phone’s');
+  // Scrolled down, so the header's basket is off screen and only the new bar can catch it.
+  await page.goto('/catalogo');
+  const add = page.getByRole('button', { name: 'Añadir Lavaplatos a la cesta' });
+  await add.scrollIntoViewIfNeeded();
+  await expect(page.locator('[data-basket-target="header"]')).not.toBeInViewport();
+  await expect(async () => {
+    await add.click();
+    await expect(page.locator('[data-basket-target="bar"]')).toBeVisible({ timeout: 500 });
+  }).toPass();
+  // The thrown copy of the art is a fixed element on top of the page while it flies.
+  await expect
+    .poll(() =>
+      page.evaluate(() =>
+        [...document.body.children].some(
+          (el) => el instanceof HTMLElement && el.style.zIndex === '60',
+        ),
+      ),
+    )
+    .toBe(true);
+});

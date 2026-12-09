@@ -17,10 +17,24 @@ function onScreen(rect: DOMRect) {
   return rect.width > 0 && rect.bottom > 0 && rect.top < innerHeight && rect.left < innerWidth;
 }
 
+/**
+ * Where `element` rests once the bottom bar holding it has slid in: its box without the bar's
+ * current translation. The phone's basket bar mounts with the first product and rises in while
+ * the product is already flying, so the flight aims at where the bar is going, not where it is.
+ */
+function restingRect(element: HTMLElement): DOMRect {
+  const rect = element.getBoundingClientRect();
+  const bar = element.closest<HTMLElement>('[data-order-bar]');
+  const transform = bar ? getComputedStyle(bar).transform : 'none';
+  if (transform === 'none') return rect;
+  const { m41, m42 } = new DOMMatrixReadOnly(transform);
+  return new DOMRect(rect.x - m41, rect.y - m42, rect.width, rect.height);
+}
+
 function visibleBasket(): HTMLElement | null {
   for (const selector of TARGETS) {
     for (const element of document.querySelectorAll<HTMLElement>(selector)) {
-      if (onScreen(element.getBoundingClientRect())) return element;
+      if (onScreen(restingRect(element))) return element;
     }
   }
   return null;
@@ -46,8 +60,16 @@ export function bumpBasket(target: HTMLElement | null = visibleBasket(), delay =
   );
 }
 
-/** Throws a copy of `source` (the product's art) into the visible basket, then bumps it. */
+/**
+ * Throws a copy of `source` (the product's art) into the visible basket, then bumps it. Called
+ * from the click that adds the product, it waits one frame: React has then rendered the add, so
+ * the phone's basket bar, which mounts with the first product, is there to be aimed at.
+ */
 export function flyToBasket(source: Element | null | undefined) {
+  requestAnimationFrame(() => throwInto(source));
+}
+
+function throwInto(source: Element | null | undefined) {
   const target = visibleBasket();
   if (!target) return;
   const from = source?.getBoundingClientRect();
@@ -55,7 +77,7 @@ export function flyToBasket(source: Element | null | undefined) {
     bumpBasket(target);
     return;
   }
-  const to = target.getBoundingClientRect();
+  const to = restingRect(target);
 
   const ghost = source.cloneNode(true) as HTMLElement;
   ghost.removeAttribute('class');
