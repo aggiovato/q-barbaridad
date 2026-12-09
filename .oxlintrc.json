@@ -11,7 +11,7 @@
     // A role on a host element is how WAI-ARIA patterns are built (the Select's combobox, the
     // toast's status); the tag the rule prefers is not always the right one.
     "jsx-a11y/prefer-tag-over-role": "off",
-    "import/no-unassigned-import": ["warn", { "allow": ["**/*.css"] }]
+    "import/no-unassigned-import": ["warn", { "allow": ["**/*.css", "fake-indexeddb/auto"] }]
   },
   "overrides": [
     {
