@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { cents } from '../money/money';
 import { qty, units } from '../quantity/quantity';
-import type { SaleableProduct } from './sale';
 import { buildSale, saleProfit, saleStock, voidSaleStock } from './sale';
+import type { SaleableProduct } from './sale.types';
 
 const rice: SaleableProduct = {
   id: 'rice',

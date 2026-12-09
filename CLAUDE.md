@@ -129,6 +129,8 @@ app/ (store) | src/ (erp)
   (`action={AddToOrder}`, composed by the route). ERP features: `sales`, `products`, `purchases`,
   `stock`, `cash`, `stats`, `settings`, `auth`, `sync`.
 - Business rules live in `@qb/domain`, not in components. Components render and dispatch.
+  Each domain module keeps its types and value lists in `<module>.types.ts` and only its rules in
+  `<module>.ts` (pure functions: no interfaces or implementations to swap).
 
 ### Inside the API (`apps/api/src`)
 

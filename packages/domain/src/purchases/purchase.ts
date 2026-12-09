@@ -1,38 +1,9 @@
-import type { ProductCost } from '../costing/costing';
 import { receiveAtCost } from '../costing/costing';
 import { DomainError } from '../errors';
-import type { Cents } from '../money/money';
 import { cents } from '../money/money';
-import type { Qty, SaleUnit } from '../quantity/quantity';
 import { assertSellableQty, lineAmount } from '../quantity/quantity';
-import type { StockDelta } from '../stock/stock';
-
-export interface PurchaseItem {
-  product: { id: string; name: string; unit: SaleUnit; cost: ProductCost; onHand: Qty };
-  /** In the product's sale unit (loose goods bought by the sack are entered in pounds). */
-  qty: Qty;
-  unitCost: Cents;
-}
-
-export interface PurchaseLine {
-  productId: string;
-  name: string;
-  qty: Qty;
-  unitCost: Cents;
-  amount: Cents;
-}
-
-export interface PurchaseDraft {
-  lines: PurchaseLine[];
-  total: Cents;
-  stock: StockDelta[];
-  /** Each product's cost after the purchase. The sale price is never changed by a purchase. */
-  costs: { productId: string; before: ProductCost; after: ProductCost }[];
-}
-
-/** Where a purchase was paid from: the till (a cash movement) or the owner's pocket. */
-export const PURCHASE_PAYMENTS = ['till', 'outside'] as const;
-export type PurchasePayment = (typeof PURCHASE_PAYMENTS)[number];
+import type { StockDelta } from '../stock/stock.types';
+import type { PurchaseDraft, PurchaseItem, PurchaseLine } from './purchase.types';
 
 /** Builds a purchase: its lines and total, the stock it brings in and the new product costs. */
 export function buildPurchase(purchaseId: string, items: readonly PurchaseItem[]): PurchaseDraft {

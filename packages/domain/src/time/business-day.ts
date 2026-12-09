@@ -1,11 +1,10 @@
+import type { BusinessDay } from './business-day.types';
+import { SHOP_TIME_ZONE } from './business-day.types';
 /**
  * The shop's calendar day for an instant, as the number YYYYMMDD, in the shop's time zone rather
  * than the device's: a sale at 23:30 in Havana belongs to that day wherever the phone's clock is
  * set. The zone comes from the shop settings; Havana is the default.
  */
-export type BusinessDay = number & { readonly __brand: 'BusinessDay' };
-
-export const SHOP_TIME_ZONE = 'America/Havana';
 
 const formatters = new Map<string, Intl.DateTimeFormat>();
 

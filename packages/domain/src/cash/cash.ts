@@ -1,27 +1,13 @@
 import { DomainError } from '../errors';
-import type { Cents } from '../money/money';
 import { cents } from '../money/money';
+import type { Cents } from '../money/money.types';
+import type { CashCount, CashMovement, CashMovementKind } from './cash.types';
 
 /**
  * The till is one running balance: it is never emptied at night, and change is given from what is
  * in it. Each business day is a session that opens with the balance the previous day closed with
  * and records every cash movement, signed. Sales are cash only.
  */
-export const CASH_MOVEMENT_KINDS = [
-  'sale', // +, a sale paid in cash
-  'void', // −, a voided sale's money back out
-  'purchase', // −, goods paid from the till
-  'withdrawal', // −, money taken out, always with a reason
-  'deposit', // +, money put in
-  'correction', // ±, the owner fixing a known mistake, with a reason
-] as const;
-export type CashMovementKind = (typeof CASH_MOVEMENT_KINDS)[number];
-
-export interface CashMovement {
-  kind: CashMovementKind;
-  amount: Cents;
-  reason?: string;
-}
 
 const SIGN: Record<CashMovementKind, 1 | -1 | 0> = {
   sale: 1,
@@ -52,13 +38,6 @@ export function cashMovement(kind: CashMovementKind, amount: Cents, reason?: str
 /** What should be in the till: the opening balance plus every movement since. */
 export const expectedCash = (opening: Cents, movements: readonly CashMovement[]): Cents =>
   cents(movements.reduce<number>((sum, movement) => sum + movement.amount, opening));
-
-export interface CashCount {
-  counted: Cents;
-  expected: Cents;
-  /** Counted minus expected: positive is a surplus, negative a shortfall. */
-  difference: Cents;
-}
 
 /** A count of the till against what it should hold. Counting again adds a count; none is lost. */
 export function countCash(counted: Cents, expected: Cents): CashCount {
