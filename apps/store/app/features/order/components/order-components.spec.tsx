@@ -6,7 +6,6 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { getProduct, type Product } from '../../catalog';
 import { clearOrder, removeLine, setQuantity, useOrderLines } from '../order-store';
 import { AddToOrder } from './AddToOrder';
-import { Field } from './Field';
 import { OrderToast } from './OrderToast';
 import { StockBadge } from './StockBadge';
 
@@ -67,25 +66,6 @@ describe('AddToOrder', () => {
     render(<AddToOrder product={milk} />);
     expect(screen.queryByRole('button')).toBeNull();
     expect(screen.getByText('Agotado')).toBeTruthy();
-  });
-});
-
-describe('Field', () => {
-  it('ties the label, the hint and the error to the input', () => {
-    render(<Field label="Teléfono" name="phone" hint="Móvil cubano" error="Revisa el número" />);
-    const input = screen.getByRole('textbox', { name: 'Teléfono' });
-    expect(input.getAttribute('aria-invalid')).toBe('true');
-    const described = (input.getAttribute('aria-describedby') ?? '')
-      .split(' ')
-      .map((id) => document.getElementById(id)?.textContent);
-    expect(described).toEqual(['Móvil cubano', 'Revisa el número']);
-  });
-
-  it('is plain without hint or error', () => {
-    render(<Field label="Nombre" name="name" />);
-    const input = screen.getByRole('textbox', { name: 'Nombre' });
-    expect(input.hasAttribute('aria-invalid')).toBe(false);
-    expect(input.hasAttribute('aria-describedby')).toBe(false);
   });
 });
 

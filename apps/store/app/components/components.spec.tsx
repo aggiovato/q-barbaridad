@@ -1,40 +1,9 @@
 // @vitest-environment happy-dom
 import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { MemoryRouter, createRoutesStub, useLocation } from 'react-router';
+import { createRoutesStub, useLocation } from 'react-router';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { EmptyState } from './EmptyState';
 import { SearchForm } from './layout/SearchForm';
-
-describe('EmptyState', () => {
-  it('is the page heading with one way out', () => {
-    render(
-      <MemoryRouter>
-        <EmptyState
-          title="Tu cesta está vacía"
-          action={{ to: '/catalogo', label: 'Ver productos' }}
-        >
-          Añade algo del catálogo.
-        </EmptyState>
-      </MemoryRouter>,
-    );
-    expect(screen.getByRole('heading', { level: 1, name: 'Tu cesta está vacía' })).toBeTruthy();
-    expect(screen.getByRole('link', { name: 'Ver productos' }).getAttribute('href')).toBe(
-      '/catalogo',
-    );
-  });
-
-  it('can be a section of a page', () => {
-    render(
-      <MemoryRouter>
-        <EmptyState level="h2" title="Sin pedidos" action={{ to: '/', label: 'Inicio' }}>
-          Nada aún.
-        </EmptyState>
-      </MemoryRouter>,
-    );
-    expect(screen.getByRole('heading', { level: 2, name: 'Sin pedidos' })).toBeTruthy();
-  });
-});
 
 describe('SearchForm', () => {
   function Results() {

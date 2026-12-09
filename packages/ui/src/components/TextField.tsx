@@ -1,14 +1,14 @@
 import { useId, type InputHTMLAttributes } from 'react';
-import { cn } from '@qb/ui/components';
+import { cn } from '../lib/cn';
 
-export interface FieldProps extends InputHTMLAttributes<HTMLInputElement> {
+export interface TextFieldProps extends InputHTMLAttributes<HTMLInputElement> {
   label: string;
   hint?: string;
   error?: string;
 }
 
-/** Labelled text input with an optional hint and an error tied to it for screen readers. */
-export function Field({ label, hint, error, className, ...input }: FieldProps) {
+/** A labelled text input with an optional hint and an error, both tied to it for screen readers. */
+export function TextField({ label, hint, error, className, ...input }: TextFieldProps) {
   const id = useId();
   const described = [hint && `${id}-hint`, error && `${id}-error`].filter(Boolean).join(' ');
   return (

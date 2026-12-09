@@ -1,6 +1,7 @@
 import { ViewTransition } from 'react';
 import {
   isRouteErrorResponse,
+  Link,
   useLocation,
   Links,
   Meta,
@@ -8,9 +9,9 @@ import {
   Scripts,
   ScrollRestoration,
 } from 'react-router';
+import { buttonClass, EmptyState } from '@qb/ui/components';
 import { META_THEME_COLOR } from '@qb/ui/meta-colors';
 import { INDEXABLE } from './lib/shop';
-import { EmptyState } from './components/EmptyState';
 import { SiteFooter } from './components/layout/SiteFooter';
 import { SiteHeader } from './components/layout/SiteHeader';
 import { UtilityBar } from './components/layout/UtilityBar';
@@ -95,7 +96,11 @@ export function ErrorBoundary({ error }: Route.ErrorBoundaryProps) {
     <Shell>
       <EmptyState
         title="¡Qué barbaridad!"
-        action={{ to: '/catalogo', label: 'Ir al catálogo' }}
+        action={
+          <Link to="/catalogo" className={buttonClass('primary', 'lg')}>
+            Ir al catálogo
+          </Link>
+        }
         className="mx-auto max-w-xl"
       >
         {details}
