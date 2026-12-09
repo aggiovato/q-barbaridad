@@ -75,7 +75,7 @@ one source of truth, so what a customer reserves is what the shop actually has.
   tagline), horizontal, symbol, micro (the bare «Q» for small sizes) and the app icon, each in
   colour, white (negativo) and one-colour.
 - Logo colours (from the vector): teal `#1E8378`, deep teal ink `#1B5858`, orange `#EE7B30`
-  (`#F47A20` on the symbol's awning), light orange `#F99754`, mint `#ADC3B9`, cream `#FEFBF7`. The Caja Clara palette (teal primary, warm neutrals, orange as
+  , light orange `#F99754`, mint `#ADC3B9`, cream `#FEFBF7`. The Caja Clara palette (teal primary, warm neutrals, orange as
   the dark-mode alternative) and its typeface **Barlow** are the starting point to iterate from.
 - Categories shown with the logo: Alimentos, Hogar, Papelería, Y mucho más.
 
