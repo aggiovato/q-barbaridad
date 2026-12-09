@@ -75,14 +75,24 @@ jobs:
         if: steps.creds.outputs.ok == 'true'
         working-directory: apps/store
         run: |
+          set -o pipefail
           wrangler=(pnpm exec wrangler)
           if [ "$ENVIRONMENT" = "production" ]; then
             "${wrangler[@]}" deploy --message "$MESSAGE" | tee deploy.log
             url=$(grep -oE 'https://qb-store\.[a-z0-9-]+\.workers\.dev' deploy.log | head -1)
           else
             alias="pr-$PR_NUMBER"
-            "${wrangler[@]}" versions upload --preview-alias "$alias" --message "$MESSAGE" \
-              | tee deploy.log
+            # Versions exist only for a Worker that exists: the first production deploy (main)
+            # creates qb-store, and previews start from then on.
+            if ! "${wrangler[@]}" versions upload --preview-alias "$alias" --message "$MESSAGE" \
+              2>&1 | tee deploy.log; then
+              if grep -q 'Worker that does not yet exist' deploy.log; then
+                echo "::warning::qb-store does not exist yet; the first deploy of main creates it."
+                echo "No preview: qb-store is created by the first deploy of main." >> "$GITHUB_STEP_SUMMARY"
+                exit 0
+              fi
+              exit 1
+            fi
             url=$(grep -oE "https://$alias-qb-store\.[a-z0-9-]+\.workers\.dev" deploy.log | head -1)
           fi
           if [ -z "$url" ]; then
@@ -91,7 +101,7 @@ jobs:
           echo "url=$url" >> "$GITHUB_OUTPUT"
           echo "Deployed ($ENVIRONMENT): $url" >> "$GITHUB_STEP_SUMMARY"
       - name: Check the deployed store
-        if: steps.creds.outputs.ok == 'true'
+        if: steps.deploy.outputs.url != ''
         env:
           URL: ${{ steps.deploy.outputs.url }}
         run: |
@@ -108,7 +118,7 @@ jobs:
           done
           echo "::error::$URL/ did not answer."; exit 1
       - name: Link the preview in the PR
-        if: steps.creds.outputs.ok == 'true' && inputs.environment == 'preview'
+        if: steps.deploy.outputs.url != '' && inputs.environment == 'preview'
         env:
           GH_TOKEN: ${{ github.token }}
           URL: ${{ steps.deploy.outputs.url }}
