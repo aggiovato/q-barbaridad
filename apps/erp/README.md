@@ -22,6 +22,7 @@ src/
   features/
     auth/             sign-in (PBKDF2 on the device), session store, sign-out
     sync/             outbox, push then pull, status store and component
+    sales/            «Vender»: search, best sellers, the sale, charging, today's sales, voids
   test/               a fake API for specs
 ```
 

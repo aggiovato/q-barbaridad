@@ -6,6 +6,12 @@ All notable changes are recorded here. Versions follow SemVer; releases are PRs 
 
 ### Added
 
+- ERP «Vender», offline: search by name or code (accents ignored) and a grid of best sellers;
+  packs added with a tap, loose goods by weight with quick amounts; the sale beside the products
+  on tablets and in a bar and sheet on phones, kept on the device until charged; offer prices;
+  stock warnings without blocking; cash charging with the change worked out from what the
+  customer hands over; the sale, its stock and its command saved together and synced; today's
+  sales with voiding by reason. `@qb/domain` reads typed amounts of money (`parseMoney`).
 - ERP base: sign-in with the key derived on the device, the session kept for offline starts, and
   sign-out that empties the device (refused while changes wait to be sent, as is signing in as
   someone else). The device's copy of the shop in IndexedDB (Dexie) with an outbox: commands are
