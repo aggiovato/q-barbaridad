@@ -1,5 +1,5 @@
 import { useSyncExternalStore } from 'react';
-import { addCents, cents, multiplyCents, type Cents } from '@qb/domain';
+import { addCents, cents, multiplyCents, nextOrderCode, type Cents } from '@qb/domain';
 import type { ArtKey } from '@qb/ui/components';
 import { storedList } from '../../lib/stored-list';
 import type { Product } from '../catalog';
@@ -239,11 +239,7 @@ export function clearOrder() {
   setNotice(null);
 }
 
-/** A 4-digit number no reservation on this device has yet (the API will own this later). */
+/** The code after this device's last one (QB_0001AA, QB_0002AA…); the API will own this later. */
 function newNumber(): string {
-  const taken = new Set(reservations.read().map((reservation) => reservation.number));
-  let number: string;
-  do number = String(Math.floor(Math.random() * 9000) + 1000);
-  while (taken.has(number));
-  return number;
+  return nextOrderCode(reservations.read().map((reservation) => reservation.number));
 }

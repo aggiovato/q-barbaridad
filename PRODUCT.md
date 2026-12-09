@@ -69,18 +69,19 @@ one source of truth, so what a customer reserves is what the shop actually has.
 ## Brand Commitments
 
 - Name: **Q'Barbaridad** (from the Cuban «¡qué barbaridad!»). Tagline: «De todo, cerca de ti.»
-- Logo exists (reference: `docs/brand/logo-reference.png`, not yet vectorised): a teal «Q» ring
+- Logo: the owner's vector set (Dec 2026; copies in `docs/brand/logo/`): a teal «Q» ring
   holding a shop awning and a basket of everyday goods, orange sun rays, the wordmark in a rounded
-  script, the tagline in spaced capitals between orange ticks. A reduced version with less detail
-  is needed for small sizes.
-- Logo colours: teal ≈ `#1E8378`, deep teal ink ≈ `#1B5858`, orange ≈ `#EE7B30`/`#F99754`, mint
-  ≈ `#ADC3B9`, cream ≈ `#FEFBF7`. The Caja Clara palette (teal primary, warm neutrals, orange as
+  script, the tagline in spaced capitals between orange ticks. Versions: primary (stacked, with the
+  tagline), horizontal, symbol, micro (the bare «Q» for small sizes) and the app icon, each in
+  colour, white (negativo) and one-colour.
+- Logo colours (from the vector): teal `#1E8378`, deep teal ink `#1B5858`, orange `#EE7B30`
+  (`#F47A20` on the symbol's awning), light orange `#F99754`, mint `#ADC3B9`, cream `#FEFBF7`. The Caja Clara palette (teal primary, warm neutrals, orange as
   the dark-mode alternative) and its typeface **Barlow** are the starting point to iterate from.
 - Categories shown with the logo: Alimentos, Hogar, Papelería, Y mucho más.
 
 ## Evidence on Hand
 
-- Logo raster reference only; no vector yet.
+- The logo vectors, and illustrated packshots in the logo's style for every demo product.
 - No product photos, testimonials, address or WhatsApp number provided yet: never invent them;
   use clearly marked placeholders.
 

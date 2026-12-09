@@ -128,14 +128,14 @@ describe('the order', () => {
 });
 
 describe('placeOrder', () => {
-  it('records the reservation with a 4-digit number and leaves the basket to the caller', () => {
+  it('records the reservation with the next order code and leaves the basket to the caller', () => {
     const { result } = renderHook(() => ({ lines: useOrderLines(), saved: useReservations() }));
     act(() => setQuantity(rice, 2));
     let reservation: ReturnType<typeof placeOrder> | undefined;
     act(() => {
       reservation = placeOrder(customer);
     });
-    expect(reservation?.number).toMatch(/^[1-9]\d{3}$/);
+    expect(reservation?.number).toBe('QB_0001AA');
     expect(reservation).toMatchObject({ customer, total: 52000, lines: [{ slug: 'arroz' }] });
     expect(result.current.saved?.[0]).toEqual(reservation);
     expect(result.current.lines).toHaveLength(1);
@@ -145,6 +145,7 @@ describe('placeOrder', () => {
     const numbers = new Set<string>();
     for (let i = 0; i < 25; i++) numbers.add(placeOrder(customer).number);
     expect(numbers.size).toBe(25);
+    expect([...numbers].at(-1)).toBe('QB_0025AA');
     const { result } = renderHook(useReservations);
     expect(result.current).toHaveLength(20);
   });

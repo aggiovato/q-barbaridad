@@ -21,17 +21,8 @@ export function SiteHeader() {
   return (
     <header className="relative z-20 bg-surface">
       <div className="flex flex-wrap items-center gap-x-6 gap-y-3 px-4 py-3 sm:px-6 lg:flex-nowrap xl:grid xl:grid-cols-[15rem_minmax(0,1fr)_20rem] xl:px-8 2xl:grid-cols-[17.5rem_minmax(0,1fr)_23rem]">
-        <Link
-          to="/"
-          aria-label="Q’Barbaridad, inicio"
-          className="shrink-0 justify-self-start text-[1.375rem]"
-        >
-          <span className="sm:hidden">
-            <Logo detailed={false} />
-          </span>
-          <span className="hidden sm:block">
-            <Logo />
-          </span>
+        <Link to="/" aria-label="Q’Barbaridad, inicio" className="shrink-0 justify-self-start">
+          <Logo alt="" className="h-10 sm:h-11" />
         </Link>
         <div className="order-last flex w-full min-w-0 items-center gap-6 lg:order-none lg:flex-1">
           <SearchForm />

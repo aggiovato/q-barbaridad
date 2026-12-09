@@ -17,7 +17,7 @@ test('a customer reserves an order and gets a number', async ({ page }) => {
   await page.getByLabel('Teléfono móvil').fill('5123 4567');
   await page.getByRole('button', { name: 'Confirmar reserva' }).click();
   await expect(page.getByText('Reserva de prueba hecha')).toBeVisible();
-  await expect(page).toHaveURL(/\/pedido\/\d{4}\?nuevo=1$/);
+  await expect(page).toHaveURL(/\/pedido\/QB_\d{4}[A-Z]{2}\?nuevo=1$/);
 });
 
 test('search finds products by name without accents', async ({ page }) => {

@@ -51,6 +51,13 @@ All notable changes are recorded here. Versions follow SemVer; releases are PRs 
 - Store: «Reservar pedido» with an empty basket shows the same empty basket as the cart
   (`EmptyBasket`); prices, counts, the WhatsApp line and a line's art are each written once
   (`formatPrice`, `countItems`, `countProducts`, `WHATSAPP`, `LineArt`).
+- Order numbers are codes in order, `QB_0001AA` onwards: four digits, then a two-letter series
+  (6 760 000 codes). The format lives in `@qb/domain` (`orderCode`, `nextOrderCode`,
+  `normalizeOrderCode`) for the API to issue them later; the lookup accepts them in any case,
+  with or without `QB` and separators.
+- The owner's vector logo replaces the provisional one: horizontal logo in the store's header and
+  footer (white on teal) and the ERP (white in its dark theme), the micro «Q» as the favicon, and
+  the app icon for the ERP's install icons and both apps' `apple-touch-icon`.
 - The store lives at https://qb-store.aggiovato.dev (PR previews stay on workers.dev); its hashed
   assets are cached for a year.
 - The store deploys to Cloudflare Workers from CI: a preview per PR and production on `main`,

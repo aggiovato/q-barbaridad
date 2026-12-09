@@ -165,13 +165,15 @@ test.describe('reservation', () => {
 });
 
 test.describe('order lookup', () => {
-  test('asks for four digits', async ({ page }) => {
+  test('asks for a number in the order code format', async ({ page }) => {
     await page.goto('/pedido');
     const field = page.getByRole('textbox', { name: 'Número de pedido' });
     await expect(async () => {
       await field.fill('12');
       await page.getByRole('button', { name: 'Consultar' }).click();
-      await expect(page.getByText('El número de pedido tiene 4 cifras.')).toBeVisible({
+      await expect(
+        page.getByText('Escribe el número como aparece al reservar, por ejemplo QB_0001AA.'),
+      ).toBeVisible({
         timeout: 500,
       });
     }).toPass();
@@ -181,12 +183,12 @@ test.describe('order lookup', () => {
   test('an unknown number says so and offers another try', async ({ page }) => {
     await page.goto('/pedido');
     await expect(async () => {
-      await page.getByRole('textbox', { name: 'Número de pedido' }).fill('0001');
+      await page.getByRole('textbox', { name: 'Número de pedido' }).fill('qb 9999 zz');
       await page.getByRole('button', { name: 'Consultar' }).click();
-      await expect(page).toHaveURL('/pedido/0001', { timeout: 500 });
+      await expect(page).toHaveURL('/pedido/QB_9999ZZ', { timeout: 500 });
     }).toPass();
     await expect(
-      page.getByRole('heading', { name: 'No encontramos el pedido 0001' }),
+      page.getByRole('heading', { name: 'No encontramos el pedido QB_9999ZZ' }),
     ).toBeVisible();
     await page.getByRole('link', { name: 'Probar otro número' }).click();
     await expect(page.getByRole('heading', { name: 'Consultar mi pedido' })).toBeVisible();

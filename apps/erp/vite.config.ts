@@ -10,7 +10,7 @@ export default defineConfig({
     tailwindcss(),
     VitePWA({
       registerType: 'prompt',
-      includeAssets: ['favicon.svg'],
+      includeAssets: ['favicon.svg', 'apple-touch-icon.png'],
       manifest: {
         name: "Q'Barbaridad · Gestión",
         short_name: 'QB Gestión',
@@ -19,7 +19,11 @@ export default defineConfig({
         display: 'standalone',
         background_color: '#fefbf7',
         theme_color: '#1b5858',
-        icons: [{ src: '/favicon.svg', sizes: 'any', type: 'image/svg+xml', purpose: 'any' }],
+        // The owner's app icon: the mark in white on teal, full bleed, inside the maskable safe zone.
+        icons: [
+          { src: '/pwa-192.png', sizes: '192x192', type: 'image/png', purpose: 'any maskable' },
+          { src: '/pwa-512.png', sizes: '512x512', type: 'image/png', purpose: 'any maskable' },
+        ],
       },
       workbox: { globPatterns: ['**/*.{js,css,html,svg,woff2}'] },
     }),

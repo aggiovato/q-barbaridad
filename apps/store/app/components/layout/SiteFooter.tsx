@@ -9,7 +9,7 @@ export function SiteFooter() {
     <footer className="mt-16 bg-chrome text-on-chrome [body:has([data-order-bar])_&]:pb-24 xl:[body:has([data-order-bar])_&]:pb-0">
       <div className="grid gap-8 px-4 py-12 sm:px-6 xl:px-8 md:grid-cols-[1.4fr_1fr_1fr_1fr]">
         <div>
-          <Logo tone="inverse" className="text-title text-on-chrome-strong" />
+          <Logo tone="inverse" className="h-12" />
           <p className="mt-3 max-w-xs text-small">
             De todo, cerca de ti. Reserva desde el móvil y recoge en la tienda con tu número.
           </p>

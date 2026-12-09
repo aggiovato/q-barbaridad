@@ -47,7 +47,7 @@ export default function Order({ params }: Route.ComponentProps) {
 
   return (
     <div className="mx-auto grid max-w-5xl items-start gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
-      <section className="rounded-panel bg-chrome p-8 text-center text-on-chrome sm:p-10">
+      <section className="@container rounded-panel bg-chrome p-8 text-center text-on-chrome sm:p-10">
         {ORDERS_ARE_DEMO && (
           // Said first and plainly: nobody should walk to the shop on the strength of a demo.
           <p className="mb-6 flex gap-2.5 rounded-card bg-surface p-4 text-left text-small text-ink">
@@ -65,7 +65,7 @@ export default function Order({ params }: Route.ComponentProps) {
           </p>
         )}
         <h1 className="mt-4 text-lead text-on-chrome">Tu número de pedido</h1>
-        <p className="animate-stamp mx-auto mt-3 w-fit rounded-panel bg-promo px-8 py-3 text-[clamp(4rem,3rem+5vw,6.5rem)] leading-none font-bold tracking-[-0.03em] text-on-promo tabular-nums">
+        <p className="animate-stamp mx-auto mt-3 w-fit rounded-panel bg-promo px-5 py-3 text-[clamp(2rem,13cqi,4.5rem)] leading-none font-bold tracking-[-0.02em] text-on-promo tabular-nums sm:px-8">
           {reservation.number}
         </p>
         <p className="mx-auto mt-6 max-w-[30ch]">
