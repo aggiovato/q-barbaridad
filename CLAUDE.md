@@ -11,8 +11,9 @@ number, WhatsApp contact). Web successor of the Android app Caja Clara
   before changing store UI; neither goes into source or the bundle.
 - Language: everything versioned is English (code, comments, `.claude/`, commits). User-facing copy
   is Spanish (Cuba), `lang="es"`. Money is CUP only, in integer cents.
-- Brand: logo reference `docs/brand/logo-reference.png` (local only; raster, the vector is pending
-  from the owner). The `Logo` component is a provisional stand-in.
+- Brand: the owner's logo vectors (local copies in `docs/brand/logo/`). `@qb/ui` serves the
+  horizontal one through `Logo` (`packages/ui/src/brand/`, cropped); the apps' favicon is the
+  micro «Q» and their app icons come from the PWA icon.
 
 ## Environment
 

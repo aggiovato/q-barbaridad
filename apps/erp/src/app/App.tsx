@@ -5,7 +5,7 @@ export function App() {
   return (
     <div className="min-h-dvh">
       <header className="flex h-14 items-center justify-between border-b border-line bg-surface px-4">
-        <Logo detailed={false} className="text-lead" />
+        <Logo className="h-9" />
         <ThemeToggle />
       </header>
       <main className="mx-auto max-w-3xl p-6">

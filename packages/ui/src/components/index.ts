@@ -8,7 +8,7 @@ export {
   type ButtonSize,
   type ButtonVariant,
 } from './Button';
-export { Logo, LogoMark, type LogoProps } from './Logo';
+export { Logo, type LogoProps } from './Logo';
 export { OfferTag } from './OfferTag';
 export { ProductArt, type ArtKey } from './ProductArt';
 export { Select, type SelectOption, type SelectProps } from './Select';

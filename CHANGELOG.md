@@ -51,6 +51,9 @@ All notable changes are recorded here. Versions follow SemVer; releases are PRs 
 - Store: «Reservar pedido» with an empty basket shows the same empty basket as the cart
   (`EmptyBasket`); prices, counts, the WhatsApp line and a line's art are each written once
   (`formatPrice`, `countItems`, `countProducts`, `WHATSAPP`, `LineArt`).
+- The owner's vector logo replaces the provisional one: horizontal logo in the store's header and
+  footer (white on teal) and the ERP (white in its dark theme), the micro «Q» as the favicon, and
+  the app icon for the ERP's install icons and both apps' `apple-touch-icon`.
 - The store lives at https://qb-store.aggiovato.dev (PR previews stay on workers.dev); its hashed
   assets are cached for a year.
 - The store deploys to Cloudflare Workers from CI: a preview per PR and production on `main`,
