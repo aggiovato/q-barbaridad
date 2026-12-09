@@ -205,8 +205,8 @@ marketplace) and the brand-poster hero.
 - Flat illustrated packshots in mint wells, with an outline so white goods never melt into them.
 - One 44 px control height for buttons, inputs, chips and steppers.
 - Phone first: two-up grids, horizontal shelves, and a sticky bottom bar for the primary action.
-- Light only for now (`data-theme="light"`). Every role keeps a valid dark side for when dark
-  returns.
+- The store is light only for now (`data-theme="light"`); the ERP follows the system or the
+  owner's choice, light or dark. Every role keeps a valid dark side.
 
 ## Colors
 
@@ -413,6 +413,34 @@ announced and tied to the field.
 The toast is a deep teal pill above the bottom bar. It says «X añadido» only when no basket is on
 screen, and «Quitaste X · Deshacer» after a removal. It never closes under the pointer or
 keyboard focus. A removal made from the keyboard waits until it is closed.
+
+## ERP (Gestión)
+
+The back office wears the store's front, more quietly: it is a tool used all day behind the
+counter, so the brand lives in the header, the awning, the inks and the panels, never in motion,
+packshots or offer stickers.
+
+- **Mode:** Operate. Patterns the owner already knows from phone apps win over expression.
+- **Theme:** follows the system; «Más» offers system, light or dark (`ThemeToggle`), kept on the
+  device. Both sides of every role are in use.
+- **Header:** the store's. The thin teal bar («Gestión de la tienda», who is signed in, linking
+  to «Más»; not on phones), the white header with the logo and the sync status pill, and the
+  awning as its edge (32 px stripes on phones, 48 px from 640 px).
+- **Sections:** Vender, Productos, Pedidos, Caja, Más, in the order of a working day. From
+  1024 px, a «Secciones» side panel shaped like the store's «Categorías»: 48 px rows, each icon
+  on a mint disc, the current one on `accent-soft`. Below 1024 px, a bottom tab bar (64 px items,
+  the current one teal with a mint pill behind its icon) above the safe area.
+- **Screens** open with a page header (heading-sized title, one muted line) and hold their
+  content in **titled panels** (`Panel`: the title over a hairline, as the store's «Tu cesta»).
+  A section not built yet is an `EmptyState` with its icon on a mint disc and «En preparación».
+- **Sync status** is always on screen: a pill with the phase's icon on a tinted disc and words
+  («Al día · a las 10:42», «Sin conexión · 2 cambios por enviar»; on phones «Al día» or «2 por
+  enviar»), a polite live region. The icon spins only while syncing, and not with reduced motion.
+  Never colour alone.
+- **Sign-in:** the store's white header with the logo centred and the awning, then one panel:
+  «Entrar», username and password, one large primary button. Errors sit above the button on
+  `danger-soft`, naming the cause and the way out. On phones the panel sits at the top, clear of
+  the keyboard.
 
 ## Do's and Don'ts
 

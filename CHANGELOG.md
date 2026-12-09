@@ -6,6 +6,15 @@ All notable changes are recorded here. Versions follow SemVer; releases are PRs 
 
 ### Added
 
+- ERP base: sign-in with the key derived on the device, the session kept for offline starts, and
+  sign-out that empties the device (refused while changes wait to be sent, as is signing in as
+  someone else). The device's copy of the shop in IndexedDB (Dexie) with an outbox: commands are
+  checked against the contract when recorded, pushed in order, then changes pulled from the
+  cursor (a refused command is kept aside and the copy rebuilt from a snapshot); sync runs on
+  start, reconnection, return to the app and every minute. The shell wears the store's header
+  and awning: sections Vender, Productos, Pedidos, Caja and Más as a bottom tab bar on phones and
+  tablets and a «Secciones» side panel from 1024 px, the sync status always visible, light or
+  dark with a theme choice, and a new version offered but held while changes wait.
 - Monorepo (pnpm): `apps/store` (React Router on Workers), `apps/erp` (Vite PWA), `@qb/ui`
   (tokens light/dark, Tailwind theme, shared components), `@qb/domain` (Money in cents).
 - Multi-page store: home with offers banner and shelves, catalog by category with search, filters
@@ -46,6 +55,8 @@ All notable changes are recorded here. Versions follow SemVer; releases are PRs 
 
 ### Changed
 
+- `TextField`, `EmptyState` (its way out now a slot) and `plural` move from the store to
+  `@qb/ui`, and `uuidv7` from the API to `@qb/contracts`, for the ERP to share.
 - Lint with Oxlint in `task lint`, CI and pre-commit: React hooks and React Compiler rules,
   jsx-a11y and imports, zero warnings (typescript-eslint cannot run on TypeScript 7).
 - Store: «Reservar pedido» with an empty basket shows the same empty basket as the cart
@@ -116,6 +127,7 @@ All notable changes are recorded here. Versions follow SemVer; releases are PRs 
 
 ### Fixed
 
+- API: the ERP's CORS preflight answered 500, so no browser could sign in; it answers 204.
 - Hooks: `Stepper`'s direction is derived during render (no ref read in render), `Select` and
   `ThemeToggle` no longer set state in an effect, and «Añadido» cancels its pending frame.
 - On phones the first product added did not fly into the basket: the basket bar mounts with it

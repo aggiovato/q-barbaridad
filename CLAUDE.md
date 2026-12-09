@@ -124,10 +124,12 @@ Packages are imported only through their `exports` entry (`@qb/ui/components`,
 app/ (store) | src/ (erp)
   root.tsx / app/        document, providers, router, app shell
   routes/                thin route modules: meta, loader/action, compose features (store)
-  features/<feature>/    index.ts (public API), components/, hooks/, api/, data/, <feature>-store.ts
-  components/            app-wide pieces used by 2+ features or routes (layout/, home/, EmptyState)
-  lib/                   app-wide helpers with no feature knowledge (plural, page-title, phone,
-                         shop facts, stored-list)
+  db/                    Dexie: the device's copy of the shop, the outbox and meta (erp)
+  features/<feature>/    index.ts (public API), components/, hooks/, actions/, api/, data/,
+                         <feature>-store.ts
+  components/            app-wide pieces used by 2+ features or routes (layout/, home/)
+  lib/                   app-wide helpers with no feature knowledge (page-title, phone, shop
+                         facts, stored-list; the ERP's API client and device id)
 ```
 
 - Each feature exposes its public API in `features/<f>/index.ts`; everything outside the feature
@@ -136,7 +138,12 @@ app/ (store) | src/ (erp)
 - Features depend in one direction, no cycles. Store: `order` → `catalog` (a product is what gets
   ordered); the catalog knows nothing of the order, and a card's add control comes in as a slot
   (`action={AddToOrder}`, composed by the route). ERP features: `sales`, `products`, `purchases`,
-  `stock`, `cash`, `stats`, `settings`, `auth`, `sync`.
+  `stock`, `cash`, `stats`, `settings`, `auth`, `sync`. In the ERP, `hooks/` read Dexie
+  (`useLiveQuery`), `actions/` write Dexie and queue the command (`recordCommand`) in one
+  transaction, and only `auth` and `sync` have an `api/`. `auth` and `sync` never import each
+  other; `app/` wires them.
+- Pieces both apps use (`TextField`, `EmptyState` with its way out as a slot, `plural`) live in
+  `@qb/ui`; `uuidv7` lives in `@qb/contracts` beside the `Id` it makes.
 - Business rules live in `@qb/domain`, not in components. Components render and dispatch.
   Each domain module keeps its types and value lists in `<module>.types.ts` and only its rules in
   `<module>.ts` (pure functions: no interfaces or implementations to swap).
@@ -157,7 +164,7 @@ features/<feature>/
   <f>.constants.ts           limits, lifetimes, cache policies
   <f>.mappers.ts             records → contract responses, when there are several
   <f>.spec.ts                the feature's endpoints against a local D1 (`test/harness.ts`)
-lib/                         errors and their status table, clock, crypto, db, rate limiter, uuid,
+lib/                         errors and their status table, clock, crypto, db, rate limiter,
                              batch reads and guards
 ```
 
