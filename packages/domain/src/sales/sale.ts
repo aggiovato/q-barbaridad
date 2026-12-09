@@ -66,7 +66,7 @@ export const saleStock = (saleId: string, lines: readonly SaleLine[]): StockDelt
  */
 export function voidSaleStock(
   saleId: string,
-  lines: readonly SaleLine[],
+  lines: readonly Pick<SaleLine, 'productId' | 'qty'>[],
   reason: string,
   alreadyVoided: boolean,
 ): StockDelta[] {
