@@ -3,7 +3,7 @@ import { and, eq, inArray, lt, sql } from 'drizzle-orm';
 import { abortUnlessChanged, isGuardFailure } from '../../lib/batch-guard';
 import { ChangedEntity, logChange } from '../../lib/change-log';
 import type { Database } from '../../lib/db';
-import { uuidv7 } from '../../lib/uuid';
+import { uuidv7 } from '@qb/contracts';
 import type { OrdersRepository } from './orders.repository';
 import { EXPIRABLE_STATUSES, ReservationOutcome } from './orders.types';
 
