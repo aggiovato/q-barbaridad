@@ -15,9 +15,8 @@
     {
       "binding": "DB",
       "database_name": "qb",
-      // Set when the database is created in Cloudflare (`wrangler d1 create qb`); local dev and
-      // tests run on a local copy and never read it.
-      "database_id": "00000000-0000-0000-0000-000000000000",
+      // The production database (not a secret). Local dev and tests run on a local copy.
+      "database_id": "1b7df81a-16a5-448c-8a7a-1c66d239dd7d",
       "migrations_dir": "../../packages/db/migrations",
     },
   ],
