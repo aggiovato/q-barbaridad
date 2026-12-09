@@ -4,13 +4,13 @@
   "type": "module",
   "scripts": {
     "dev": "wrangler dev",
-    "typecheck": "wrangler types && tsc --noEmit",
+    "typecheck": "wrangler types --strict-vars=false && tsc --noEmit",
     "db:migrate:local": "wrangler d1 migrations apply DB --local",
     "db:seed:local": "mkdir -p .wrangler && node scripts/seed-dev.mjs > .wrangler/seed.sql && wrangler d1 execute DB --local --file .wrangler/seed.sql",
     "dev:vars": "node scripts/dev-vars.mjs",
     "user:hash": "node scripts/hash-password.mjs",
-    "cf-typegen": "wrangler types",
-    "postinstall": "wrangler types"
+    "cf-typegen": "wrangler types --strict-vars=false",
+    "postinstall": "wrangler types --strict-vars=false"
   },
   "dependencies": {
     "@qb/contracts": "workspace:*",
