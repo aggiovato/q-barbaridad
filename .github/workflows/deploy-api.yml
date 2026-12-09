@@ -1,0 +1,83 @@
+name: Deploy the API
+
+# Publishes qb-api from main, after CI passed and the API's own checks ran:
+#   1. the D1 migrations still pending (`wrangler d1 migrations apply --remote`); none is a no-op
+#   2. `wrangler deploy`: the live Worker on qb-api.aggiovato.dev (custom domain from
+#      wrangler.jsonc: the token needs the zone too)
+#   3. the API must answer /health
+# Migrations go first, so for a moment the old code runs on the new schema: every migration must
+# keep the previous version working (add, never rename or drop in the same release).
+# No previews: a preview version runs with production's bindings, its database included.
+# The PEPPER secret lives in the Worker (`wrangler secret put`) and survives deploys; CI never
+# sees it. Without the Cloudflare secrets the job skips with a notice.
+# Secrets: CLOUDFLARE_API_TOKEN (account: Workers Scripts Edit, D1 Edit, Account Settings Read;
+# zone aggiovato.dev: Workers Routes Edit) and CLOUDFLARE_ACCOUNT_ID.
+on:
+  workflow_call:
+    inputs:
+      message:
+        description: What Cloudflare records with the version
+        type: string
+        required: true
+
+permissions:
+  contents: read
+
+jobs:
+  deploy:
+    name: Deploy (production)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    # Deploys of main queue and each runs to the end, in order.
+    concurrency:
+      group: deploy-api-production
+      cancel-in-progress: false
+    environment:
+      name: production
+      url: https://qb-api.aggiovato.dev/health
+    env:
+      MESSAGE: ${{ inputs.message }}
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+      WRANGLER_SEND_METRICS: 'false'
+    defaults:
+      run:
+        working-directory: apps/api
+    steps:
+      - name: Check credentials
+        id: creds
+        working-directory: .
+        run: |
+          if [ -n "$CLOUDFLARE_API_TOKEN" ] && [ -n "$CLOUDFLARE_ACCOUNT_ID" ]; then
+            echo "ok=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "::notice::Cloudflare secrets are not available to this run; skipping the deploy."
+          fi
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        if: steps.creds.outputs.ok == 'true'
+      # Wrangler at the locked version (the API's devDependencies), as in development.
+      - uses: ./.github/actions/setup
+        if: steps.creds.outputs.ok == 'true'
+        with:
+          task: 'false'
+      - name: Apply pending migrations
+        if: steps.creds.outputs.ok == 'true'
+        run: |
+          pnpm exec wrangler d1 migrations apply DB --remote | tee migrations.log
+          { echo '### D1 migrations'; echo '```'; tail -n 20 migrations.log; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+      - name: Deploy
+        if: steps.creds.outputs.ok == 'true'
+        run: |
+          pnpm exec wrangler deploy --message "$MESSAGE"
+          echo "Deployed: https://qb-api.aggiovato.dev" >> "$GITHUB_STEP_SUMMARY"
+      - name: Check the deployed API
+        if: steps.creds.outputs.ok == 'true'
+        run: |
+          # A new host (the domain's first certificate) can take a couple of minutes to answer.
+          for _ in $(seq 24); do
+            if body=$(curl -fsS https://qb-api.aggiovato.dev/health) && [ "$body" = '{"ok":true}' ]; then
+              echo "The API answers at https://qb-api.aggiovato.dev" >> "$GITHUB_STEP_SUMMARY"; exit 0
+            fi
+            sleep 5
+          done
+          echo "::error::https://qb-api.aggiovato.dev/health did not answer {\"ok\":true}."; exit 1

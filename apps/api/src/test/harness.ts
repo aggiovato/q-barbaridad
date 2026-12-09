@@ -45,7 +45,12 @@ export async function startApi() {
     configPath: join(here, '../../wrangler.jsonc'),
     persist: false,
   });
-  const env: Bindings = { ...proxy.env, PEPPER: 'test-pepper' };
+  // Set here, not read from a developer's `.dev.vars`, so the specs run the same everywhere.
+  const env: Bindings = {
+    ...proxy.env,
+    PEPPER: 'test-pepper',
+    ALLOWED_ORIGINS: 'http://localhost:5174',
+  };
   const statements = readdirSync(migrations)
     .filter((name) => name.endsWith('.sql'))
     .sort()

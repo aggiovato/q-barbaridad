@@ -15,7 +15,9 @@ import { errorResponse } from './lib/errors';
 export const app = new Hono<AppEnv>()
   .use(secureHeaders())
   .use('/auth/*', async (c, next) => {
-    const origins = c.env.ALLOWED_ORIGINS.split(',').map((origin) => origin.trim());
+    const origins = c.env.ALLOWED_ORIGINS.split(',')
+      .map((origin) => origin.trim())
+      .filter(Boolean);
     await cors({ origin: origins, credentials: true })(c, async () => {
       await csrf({ origin: origins })(c, next);
     });

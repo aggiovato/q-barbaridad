@@ -1,8 +1,9 @@
 name: API
 
 # The API's gates, called by ci.yml when the API or something it imports changed: types (the API
-# and the packages it imports) and its tests, which run every endpoint against a local D1
-# (Miniflare, through wrangler's getPlatformProxy) with the migrations applied.
+# and the packages it imports), its tests, which run every endpoint against a local D1
+# (Miniflare, through wrangler's getPlatformProxy) with the migrations applied, and a dry-run
+# bundle, so a Worker that would not deploy fails here and not on main.
 on:
   workflow_call:
 
@@ -11,7 +12,7 @@ permissions:
 
 jobs:
   check:
-    name: Types & tests
+    name: Types, tests & bundle
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
@@ -19,3 +20,8 @@ jobs:
       - uses: ./.github/actions/setup
       - run: pnpm --filter "api..." typecheck
       - run: pnpm exec vitest run apps/api
+      - name: Bundle (dry run, nothing published)
+        working-directory: apps/api
+        env:
+          WRANGLER_SEND_METRICS: 'false'
+        run: pnpm exec wrangler deploy --dry-run --outdir dist

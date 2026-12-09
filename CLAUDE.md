@@ -52,14 +52,20 @@ always run. Its final job, **CI**, is the single required check. Actions are pin
 Delivery: once **CI** is green, `deploy-store.yml` publishes the tested store build to Cloudflare
 Workers (`qb-store`): a `pr-N` preview on workers.dev linked in each PR, production on `main` at
 https://qb-store.aggiovato.dev (custom domain in `apps/store/wrangler.jsonc`). Secrets:
-`CLOUDFLARE_API_TOKEN` (account: Workers Scripts Edit, Account Settings Read; zone aggiovato.dev:
-Workers Routes Edit), `CLOUDFLARE_ACCOUNT_ID`. Hashed `/assets/*` are cached a year
+`CLOUDFLARE_API_TOKEN` (account: Workers Scripts Edit, D1 Edit, Account Settings Read; zone
+aggiovato.dev: Workers Routes Edit), `CLOUDFLARE_ACCOUNT_ID`. Hashed `/assets/*` are cached a year
 (`apps/store/public/_headers`). While the catalog is a
 demo the store is `noindex` (`INDEXABLE` in `apps/store/app/lib/shop.ts`).
-The API (`qb-api`) is not deployed yet: it needs the D1 database (`wrangler d1 create qb`, its id
-in `apps/api/wrangler.jsonc`) and the `PEPPER` secret, set by the owner; locally,
-`apps/api/.dev.vars` (gitignored, made by `task setup`) holds a local `PEPPER=…`. The first owner is created with
-`pnpm --filter api user:hash` (password on stdin), which prints the SQL to run with `wrangler d1`.
+The API (`qb-api`) deploys from `main` only (`deploy-api.yml`): pending D1 migrations first, then
+the Worker on https://qb-api.aggiovato.dev, then `/health` must answer. No PR previews, since a
+preview runs with production's bindings and database; PRs get a dry-run bundle instead. Because
+migrations run before the new code, **a migration must keep the previous release working**: add
+tables and columns; rename or drop only in a later release, once no code uses them. The `PEPPER`
+secret lives in the Worker (set by the owner, never in CI). Locally, `apps/api/.dev.vars`
+(gitignored, made by `task setup`) holds a local `PEPPER` and the ERP's localhost origins
+(`ALLOWED_ORIGINS`, empty in production until the ERP is deployed). The first owner is created
+with `pnpm --filter api user:hash` (password on stdin), which prints the SQL to run with
+`wrangler d1 execute DB --remote --file …`.
 `main` is protected: changes arrive by PR and merge only with **CI** green. Dependabot proposes
 releases at least 7 days old and pnpm resolves none younger than a day (`minimumReleaseAge`);
 squash-merge its PRs with a header-only message.
