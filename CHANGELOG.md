@@ -46,6 +46,8 @@ All notable changes are recorded here. Versions follow SemVer; releases are PRs 
 
 ### Changed
 
+- The store lives at https://qb-store.aggiovato.dev (PR previews stay on workers.dev); its hashed
+  assets are cached for a year.
 - The store deploys to Cloudflare Workers from CI: a preview per PR and production on `main`,
   always the build e2e tested, then checked live. It asks search engines not to index it while
   the catalog is a demo.
@@ -74,6 +76,10 @@ All notable changes are recorded here. Versions follow SemVer; releases are PRs 
 
 ### Fixed
 
+- On phones the first product added did not fly into the basket: the basket bar mounts with it
+  and was not there yet. The flight now waits a frame and aims where the bar comes to rest.
+- The awning showed hairlines on phones (fractional pixel ratios): it is drawn without a pattern
+  and each stripe is one shape.
 - The order page formatted any 8-digit phone as a mobile; only Cuban mobiles are grouped now.
 - Store: a failed reservation focuses the first field to fix; confirming no longer flashes «No
   hay nada que reservar»; a filter keeps the category of a scoped search; on phones the hidden
