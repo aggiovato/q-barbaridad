@@ -65,6 +65,8 @@ jobs:
           FROM: ${{ github.event.pull_request.base.sha }}
           TO: ${{ github.event.pull_request.head.sha }}
         run: pnpm exec commitlint --from "$FROM" --to "$TO" --verbose
+      - name: Types (packages)
+        run: pnpm --filter "./packages/**" typecheck
       - name: Unit tests (packages)
         run: pnpm exec vitest run packages
 

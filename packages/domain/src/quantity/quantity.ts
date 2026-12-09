@@ -9,7 +9,8 @@ import { DomainError } from '../errors';
 export type Qty = number & { readonly __brand: 'Qty' };
 
 /** How a product is sold: by the pack or unit (`u`), or loose by the pound, kilo or litre. */
-export type SaleUnit = 'u' | 'lb' | 'kg' | 'l';
+export const SALE_UNITS = ['u', 'lb', 'kg', 'l'] as const;
+export type SaleUnit = (typeof SALE_UNITS)[number];
 
 export const QTY_SCALE = 1000;
 
