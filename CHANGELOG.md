@@ -6,6 +6,9 @@ All notable changes are recorded here. Versions follow SemVer; releases are PRs 
 
 ### Added
 
+- `pnpm --filter api db:seed:demo`: the demo catalogue (categories, products, opening stock)
+  for any database, production included, without users or settings; its rows share one id
+  prefix so they can be removed before real use. The local seed builds on it.
 - ERP in production at https://qb-erp.aggiovato.dev: deployed from `main` after CI (and after the
   API), static assets with an app-shell fallback, uncached shell and service worker so updates
   reach installed devices, `noindex` and a strict Content-Security-Policy; the API allows its
