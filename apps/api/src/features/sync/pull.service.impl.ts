@@ -1,9 +1,9 @@
 import { businessDay, can } from '@qb/domain';
 import { ChangedEntity } from '../../lib/change-log';
-import { SNAPSHOT_DAYS } from './pull.constants';
+import { SNAPSHOT_DAYS, TOP_SELLERS, TOP_SELLERS_DAYS } from './pull.constants';
 import { toPulledChanges } from './pull.mappers';
 import type { PullService, PullServiceDependencies } from './pull.service';
-import type { ChangedIds, ChangeLogPage, PullView } from './pull.types';
+import type { ChangedIds, ChangeLogPage, PullReply, PullView } from './pull.types';
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 
@@ -39,8 +39,19 @@ function changedIds(entries: ChangeLogPage['entries'], view: PullView): ChangedI
 }
 
 export function createPullService({ pulls, clock }: PullServiceDependencies): PullService {
+  /** Today's best sellers, unless the device already holds them. */
+  async function topSellers(now: number, ranked: number | undefined): Promise<Partial<PullReply>> {
+    const today = businessDay(now);
+    if (ranked === today) return {};
+    const productIds = await pulls.topSellers(
+      { fromDay: businessDay(now - TOP_SELLERS_DAYS * DAY_MS), beforeDay: today },
+      TOP_SELLERS,
+    );
+    return { topSellers: { day: today, productIds } };
+  }
+
   return {
-    async pull(user, { since, limit }) {
+    async pull(user, { since, limit, ranked }) {
       const view: PullView = {
         costs: can(user.role, 'costs.view'),
         users: can(user.role, 'users.manage'),
@@ -54,7 +65,12 @@ export function createPullService({ pulls, clock }: PullServiceDependencies): Pu
           fromDay: businessDay(from),
         });
         await pulls.markSynced(user.deviceId, now);
-        return { cursor, more: false, changes: toPulledChanges(records, view) };
+        return {
+          cursor,
+          more: false,
+          changes: toPulledChanges(records, view),
+          ...(await topSellers(now, ranked)),
+        };
       }
       const page = await pulls.changesSince(since, limit);
       const records = await pulls.rowsOf(changedIds(page.entries, view));
@@ -63,6 +79,7 @@ export function createPullService({ pulls, clock }: PullServiceDependencies): Pu
         cursor: page.entries.at(-1)?.seq ?? since,
         more: page.more,
         changes: toPulledChanges(records, view),
+        ...(await topSellers(now, ranked)),
       };
     },
   };

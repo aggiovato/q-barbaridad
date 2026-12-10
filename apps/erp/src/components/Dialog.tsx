@@ -1,0 +1,75 @@
+import { useEffect, useId, useRef, type ReactNode } from 'react';
+import { X } from 'lucide-react';
+import { cn } from '@qb/ui/components';
+
+export interface DialogProps {
+  open: boolean;
+  onClose: () => void;
+  title: string;
+  children: ReactNode;
+  /** `sheet` rises from the bottom on phones (a basket, a list, a form to fill fast); `center` is a small form. */
+  variant?: 'center' | 'sheet';
+  /**
+   * Whether a click on the backdrop closes it. Off while closing would lose what was typed;
+   * Escape and «Cerrar» still close.
+   */
+  dismissible?: boolean;
+  className?: string;
+}
+
+/**
+ * A modal on the native `<dialog>`: the browser traps focus, closes on Escape and returns focus
+ * to what opened it. `open` drives it; the effect only mirrors it into the DOM API.
+ */
+export function Dialog({
+  open,
+  onClose,
+  title,
+  children,
+  variant = 'center',
+  dismissible = true,
+  className,
+}: DialogProps) {
+  const ref = useRef<HTMLDialogElement>(null);
+  const id = useId();
+
+  useEffect(() => {
+    const dialog = ref.current;
+    if (!dialog) return;
+    if (open && !dialog.open) dialog.showModal();
+    if (!open && dialog.open) dialog.close();
+  }, [open]);
+
+  return (
+    // oxlint-disable-next-line jsx-a11y/click-events-have-key-events, jsx-a11y/no-noninteractive-element-interactions -- a click on the backdrop mirrors Escape, which <dialog> already handles from the keyboard.
+    <dialog
+      ref={ref}
+      aria-labelledby={id}
+      onClose={onClose}
+      // A click on the backdrop lands on the dialog itself: close, as Escape does.
+      onClick={(event) => dismissible && event.target === event.currentTarget && onClose()}
+      className={cn(
+        'm-auto max-h-[calc(100dvh-2rem)] w-[calc(100%-2rem)] max-w-md overflow-hidden rounded-panel bg-surface p-0 text-ink shadow-pop backdrop:bg-[color-mix(in_oklab,var(--color-ink)_45%,transparent)] open:flex open:flex-col',
+        variant === 'sheet' &&
+          'max-sm:mb-0 max-sm:max-h-[90dvh] max-sm:w-full max-sm:max-w-none max-sm:rounded-b-none max-sm:pb-[env(safe-area-inset-bottom)]',
+        className,
+      )}
+    >
+      <header className="flex shrink-0 items-center justify-between gap-3 border-b border-line py-2 pr-2 pl-5">
+        <h2 id={id} className="text-title font-bold">
+          {title}
+        </h2>
+        <button
+          type="button"
+          onClick={onClose}
+          aria-label="Cerrar"
+          className="grid size-control place-items-center rounded-control text-ink-muted hover:bg-canvas hover:text-ink"
+        >
+          <X aria-hidden="true" className="size-5" />
+        </button>
+      </header>
+      {/* A column, so content that scrolls by itself (a sale's lines) can keep its footer pinned. */}
+      <div className="flex min-h-0 flex-1 flex-col overflow-y-auto">{children}</div>
+    </dialog>
+  );
+}

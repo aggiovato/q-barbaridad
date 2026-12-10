@@ -1,7 +1,6 @@
-import { Trash2 } from 'lucide-react';
 import { Link } from 'react-router';
 import { multiplyCents } from '@qb/domain';
-import { ProductArt, Stepper, cn } from '@qb/ui/components';
+import { ProductArt, RemoveButton, Stepper, cn } from '@qb/ui/components';
 import { LineArt } from './LineArt';
 import { changeLine, removeLine, useOrderNotice, type OrderLine } from '../order-store';
 import { formatPrice } from '../../../lib/money';
@@ -20,13 +19,21 @@ export function OrderLineRow({ line, variant = 'row' }: OrderLineRowProps) {
   const notice = useOrderNotice();
   const fresh = notice?.kind === 'added' && notice.slug === line.slug;
   const lineTotal = formatPrice(multiplyCents(line.price, line.quantity));
-  const stepper = (className?: string) => (
+  const size = variant === 'compact' ? 'sm' : 'md';
+  const stepper = (
     <Stepper
+      size={size}
       value={line.quantity}
       onChange={(next) => changeLine(line.slug, next)}
       label={line.name}
       max={line.stock}
-      className={className}
+    />
+  );
+  const remove = (
+    <RemoveButton
+      size={size}
+      label={`Eliminar ${line.name} de la cesta`}
+      onClick={() => removeLine(line.slug)}
     />
   );
 
@@ -53,7 +60,10 @@ export function OrderLineRow({ line, variant = 'row' }: OrderLineRowProps) {
         <p className="text-small font-bold whitespace-nowrap tabular-nums text-ink-strong">
           {lineTotal}
         </p>
-        {stepper('col-start-2 justify-self-start')}
+        <div className="col-span-2 col-start-2 flex items-center justify-between gap-3">
+          {stepper}
+          {remove}
+        </div>
       </li>
     );
   }
@@ -76,15 +86,8 @@ export function OrderLineRow({ line, variant = 'row' }: OrderLineRowProps) {
       </div>
       {/* Wraps at 320 px so the line total drops under the controls instead of overflowing. */}
       <div className="flex flex-wrap items-center gap-2">
-        {stepper()}
-        <button
-          type="button"
-          onClick={() => removeLine(line.slug)}
-          className="grid size-control place-items-center rounded-control text-ink-faint hover:bg-danger-soft hover:text-danger"
-          aria-label={`Quitar ${line.name} de la cesta`}
-        >
-          <Trash2 className="size-5" aria-hidden="true" />
-        </button>
+        {stepper}
+        {remove}
         <p className="ml-auto font-bold whitespace-nowrap tabular-nums text-ink-strong sm:hidden">
           {lineTotal}
         </p>

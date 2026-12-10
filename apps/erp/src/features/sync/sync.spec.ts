@@ -66,6 +66,21 @@ describe('sync', () => {
     expect(await readMeta('cursor')).toBe(7);
   });
 
+  it("keeps the day's best sellers and says which day it holds", async () => {
+    await writeMeta('cursor', 3);
+    const topSellers = { day: 20261209, productIds: [PRODUCT.id] };
+    const api = fakeApi(
+      server((request) =>
+        request.query.get('since') === '3'
+          ? { status: 200, json: { cursor: 5, more: true, changes: {}, topSellers } }
+          : undefined,
+      ),
+    );
+    await syncNow();
+    expect(api.requests.map((request) => request.query.get('ranked'))).toEqual([null, '20261209']);
+    expect(await readMeta('topSellers')).toEqual(topSellers);
+  });
+
   it('keeps everything and says so when the server cannot be reached', async () => {
     fakeApi(() => 'offline');
     await db.transaction('rw', db.outbox, () => recordCommand('sale.register', sale(1)));

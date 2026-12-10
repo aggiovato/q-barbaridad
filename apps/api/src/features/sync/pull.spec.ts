@@ -81,16 +81,17 @@ describe('a first sync', () => {
 
 describe('later syncs', () => {
   it('bring only what changed since the cursor, each row whole and current', async () => {
-    const { cursor } = await pull(owner, '');
+    const { cursor, topSellers } = await pull(owner, '');
+    const ranked = `ranked=${topSellers?.day}`;
     await sell(staff, SOAP);
-    const later = await pull(owner, `since=${cursor}`);
+    const later = await pull(owner, `since=${cursor}&${ranked}`);
     expect(later.cursor).toBeGreaterThan(cursor);
     expect(later.changes.products?.map((p) => p.id)).toEqual([SOAP]);
     expect(later.changes.sales).toHaveLength(1);
     expect(later.changes.cashDays).toHaveLength(1);
     expect(later.changes).not.toHaveProperty('settings');
     // Nothing new: the cursor stays and nothing comes.
-    expect(await pull(owner, `since=${later.cursor}`)).toEqual({
+    expect(await pull(owner, `since=${later.cursor}&${ranked}`)).toEqual({
       cursor: later.cursor,
       more: false,
       changes: {},
@@ -116,5 +117,53 @@ describe('later syncs', () => {
   it('refuse a cursor that is not a number, and a device without a session', async () => {
     expect((await api.call('/sync/pull?since=abc', { headers: owner })).status).toBe(400);
     expect((await api.call('/sync/pull', { headers: { Origin: owner.Origin } })).status).toBe(401);
+  });
+});
+
+describe('the best sellers', () => {
+  const twoDaysAgo = () => Date.now() - 2 * 86_400_000;
+
+  it('rank the sales before today, and come only when the device has none of today', async () => {
+    await sell(staff, SOAP, twoDaysAgo());
+    await sell(staff, SOAP, twoDaysAgo());
+    await sell(staff, RICE, twoDaysAgo());
+    // Today's sales do not move the grid during the day.
+    for (let i = 0; i < 3; i++) await sell(staff, RICE);
+
+    const first = await pull(staff, '');
+    expect(first.topSellers?.productIds).toEqual([SOAP, RICE]);
+
+    const day = first.topSellers?.day;
+    const again = await pull(staff, `since=${first.cursor}&ranked=${day}`);
+    expect(again.topSellers).toBeUndefined();
+    const stale = await pull(staff, `since=${first.cursor}&ranked=20260101`);
+    expect(stale.topSellers?.productIds).toEqual([SOAP, RICE]);
+  });
+
+  it('leave out voided sales', async () => {
+    const saleId = newId();
+    const response = await api.call('/sync/push', {
+      json: {
+        deviceId: STAFF.device,
+        commands: [
+          {
+            id: newId(),
+            type: 'sale.register',
+            at: twoDaysAgo(),
+            payload: { saleId, lines: [{ productId: SOAP, qty: 1000, unitPrice: 10000 }] },
+          },
+          {
+            id: newId(),
+            type: 'sale.void',
+            at: twoDaysAgo(),
+            payload: { saleId, reason: 'Error' },
+          },
+        ],
+      },
+      headers: staff,
+    });
+    expect(response.status).toBe(200);
+    await sell(staff, RICE, twoDaysAgo());
+    expect((await pull(staff, '')).topSellers?.productIds).toEqual([RICE]);
   });
 });

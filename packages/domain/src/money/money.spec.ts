@@ -6,6 +6,7 @@ import {
   formatMoney,
   fromPesos,
   multiplyCents,
+  parseMoney,
   subtractCents,
 } from './money';
 
@@ -37,5 +38,21 @@ describe('money', () => {
     expect(discountPercent(fromPesos(380), fromPesos(420))).toBe(10);
     expect(discountPercent(fromPesos(1200), fromPesos(1350))).toBe(11);
     expect(() => discountPercent(fromPesos(1), cents(0))).toThrow(RangeError);
+  });
+});
+
+describe('parseMoney', () => {
+  it('reads pesos as people type them', () => {
+    expect(parseMoney('500')).toBe(50000);
+    expect(parseMoney(' 1.870 ')).toBe(187000);
+    expect(parseMoney('1870,5')).toBe(187050);
+    expect(parseMoney('12.25')).toBe(1225);
+    expect(parseMoney('1.000.000,99')).toBe(100000099);
+  });
+
+  it('refuses anything else', () => {
+    for (const input of ['', '-5', 'abc', '1,234', '1.2.3', '5,']) {
+      expect(parseMoney(input)).toBeUndefined();
+    }
   });
 });

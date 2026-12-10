@@ -21,6 +21,7 @@ export const syncController = new Hono<AppEnv>()
     const request = PullRequest.parse({
       since: numberParam(c.req.query('since')),
       limit: numberParam(c.req.query('limit')),
+      ranked: numberParam(c.req.query('ranked')),
     });
     const reply = await services(c.env).pull.pull(c.get('user'), request);
     c.header('Cache-Control', PULL_CACHE_CONTROL);

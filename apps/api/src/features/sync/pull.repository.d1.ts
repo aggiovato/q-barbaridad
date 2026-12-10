@@ -13,7 +13,7 @@ import {
   users,
 } from '@qb/db';
 import { holdsStock, ORDER_STATUSES } from '@qb/domain';
-import { asc, eq, gt, gte, inArray, or, sql } from 'drizzle-orm';
+import { and, asc, desc, eq, gt, gte, inArray, isNull, lt, or, sql } from 'drizzle-orm';
 import { chunked, readBatch } from '../../lib/batch-read';
 import type { Database } from '../../lib/db';
 import type { PullRepository } from './pull.repository';
@@ -113,6 +113,27 @@ export function createD1PullRepository(db: Database): PullRepository {
       const { cursor, ...records } = rows;
       const result: PulledRecords = { ...records, settings: records.settings[0] };
       return { cursor: cursor[0]?.seq ?? 0, records: result };
+    },
+
+    async topSellers({ fromDay, beforeDay }, limit) {
+      const rows = await db
+        .select({ productId: saleLines.productId })
+        .from(saleLines)
+        .innerJoin(sales, eq(sales.id, saleLines.saleId))
+        .innerJoin(products, eq(products.id, saleLines.productId))
+        .leftJoin(saleVoids, eq(saleVoids.saleId, sales.id))
+        .where(
+          and(
+            gte(sales.businessDay, fromDay),
+            lt(sales.businessDay, beforeDay),
+            eq(products.lifecycle, 'active'),
+            isNull(saleVoids.id),
+          ),
+        )
+        .groupBy(saleLines.productId)
+        .orderBy(desc(sql`count(distinct ${sales.id})`), asc(products.name))
+        .limit(limit);
+      return rows.map((row) => row.productId);
     },
 
     async markSynced(deviceId, now) {
