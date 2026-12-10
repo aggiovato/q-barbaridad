@@ -35,7 +35,7 @@ Adapted from super3t. Three layers, so a change of look is a token edit, never a
   minimum touch target.
 - Two inks: **teal** (`accent`) acts and selects, **orange** (`promo`) sells and marks the order
   (offers, the order button, the order number, low stock). On `chrome` use the `on-chrome*` and
-  `promo-on-chrome` roles. Packshot art is WebP in the app's `public/art/` (`ProductArt`), not drawn with tokens. States (`success`, `danger`, `warning`, `info`) belong mostly to the ERP.
+  `promo-on-chrome` roles. Packshot art is WebP in `packages/ui/art/`, served by both apps through `@qb/ui/vite` (`ProductArt`), not drawn with tokens. States (`success`, `danger`, `warning`, `info`) belong mostly to the ERP.
 - Name new tokens by role, not hue. Add a semantic token only when a role repeats or a theme could
   change it alone.
 

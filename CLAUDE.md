@@ -112,14 +112,15 @@ packages/
 
 ### Dependency direction
 
-| Package / layer     | May import                                                |
-| ------------------- | --------------------------------------------------------- |
-| `@qb/domain`        | nothing (no React, DOM, Workers or I/O)                   |
-| `@qb/contracts`     | `@qb/domain`, `zod`                                       |
-| `@qb/db`            | `@qb/domain`, `drizzle-orm`                               |
-| `@qb/ui`            | `react`, `lucide-react`; never an app, never domain logic |
-| `apps/api`          | `@qb/domain`, `@qb/contracts`, `@qb/db`                   |
-| `apps/store`, `erp` | `@qb/ui`, `@qb/domain`, `@qb/contracts`; never each other |
+| Package / layer     | May import                                                 |
+| ------------------- | ---------------------------------------------------------- |
+| `@qb/domain`        | nothing (no React, DOM, Workers or I/O)                    |
+| `@qb/contracts`     | `@qb/domain`, `zod`                                        |
+| `@qb/db`            | `@qb/domain`, `drizzle-orm`                                |
+| `@qb/ui`            | `react`, `lucide-react`; never an app, never domain logic  |
+| `@qb/ui/vite`       | `vite`, Node: build tooling only (the shared packshot art) |
+| `apps/api`          | `@qb/domain`, `@qb/contracts`, `@qb/db`                    |
+| `apps/store`, `erp` | `@qb/ui`, `@qb/domain`, `@qb/contracts`; never each other  |
 
 Packages are imported only through their `exports` entry (`@qb/ui/components`,
 `@qb/ui/styles.css`, `@qb/domain`), never by deep path.

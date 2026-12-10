@@ -6,6 +6,8 @@ All notable changes are recorded here. Versions follow SemVer; releases are PRs 
 
 ### Added
 
+- The packshot art lives once in `@qb/ui` and both apps serve it (`@qb/ui/vite`); the ERP
+  precaches the small size so its product gallery works offline.
 - ERP in production at https://qb-erp.aggiovato.dev: deployed from `main` after CI (and after the
   API), static assets with an app-shell fallback, uncached shell and service worker so updates
   reach installed devices, `noindex` and a strict Content-Security-Policy; the API allows its
