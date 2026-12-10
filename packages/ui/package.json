@@ -5,7 +5,8 @@
   "exports": {
     "./styles.css": "./src/styles/index.css",
     "./components": "./src/components/index.ts",
-    "./meta-colors": "./src/styles/meta-colors.ts"
+    "./meta-colors": "./src/styles/meta-colors.ts",
+    "./vite": "./vite.ts"
   },
   "scripts": {
     "typecheck": "tsc --noEmit"
@@ -18,8 +19,10 @@
     "react": "^19.3.1"
   },
   "devDependencies": {
+    "@types/node": "^26.6.6",
     "@types/react": "^19.3.0",
     "react": "^19.3.1",
-    "typescript": "7.0.2"
+    "typescript": "7.0.2",
+    "vite": "^8.4.0"
   }
 }
