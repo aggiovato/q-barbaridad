@@ -15,7 +15,7 @@ export function sharedArt(): Plugin {
     name: 'qb:shared-art',
     configureServer(server) {
       server.middlewares.use('/art', (req, res, next) => {
-        const name = (req.url ?? '').split('?')[0].slice(1);
+        const name = new URL(req.url ?? '/', 'http://art').pathname.slice(1);
         const file = new URL(name, ART_DIR);
         if (!ART_FILE.test(name) || !existsSync(file)) return next();
         res.setHeader('Content-Type', 'image/webp');
