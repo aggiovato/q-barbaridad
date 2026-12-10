@@ -1,0 +1,87 @@
+name: Deploy the ERP
+
+# Publishes the ERP build that this CI run just checked (its `erp-build` artifact, never one built
+# here) from main: `wrangler deploy` uploads the static assets of qb-erp, served on
+# qb-erp.aggiovato.dev (custom domain from apps/erp/wrangler.jsonc: the token needs the zone
+# too). Then the domain must answer the app shell, the service worker uncached and the page
+# marked noindex. Installed devices see the new version as the PWA's «update» offer.
+# No previews: a preview would talk to the production API with real data, and the API allows
+# only the production ERP's origin (ALLOWED_ORIGINS in apps/api/wrangler.jsonc). Without the
+# Cloudflare secrets the job skips with a notice.
+# Secrets: CLOUDFLARE_API_TOKEN (account: Workers Scripts Edit, Account Settings Read; zone
+# aggiovato.dev: Workers Routes Edit) and CLOUDFLARE_ACCOUNT_ID.
+on:
+  workflow_call:
+    inputs:
+      message:
+        description: What Cloudflare records with the version
+        type: string
+        required: true
+
+permissions:
+  contents: read
+
+jobs:
+  deploy:
+    name: Deploy (production)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    # Deploys of main queue and each runs to the end, in order.
+    concurrency:
+      group: deploy-erp-production
+      cancel-in-progress: false
+    environment:
+      name: production
+      url: https://qb-erp.aggiovato.dev
+    env:
+      MESSAGE: ${{ inputs.message }}
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+      WRANGLER_SEND_METRICS: 'false'
+    steps:
+      - name: Check credentials
+        id: creds
+        run: |
+          if [ -n "$CLOUDFLARE_API_TOKEN" ] && [ -n "$CLOUDFLARE_ACCOUNT_ID" ]; then
+            echo "ok=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "::notice::Cloudflare secrets are not available to this run; skipping the deploy."
+          fi
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        if: steps.creds.outputs.ok == 'true'
+      # Wrangler at the locked version (the ERP's devDependencies), as in development.
+      - uses: ./.github/actions/setup
+        if: steps.creds.outputs.ok == 'true'
+        with:
+          task: 'false'
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        if: steps.creds.outputs.ok == 'true'
+        with:
+          name: erp-build
+          path: apps/erp/dist/
+      - name: Deploy
+        if: steps.creds.outputs.ok == 'true'
+        working-directory: apps/erp
+        run: |
+          pnpm exec wrangler deploy --message "$MESSAGE"
+          echo "Deployed: https://qb-erp.aggiovato.dev" >> "$GITHUB_STEP_SUMMARY"
+      - name: Check the deployed ERP
+        if: steps.creds.outputs.ok == 'true'
+        env:
+          URL: https://qb-erp.aggiovato.dev
+        run: |
+          # A new host (the domain's first certificate) can take a couple of minutes to answer.
+          for _ in $(seq 24); do
+            if curl -fsS -D headers.txt -o index.html "$URL/vender"; then
+              grep -q 'Gestión' index.html \
+                || { echo "::error::$URL/vender does not serve the app shell."; exit 1; }
+              grep -qi '^x-robots-tag: noindex' headers.txt \
+                || { echo "::error::$URL is not marked noindex."; exit 1; }
+              curl -fsS -D sw.txt -o /dev/null "$URL/sw.js"
+              grep -qi '^cache-control: no-cache' sw.txt \
+                || { echo "::error::$URL/sw.js may be cached: updates would not reach devices."; exit 1; }
+              echo "The ERP answers at $URL" >> "$GITHUB_STEP_SUMMARY"; exit 0
+            fi
+            sleep 5
+          done
+          echo "::error::$URL/vender did not answer."; exit 1

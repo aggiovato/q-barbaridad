@@ -15,6 +15,9 @@ name: CI
 #   deploy-api → on main only, once CI is green and the API was checked: deploy-api.yml applies
 #               the D1 migrations, then deploys qb-api (no previews: they would share production's
 #               database)
+#   deploy-erp → on main only, once CI is green and the ERP was checked, and after deploy-api when
+#               that ran (the API must allow the ERP's origin first): deploy-erp.yml publishes the
+#               PWA build that was checked (no previews: they would use production's API)
 # Only the deploy job sees secrets (Cloudflare); every check runs without them.
 on:
   pull_request:
@@ -135,6 +138,18 @@ jobs:
       !cancelled() && needs.ci.result == 'success' && needs.api.result == 'success' &&
       github.event_name == 'push' && github.ref == 'refs/heads/main'
     uses: ./.github/workflows/deploy-api.yml
+    with:
+      message: main at ${{ github.sha }}
+    secrets: inherit
+
+  deploy-erp:
+    name: Deploy the ERP
+    needs: [ci, erp, deploy-api]
+    if: >-
+      !cancelled() && needs.ci.result == 'success' && needs.erp.result == 'success' &&
+      (needs.deploy-api.result == 'success' || needs.deploy-api.result == 'skipped') &&
+      github.event_name == 'push' && github.ref == 'refs/heads/main'
+    uses: ./.github/workflows/deploy-erp.yml
     with:
       message: main at ${{ github.sha }}
     secrets: inherit

@@ -6,6 +6,10 @@ All notable changes are recorded here. Versions follow SemVer; releases are PRs 
 
 ### Added
 
+- ERP in production at https://qb-erp.aggiovato.dev: deployed from `main` after CI (and after the
+  API), static assets with an app-shell fallback, uncached shell and service worker so updates
+  reach installed devices, `noindex` and a strict Content-Security-Policy; the API allows its
+  origin.
 - ERP «Vender», offline: search by name or code (accents ignored) and a grid of best sellers;
   packs added with a tap, loose goods by weight with quick amounts; the sale beside the products
   on tablets and in a bar and sheet on phones, kept on the device until charged; offer prices;

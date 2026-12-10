@@ -8,7 +8,18 @@ task dev        # store, ERP (http://localhost:5174) and API together
 task dev:seed   # demo catalogue and the two local users (see apps/api/scripts/seed-dev.mjs)
 ```
 
-`VITE_API_URL` overrides the API's origin (by default the local one in development).
+`VITE_API_URL` overrides the API's origin (by default the local one in development and
+https://qb-api.aggiovato.dev in a build).
+
+## Production
+
+https://qb-erp.aggiovato.dev, published from `main` by `.github/workflows/deploy-erp.yml`: the
+build CI checked, served by Cloudflare as static assets (`wrangler.jsonc`: every path that is not
+a file answers `index.html`). `public/_headers` keeps the shell and `sw.js` uncached so an update
+reaches installed devices (offered by the PWA, never forced), caches hashed assets a year, and
+sets `noindex` and a strict Content-Security-Policy: scripts only from the app itself, network
+only to itself and the API. `task preview:erp` serves the build locally; `pnpm exec wrangler dev`
+in `apps/erp` serves it as Cloudflare does, headers included.
 
 ## Layout
 

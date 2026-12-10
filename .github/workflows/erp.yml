@@ -1,8 +1,10 @@
 name: ERP
 
 # The ERP's gates, called by ci.yml when the ERP or something it imports changed: types (the ERP
-# and the packages it imports), its unit tests and the PWA build. Its offline e2e (sale offline →
-# online sync) joins with the sync phase.
+# and the packages it imports), its unit tests, the PWA build and a dry run of its deploy (the
+# Wrangler config and the assets, no credentials). The build travels as `erp-build`, so
+# deploy-erp.yml publishes exactly what was checked. Its offline e2e (sale offline → online
+# sync) joins with the sync phase.
 on:
   workflow_call:
 
@@ -20,3 +22,14 @@ jobs:
       - run: pnpm --filter "erp..." typecheck
       - run: pnpm exec vitest run apps/erp --passWithNoTests
       - run: pnpm --filter erp build
+      - name: Deploy dry run
+        working-directory: apps/erp
+        env:
+          WRANGLER_SEND_METRICS: 'false'
+        run: pnpm exec wrangler deploy --dry-run
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: erp-build
+          path: apps/erp/dist/
+          if-no-files-found: error
+          retention-days: 7

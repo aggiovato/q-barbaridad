@@ -1,0 +1,21 @@
+/**
+ * The ERP in production: its PWA build served as static assets, with no Worker code. Every path
+ * that is not a file answers index.html (the app's routes are client-side).
+ * https://developers.cloudflare.com/workers/static-assets/
+ */
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "qb-erp",
+  "compatibility_date": "2026-12-01",
+  "assets": {
+    "directory": "./dist",
+    "not_found_handling": "single-page-application",
+  },
+  // Production answers only on its own domain; `wrangler deploy` attaches it in the aggiovato.dev
+  // zone. It shares the site with the API (qb-api.aggiovato.dev), so the session cookie
+  // (SameSite=Strict) reaches it. No workers.dev address and no preview URLs: a preview would
+  // talk to the production API with real data, and the API does not allow its origin anyway.
+  "routes": [{ "pattern": "qb-erp.aggiovato.dev", "custom_domain": true }],
+  "workers_dev": false,
+  "preview_urls": false,
+}

@@ -63,9 +63,15 @@ migrations run before the new code, **a migration must keep the previous release
 tables and columns; rename or drop only in a later release, once no code uses them. The `PEPPER`
 secret lives in the Worker (set by the owner, never in CI). Locally, `apps/api/.dev.vars`
 (gitignored, made by `task setup`) holds a local `PEPPER` and the ERP's localhost origins
-(`ALLOWED_ORIGINS`, empty in production until the ERP is deployed). The first owner is created
-with `pnpm --filter api user:hash` (password on stdin), which prints the SQL to run with
-`wrangler d1 execute DB --remote --file …`.
+(`ALLOWED_ORIGINS`; production's is the ERP's domain, in `apps/api/wrangler.jsonc`). The first
+owner is created with `pnpm --filter api user:hash` (password on stdin), which prints the SQL to
+run with `wrangler d1 execute DB --remote --file …`.
+The ERP (`qb-erp`) deploys from `main` only (`deploy-erp.yml`), after the API when both changed:
+the PWA build CI checked, as static assets on https://qb-erp.aggiovato.dev (SPA fallback, no
+Worker code). Same site as the API, so the session cookie reaches it. No PR previews (they would
+use production's API); PRs get a dry run. `apps/erp/public/_headers`: shell and service worker
+`no-cache` (updates reach devices), hashed assets a year, `noindex`, a strict CSP (no inline
+script: the theme loads from `public/theme.js`).
 `main` is protected: changes arrive by PR and merge only with **CI** green. Dependabot proposes
 releases at least 7 days old and pnpm resolves none younger than a day (`minimumReleaseAge`);
 squash-merge its PRs with a header-only message.
