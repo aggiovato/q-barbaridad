@@ -65,7 +65,10 @@ secret lives in the Worker (set by the owner, never in CI). Locally, `apps/api/.
 (gitignored, made by `task setup`) holds a local `PEPPER` and the ERP's localhost origins
 (`ALLOWED_ORIGINS`; production's is the ERP's domain, in `apps/api/wrangler.jsonc`). The first
 owner is created with `pnpm --filter api user:hash` (password on stdin), which prints the SQL to
-run with `wrangler d1 execute DB --remote --file …`.
+run with `wrangler d1 execute DB --remote --file …`. Until the shop starts using the system, production
+holds the demo catalogue (`pnpm --filter api db:seed:demo`, then that same command on
+`.wrangler/seed-demo.sql`); its ids share a prefix (`apps/api/scripts/demo-catalog.mjs`) so it
+can be cleaned out first.
 The ERP (`qb-erp`) deploys from `main` only (`deploy-erp.yml`), after the API when both changed:
 the PWA build CI checked, as static assets on https://qb-erp.aggiovato.dev (SPA fallback, no
 Worker code). Same site as the API, so the session cookie reaches it. No PR previews (they would
