@@ -427,9 +427,11 @@ packshots or offer stickers.
   to «Más»; not on phones), the white header with the logo and the sync status pill, and the
   awning as its edge (32 px stripes on phones, 48 px from 640 px).
 - **Sections:** Vender, Productos, Pedidos, Caja, Más, in the order of a working day. From
-  1024 px, a «Secciones» side panel shaped like the store's «Categorías»: 48 px rows, each icon
-  on a mint disc, the current one on `accent-soft`. Below 1024 px, a bottom tab bar (64 px items,
-  the current one teal with a mint pill behind its icon) above the safe area.
+  1280 px, a «Secciones» side panel shaped like the store's «Categorías»: 48 px rows, each icon
+  on a mint disc, the current one on `accent-soft`; from 1024 to 1279 px the same panel as a
+  72 px rail of icons (names for screen readers and as tooltips), so a landscape tablet gives its
+  width to the work. Below 1024 px, a bottom tab bar (72 px items, the current one teal with a
+  mint pill behind its icon) above the safe area.
 - **Screens** open with a page header (heading-sized title, one muted line) and hold their
   content in **titled panels** (`Panel`: the title over a hairline, as the store's «Tu cesta»).
   A section not built yet is an `EmptyState` with its icon on a mint disc and «En preparación».
@@ -437,19 +439,32 @@ packshots or offer stickers.
   («Al día · a las 10:42», «Sin conexión · 2 cambios por enviar»; on phones «Al día» or «2 por
   enviar»), a polite live region. The icon spins only while syncing, and not with reduced motion.
   Never colour alone.
-- **Vender** is the store's catalog and «Tu cesta» turned round: from 768 px the products and
-  the sale («Venta» panel, lines scrolling inside, total and «Cobrar» always in view) side by
-  side; on phones the products alone, with the sale in a teal bar above the sections that opens
-  a bottom sheet. The search (2 px teal edge, like the store's) comes first; empty, it shows the
-  best sellers, ranked by earlier days so the tiles never move during the day. Product tiles are
-  white cards that lift on intent: name, «Por unidad» or «Por lb», the price in bold tabular
-  (orange when it is an offer) and a warning badge when little or nothing is left; a teal ring
-  and count mark what is already on the sale. Loose goods ask their quantity in a dialog with
-  quick amounts and the amount priced live. Charging is a dialog: the total at display size,
-  «Recibido» with quick amounts (exact, the next round notes) and the change in a mint well
-  (warning tint when money is missing), then a success disc with what was charged and the
-  change. «Ventas de hoy» lists the day's sales in one panel; a voided sale is struck through
-  with its reason.
+- **Vender** is the store's catalog and «Tu cesta» turned round, built for the counter. The
+  search row leads and stays at the top while the tiles scroll under it (the page heading is for
+  screen readers only): the store's `SearchField` (2 px teal edge, one focus ring, a clear
+  button while there is text; Enter adds a single result or the product whose code was typed,
+  and «/» focuses it) with «Hoy» beside it, an outline link to today's sales that spells out
+  the count and total where the column is wide. From 768 px the sale sits beside the products in
+  the «Venta» panel, as tall as the screen allows so «Cobrar» is in view when it opens: its
+  header holds the article count and «Vaciar», away from «Cobrar»; its lines scroll inside. On
+  phones the sale is a bar in the action teal above the sections (it must stand out from the
+  tiles in dark, where the chrome is the canvas), opening a bottom sheet whose lines scroll
+  while the total and «Cobrar» stay pinned. Empty, the search shows the best sellers, ranked by
+  the server once a day so the tiles never move during the day, sold-out ones last. Product
+  tiles are white cards that lift on intent, even within each row: the name at the top; at the
+  foot the unit for loose goods («Por lb») and the stock in warning words when little or nothing
+  is left («Queda 1 u», «Agotado», on its own line on a narrow tile), then the price in bold
+  tabular, always on the bottom line, the list price struck beside or above it; an offer adds
+  the store's sticker in the corner, out of the flow, and the foot is never shorter than it. A
+  sold-out tile is dimmed but still adds, with a notice. A teal ring and count mark what is
+  already on the sale. Line controls are 44 px: the stepper and the shared `RemoveButton`, as in
+  the store's «Tu cesta». Taking a line off or emptying the sale shows a notice with «Deshacer»
+  (inverted ink, so it reads in both themes; it waits while the pointer or focus is on it).
+  Loose goods ask their quantity in a dialog with quick amounts and the amount priced live.
+  Charging is a sheet on phones: the total at display size, «Recibido» focused (Enter confirms)
+  with quick amounts (exact, the next round notes) and the change in a mint well (warning tint
+  when money is missing), then a success disc with what was charged and the change. «Ventas de
+  hoy» lists the day's sales in one panel; a voided sale is struck through with its reason.
 - **Dialogs** are the native `<dialog>` on a 20 px panel with a hairline header and a close
   button; on phones a sheet rises from the bottom. Quick choices are pill chips (44 px, teal
   when chosen).

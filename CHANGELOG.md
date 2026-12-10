@@ -12,6 +12,17 @@ All notable changes are recorded here. Versions follow SemVer; releases are PRs 
   stock warnings without blocking; cash charging with the change worked out from what the
   customer hands over; the sale, its stock and its command saved together and synced; today's
   sales with voiding by reason. `@qb/domain` reads typed amounts of money (`parseMoney`).
+- Best sellers ranked by the server once a business day and brought by the pull (`ranked`,
+  `topSellers`), so every device shows the same grid.
+- The store and the ERP share the search field, now with a clear button, and the bin that removes
+  a line; «Tu cesta» gains the bin and the compact stepper.
+- «Vender» at the counter, after a design critique: «Cobrar» always in view (panel sized to the
+  screen, the phone's sheet with its total pinned), «Vaciar» away from it and undoable, as is
+  taking a line off; 44 px line controls; the phone's sale bar in the action teal; a sticky
+  search row where Enter adds a typed code and «/» focuses it; «Hoy» beside it; sold-out tiles
+  dimmed and last among the best sellers; counts in articles; «Queda 1 u»; the charge sheet
+  focused on «Recibido» with Enter to confirm; the sections as an icon rail from 1024 to 1279 px
+  and a taller tab bar.
 - ERP base: sign-in with the key derived on the device, the session kept for offline starts, and
   sign-out that empties the device (refused while changes wait to be sent, as is signing in as
   someone else). The device's copy of the shop in IndexedDB (Dexie) with an outbox: commands are
