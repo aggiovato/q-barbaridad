@@ -3,7 +3,7 @@ import { cn } from '../lib/cn';
 /**
  * Packshot art in the logo's flat style, generated for the shop's default gallery (real photos
  * can replace it per product later). Each key is served as square WebP with transparency at 256
- * and 512 px from the app's `/art/` folder; `sizes` lets the browser pick (cards get the 256 on
+ * and 512 px at `/art/` from this package's `art/` folder (the `sharedArt` Vite plugin, `@qb/ui/vite`); `sizes` lets the browser pick (cards get the 256 on
  * ordinary screens, the 512 on dense ones). Art is decorative: the product name always sits
  * beside it, so `alt` is empty. Off-screen art loads lazily; pass `priority` for the one image
  * that is the page's largest paint (the product page's main art).

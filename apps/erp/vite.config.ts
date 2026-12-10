@@ -1,6 +1,7 @@
 import react from '@vitejs/plugin-react';
 import tailwindcss from '@tailwindcss/vite';
 import { VitePWA } from 'vite-plugin-pwa';
+import { sharedArt } from '@qb/ui/vite';
 import { defineConfig } from 'vite';
 
 // The ERP is an installable PWA: every asset is precached so it opens and works offline.
@@ -8,6 +9,7 @@ export default defineConfig({
   plugins: [
     react(),
     tailwindcss(),
+    sharedArt(),
     VitePWA({
       registerType: 'prompt',
       includeAssets: ['favicon.svg', 'apple-touch-icon.png'],
@@ -25,7 +27,8 @@ export default defineConfig({
           { src: '/pwa-512.png', sizes: '512x512', type: 'image/png', purpose: 'any maskable' },
         ],
       },
-      workbox: { globPatterns: ['**/*.{js,css,html,svg,woff2}'] },
+      // The packshot gallery works offline at its small size; the 512s load only when online.
+      workbox: { globPatterns: ['**/*.{js,css,html,svg,woff2}', 'art/*-256.webp'] },
     }),
   ],
 });
