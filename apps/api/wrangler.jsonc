@@ -26,9 +26,9 @@
   ],
   "vars": {
     // Origins allowed to call the API from a browser with the session cookie: the ERP's, comma
-    // separated. Production's ERP is not deployed yet, so none. Local dev sets its localhost
-    // origins in `.dev.vars` (made by `task setup`), which overrides this.
-    "ALLOWED_ORIGINS": "",
+    // separated. Local dev sets its localhost origins in `.dev.vars` (made by `task setup`),
+    // which overrides this.
+    "ALLOWED_ORIGINS": "https://qb-erp.aggiovato.dev",
   },
   // Every five minutes: expire online orders whose hold ran out and free their goods.
   "triggers": { "crons": ["*/5 * * * *"] },
