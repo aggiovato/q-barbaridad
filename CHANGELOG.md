@@ -10,6 +10,8 @@ All notable changes are recorded here. Versions follow SemVer; releases are PRs 
   slug the person chose (refused as `slug_taken` if another product has it; made from the name
   when absent), a slug never changes afterwards, and `artKey` is an editable field. Pull sends
   both. `slugify`, `freeSlug` and `isSlug` move to `@qb/domain` so the ERP suggests the same slug.
+- The packshot art lives once in `@qb/ui` and both apps serve it (`@qb/ui/vite`); the ERP
+  precaches the small size so its product gallery works offline.
 - `pnpm --filter api db:seed:demo`: the demo catalogue (categories, products, opening stock)
   for any database, production included, without users or settings; its rows share one id
   prefix so they can be removed before real use. The local seed builds on it.
