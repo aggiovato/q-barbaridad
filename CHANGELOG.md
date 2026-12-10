@@ -6,6 +6,10 @@ All notable changes are recorded here. Versions follow SemVer; releases are PRs 
 
 ### Added
 
+- Products carry their store address and illustration through sync: `product.create` takes the
+  slug the person chose (refused as `slug_taken` if another product has it; made from the name
+  when absent), a slug never changes afterwards, and `artKey` is an editable field. Pull sends
+  both. `slugify`, `freeSlug` and `isSlug` move to `@qb/domain` so the ERP suggests the same slug.
 - The packshot art lives once in `@qb/ui` and both apps serve it (`@qb/ui/vite`); the ERP
   precaches the small size so its product gallery works offline.
 - `pnpm --filter api db:seed:demo`: the demo catalogue (categories, products, opening stock)

@@ -20,6 +20,7 @@ export function toPulledChanges(records: PulledRecords, view: PullView): PulledC
     products: records.products.map((row) => ({
       id: row.id,
       name: row.name,
+      slug: row.slug,
       categoryId: row.categoryId,
       sku: row.sku,
       unit: row.unit,
@@ -33,6 +34,7 @@ export function toPulledChanges(records: PulledRecords, view: PullView): PulledC
       reserved: row.reservedMilli,
       // Photos arrive with R2; until then products show their illustration.
       imageUrl: null,
+      artKey: row.artKey,
       rev: row.rev,
     })),
     users: records.users.map((row) => ({

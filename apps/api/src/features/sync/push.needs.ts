@@ -1,6 +1,5 @@
 import type { Command } from '@qb/contracts';
-import { businessDay } from '@qb/domain';
-import { slugify } from '../../lib/slug';
+import { businessDay, slugify } from '@qb/domain';
 import type { ContextNeeds, PushContext, StateNeeds } from './push.types';
 
 /**
@@ -42,7 +41,7 @@ export function contextNeeds(commands: readonly Command[]): ContextNeeds {
         needs.factIds.push(payload.movementId);
         break;
       case 'product.create':
-        needs.slugBases.push(slugify(payload.name));
+        needs.slugBases.push(payload.slug ?? slugify(payload.name));
         if (payload.categoryId) needs.categoryIds.push(payload.categoryId);
         if (payload.sku) needs.skus.push(payload.sku);
         break;

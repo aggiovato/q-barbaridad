@@ -37,6 +37,7 @@ export const EDITABLE_FIELDS = [
   'price',
   'offerPrice',
   'online',
+  'artKey',
 ] as const;
 export type EditableField = (typeof EDITABLE_FIELDS)[number];
 
@@ -52,6 +53,7 @@ export interface ProductState {
   categoryId: string | null;
   unit: SaleUnit;
   description: string | null;
+  artKey: string | null;
   lifecycle: Lifecycle;
   online: boolean;
   averageCost: Cents;

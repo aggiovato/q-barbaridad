@@ -270,6 +270,47 @@ describe('products', () => {
     expect(second).toMatchObject({ status: 'rejected', code: 'sku_taken' });
   });
 
+  it('keeps the slug the person chose and refuses one another product has', async () => {
+    const [a, b] = [newId(), newId()];
+    const [first, second] = await results(owner, [
+      create(a, 'Café molido', { slug: 'cafe-cubano' }),
+      create(b, 'Café', { slug: 'cafe-cubano' }),
+    ]);
+    expect(first).toMatchObject({ status: 'applied' });
+    expect(second).toMatchObject({ status: 'rejected', code: 'slug_taken' });
+    expect(await one('SELECT slug FROM products WHERE id = ?', a)).toEqual({ slug: 'cafe-cubano' });
+  });
+
+  it('never changes a slug once the product exists', async () => {
+    const id = newId();
+    await results(owner, [create(id, 'Vela', { slug: 'vela-blanca' })]);
+    const [edit] = await results(owner, [
+      command('product.edit', { productId: id, name: 'Vela roja', slug: 'vela-roja' }),
+    ]);
+    expect(edit).toMatchObject({ status: 'applied' });
+    expect(await one('SELECT name, slug FROM products WHERE id = ?', id)).toEqual({
+      name: 'Vela roja',
+      slug: 'vela-blanca',
+    });
+  });
+
+  it('refuses a slug the store could not use', async () => {
+    const response = await push(owner, [create(newId(), 'Vela', { slug: 'Vela Roja' })]);
+    expect(response.status).toBe(400);
+  });
+
+  it('keeps the illustration chosen for it, and its edits', async () => {
+    const id = newId();
+    await results(owner, [create(id, 'Vela', { artKey: 'candles' })]);
+    expect(await one('SELECT art_key AS art FROM products WHERE id = ?', id)).toEqual({
+      art: 'candles',
+    });
+    await results(owner, [command('product.edit', { productId: id, artKey: null }, T + HOUR)]);
+    expect(await one('SELECT art_key AS art FROM products WHERE id = ?', id)).toEqual({
+      art: null,
+    });
+  });
+
   it('merges edits field by field: a late edit changes only what nobody set after it', async () => {
     await results(owner, [
       command('product.edit', { productId: RICE, price: 28000 }, T + 2 * HOUR),

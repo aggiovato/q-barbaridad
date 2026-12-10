@@ -12,6 +12,8 @@ import {
   qty,
   ROLES,
   SALE_UNITS,
+  SLUG_MAX,
+  SLUG_PATTERN,
 } from '@qb/domain';
 import { z } from 'zod';
 
@@ -76,3 +78,12 @@ export const Reason = Note.min(1, 'a reason is required');
 
 /** A Cuban mobile: 8 digits starting with 5 or 6, as the store's form accepts. */
 export const Phone = z.string().regex(/^[56]\d{7}$/);
+
+/** A product's address in the store («arroz-1-lb»): chosen when it is created, never changed. */
+export const Slug = z
+  .string()
+  .max(SLUG_MAX)
+  .regex(SLUG_PATTERN, 'lowercase letters and digits joined by hyphens');
+
+/** One of the shared packshot illustrations (`ProductArt` in @qb/ui), by key. */
+export const ArtKeyRef = z.string().max(40).regex(SLUG_PATTERN);
