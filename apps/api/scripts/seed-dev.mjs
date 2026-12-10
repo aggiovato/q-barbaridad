@@ -12,6 +12,7 @@
  *   staff  `dependiente`  password `dependiente-local-2026`
  */
 import { readFileSync } from 'node:fs';
+import { catalogStatements, id, row } from './demo-catalog.mjs';
 import { ITERATIONS, passwordHash } from './hash-password.mjs';
 
 const USERS = [
@@ -31,16 +32,6 @@ const USERS = [
   },
 ];
 
-/** Fixed UUID v7-shaped ids, so a reseed updates the same rows. */
-const id = (kind, n) => `019b0000-0000-7000-8000-${kind}${String(n).padStart(10, '0')}`;
-const sql = (value) =>
-  value === null || value === undefined
-    ? 'NULL'
-    : typeof value === 'number' || typeof value === 'boolean'
-      ? String(Number(value))
-      : `'${String(value).replaceAll("'", "''")}'`;
-const row = (values) => `(${values.map(sql).join(', ')})`;
-
 const vars = readFileSync(new URL('../.dev.vars', import.meta.url), 'utf8');
 const pepper = /^PEPPER=(.+)$/m.exec(vars)?.[1];
 if (!pepper) {
@@ -48,10 +39,6 @@ if (!pepper) {
   process.exit(1);
 }
 
-const { categories, products } = JSON.parse(
-  readFileSync(new URL('../seed/demo-catalog.json', import.meta.url), 'utf8'),
-);
-const categoryId = new Map(categories.map((category, i) => [category.slug, id('ca', i + 1)]));
 const now = Date.now();
 const out = [];
 
@@ -65,43 +52,7 @@ for (const user of USERS) {
   );
 }
 
-for (const category of categories) {
-  out.push(
-    `INSERT INTO categories (id, name, slug, sort) VALUES ${row([categoryId.get(category.slug), category.name, category.slug, category.sort])} ON CONFLICT(id) DO UPDATE SET name = excluded.name, sort = excluded.sort;`,
-  );
-}
-
-for (const [i, product] of products.entries()) {
-  const productId = id('bb', i + 1);
-  const cost = product.costPesos * 100;
-  const stockMilli = product.stock * 1000;
-  out.push(
-    `INSERT INTO products (id, name, slug, category_id, unit, description, art_key, average_cost_cents, last_cost_cents, price_cents, offer_price_cents, stock_on_hand_milli, created_at, updated_at) VALUES ${row(
-      [
-        productId,
-        product.name,
-        product.slug,
-        categoryId.get(product.category),
-        product.unit,
-        product.description,
-        product.artKey,
-        cost,
-        cost,
-        product.pricePesos * 100,
-        product.offerPricePesos === null ? null : product.offerPricePesos * 100,
-        stockMilli,
-        now,
-        now,
-      ],
-    )} ON CONFLICT(id) DO UPDATE SET name = excluded.name, category_id = excluded.category_id, description = excluded.description, art_key = excluded.art_key, price_cents = excluded.price_cents, offer_price_cents = excluded.offer_price_cents, updated_at = excluded.updated_at;`,
-  );
-  // The opening stock as a fact, written once: the projection above matches it.
-  if (stockMilli > 0) {
-    out.push(
-      `INSERT OR IGNORE INTO stock_movements (id, product_id, delta_milli, reason, note, at) VALUES ${row([id('cc', i + 1), productId, stockMilli, 'opening', 'Demo', now])};`,
-    );
-  }
-}
+out.push(...catalogStatements(now));
 
 // Local only: price the options the owner has yet to price, so every store flow can be tried.
 out.push('UPDATE settings SET full_day_fee_cents = 5000, delivery_fee_cents = 15000 WHERE id = 1;');
