@@ -128,6 +128,21 @@ export const PullRequest = z.object({
    */
   since: z.int().nonnegative().optional(),
   limit: z.int().min(1).max(1000).default(500),
+  /**
+   * The business day of the best sellers the device holds. When it is not today the reply brings
+   * today's: they change once a day, so the counter's grid keeps its places all day.
+   */
+  ranked: BusinessDayCode.optional(),
+});
+
+/**
+ * The products sold most often in the five weeks before `day` (today not counted), most first:
+ * only active products, each counted once per sale that was not voided. Ranked on the server, so
+ * every device shows the same grid whatever sales it holds.
+ */
+export const TopSellers = z.object({
+  day: BusinessDayCode,
+  productIds: z.array(Id).max(50),
 });
 
 /* ---- what a device pulls: the server's current rows, money and quantities already branded ---- */
@@ -235,6 +250,8 @@ export const PullResponse = z.object({
       settings: SettingsRow,
     })
     .partial(),
+  /** Only when the request's `ranked` is not today. */
+  topSellers: TopSellers.optional(),
 });
 
 export type Command = z.infer<typeof Command>;
@@ -253,3 +270,4 @@ export type SaleRow = z.infer<typeof SaleRow>;
 export type CashDayRow = z.infer<typeof CashDayRow>;
 export type SettingsRow = z.infer<typeof SettingsRow>;
 export type ProductRow = z.infer<typeof ProductRow>;
+export type TopSellers = z.infer<typeof TopSellers>;
