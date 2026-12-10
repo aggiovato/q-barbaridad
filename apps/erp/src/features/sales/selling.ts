@@ -1,4 +1,12 @@
-import { available, cents, qty, type Cents, type SaleableProduct } from '@qb/domain';
+import {
+  available,
+  cents,
+  formatQty,
+  qty,
+  type Cents,
+  type Qty,
+  type SaleableProduct,
+} from '@qb/domain';
 import type { ProductRow } from '../../db/db.types';
 import { LOW_STOCK } from './sales.constants';
 
@@ -28,6 +36,18 @@ export function stockNote(product: ProductRow): 'out' | 'low' | undefined {
   const left = availableOf(product);
   if (left <= 0) return 'out';
   return left < qty(LOW_STOCK) ? 'low' : undefined;
+}
+
+/** «Queda 1 u», «Quedan 3 u», «Quedan 1,5 lb»: how much is left, in agreement with the amount. */
+export const leftText = (left: Qty, unit: ProductRow['unit']) =>
+  `${left === qty(1000) ? 'Queda' : 'Quedan'} ${formatQty(left, unit)}`;
+
+/** A tile's stock words: «Agotado», «Queda 1 u», or none when there is plenty. */
+export function stockText(product: ProductRow): string | undefined {
+  const note = stockNote(product);
+  if (note === 'out') return 'Agotado';
+  if (note === 'low') return leftText(qty(availableOf(product)), product.unit);
+  return undefined;
 }
 
 /** Loose goods take a typed quantity; packs add one at a time. */

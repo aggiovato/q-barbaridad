@@ -1,7 +1,10 @@
 import { NavLink } from 'react-router';
 import { NAV } from '../nav';
 
-/** The sections as a tab bar under the thumb (below 1024 px), above the home indicator. */
+/**
+ * The sections as a tab bar under the thumb (below 1024 px), above the home indicator. 4.5rem
+ * tall: the shell's bottom padding and the sale bar sit above that height.
+ */
 export function TabBar() {
   return (
     <nav
@@ -13,10 +16,10 @@ export function TabBar() {
           <li key={to}>
             <NavLink
               to={to}
-              className="group/tab flex h-16 flex-col items-center justify-center gap-1 text-caption font-semibold text-ink-muted transition-colors duration-150 hover:text-ink-strong aria-[current=page]:text-accent-text"
+              className="group/tab flex h-[4.5rem] flex-col items-center justify-center gap-1.5 text-caption font-semibold text-ink-muted transition-colors duration-150 hover:text-ink-strong aria-[current=page]:text-accent-text"
             >
-              <span className="grid h-7 w-14 place-items-center rounded-full transition-colors duration-150 group-aria-[current=page]/tab:bg-accent-soft">
-                <Icon aria-hidden="true" className="size-5" />
+              <span className="grid h-8 w-16 place-items-center rounded-full transition-colors duration-150 group-aria-[current=page]/tab:bg-accent-soft">
+                <Icon aria-hidden="true" className="size-[1.375rem]" />
               </span>
               {label}
             </NavLink>

@@ -1,16 +1,17 @@
-import { useId, useState } from 'react';
-import { SearchX, PackageOpen } from 'lucide-react';
-import { plural } from '@qb/ui/components';
+import { useEffect, useId, useRef, useState, type ReactNode } from 'react';
+import { PackageOpen, Search, SearchX } from 'lucide-react';
+import { plural, SearchField } from '@qb/ui/components';
 import type { ProductRow } from '../../../db/db.types';
 import { useProductSearch } from '../hooks/use-product-search';
 import { useTopSellers } from '../hooks/use-top-sellers';
-import { ProductSearch } from './ProductSearch';
 import { ProductTile } from './ProductTile';
 
 export interface ProductPickerProps {
   /** Quantity of each product already on the sale, by id (thousandths). */
   inTicket: ReadonlyMap<string, number>;
   onPick: (product: ProductRow) => void;
+  /** Beside the search, in its sticky row: a compact link (today's sales on phones). */
+  searchAside?: ReactNode;
 }
 
 function Notice({
@@ -35,14 +36,43 @@ function Notice({
 
 /**
  * Finding what the customer asks for: the search first, and under it the best sellers to tap
- * without typing, or what the search finds. Tiles reflow with the column (container queries).
+ * without typing, or what the search finds. The search stays at the top of the screen while the
+ * tiles scroll under it. Enter adds what the search points at (a single result, or the product
+ * whose code was typed: a barcode reader types the code and Enter), and «/» brings the focus to
+ * the search from anywhere on the screen. Tiles reflow with the column (container queries); each
+ * row is as tall as its tallest tile.
  */
-export function ProductPicker({ inTicket, onPick }: ProductPickerProps) {
+export function ProductPicker({ inTicket, onPick, searchAside }: ProductPickerProps) {
   const id = useId();
   const [query, setQuery] = useState('');
   const searching = query.trim().length > 0;
   const top = useTopSellers();
   const found = useProductSearch(query);
+  const field = useRef<HTMLInputElement>(null);
+
+  useEffect(() => {
+    const onKey = (event: KeyboardEvent) => {
+      const target = event.target as HTMLElement;
+      const typing = target.closest('input, textarea, select, [contenteditable="true"], dialog');
+      if (event.key === '/' && !typing && !event.ctrlKey && !event.metaKey && !event.altKey) {
+        event.preventDefault();
+        field.current?.focus();
+      }
+    };
+    document.addEventListener('keydown', onKey);
+    return () => document.removeEventListener('keydown', onKey);
+  }, []);
+
+  const submit = () => {
+    const code = query.trim().toLowerCase();
+    const results = found?.products ?? [];
+    const match =
+      results.find((product) => product.sku?.toLowerCase() === code) ??
+      (results.length === 1 ? results[0] : undefined);
+    if (!match) return;
+    onPick(match);
+    setQuery('');
+  };
 
   const products = searching ? found?.products : top?.products;
   const heading = searching
@@ -55,8 +85,38 @@ export function ProductPicker({ inTicket, onPick }: ProductPickerProps) {
 
   return (
     <section aria-labelledby={id} className="@container min-w-0">
-      <ProductSearch value={query} onChange={setQuery} />
-      <h2 id={id} aria-live="polite" className="mt-5 mb-3 text-small font-semibold text-ink-muted">
+      {/* Canvas behind, a little wider than the column, so tiles and their shadows pass under it. */}
+      <form
+        role="search"
+        onSubmit={(event) => {
+          event.preventDefault();
+          submit();
+        }}
+        className="sticky top-0 z-10 -mx-2 flex items-center gap-2 bg-canvas px-2 py-3"
+      >
+        <SearchField
+          ref={field}
+          aria-keyshortcuts="/"
+          className="flex-1"
+          id="sell-search"
+          label="Buscar producto"
+          value={query}
+          onChange={(event) => setQuery(event.target.value)}
+          onClear={() => setQuery('')}
+          placeholder="Nombre o código"
+          autoComplete="off"
+          spellCheck={false}
+          enterKeyHint="search"
+          before={
+            <Search
+              aria-hidden="true"
+              className="ml-3 size-5 shrink-0 self-center text-accent-text"
+            />
+          }
+        />
+        {searchAside}
+      </form>
+      <h2 id={id} aria-live="polite" className="mt-2 mb-3 text-small font-semibold text-ink-muted">
         {heading}
       </h2>
       {top?.catalogue === 0 ? (

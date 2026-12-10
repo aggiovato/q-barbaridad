@@ -21,6 +21,9 @@ type Step = { kind: 'charge' } | { kind: 'done'; total: Cents; change: Cents | u
  * Charging in cash: the total, what the customer hands over (typed or a quick amount) and the
  * change, then «Confirmar venta». The amount received only helps give change; it is not
  * recorded. After the sale: what was charged and the change, and a new sale.
+ *
+ * On phones it rises as a sheet, with «Confirmar venta» under the thumb. The focus starts in
+ * «Recibido» and Enter confirms. A tap outside does not close it once an amount is typed.
  */
 export function ChargeDialog({ open, total, onConfirm, onClose }: ChargeDialogProps) {
   const [step, setStep] = useState<Step>({ kind: 'charge' });
@@ -64,6 +67,8 @@ export function ChargeDialog({ open, total, onConfirm, onClose }: ChargeDialogPr
       open={open}
       onClose={close}
       title={step.kind === 'done' ? 'Venta registrada' : 'Cobrar'}
+      variant="sheet"
+      dismissible={received === '' || step.kind === 'done'}
     >
       {step.kind === 'done' ? (
         <div className="grid gap-4 p-5 text-center">
@@ -85,12 +90,19 @@ export function ChargeDialog({ open, total, onConfirm, onClose }: ChargeDialogPr
           <p className="text-small text-ink-muted">
             Guardada en este dispositivo; se envía sola al sincronizar.
           </p>
-          <Button size="lg" className="w-full" onClick={close}>
+          {/* oxlint-disable-next-line jsx-a11y/no-autofocus -- the dialog opens on this step's one action, as <dialog> would focus it anyway. */}
+          <Button size="lg" className="w-full" onClick={close} autoFocus>
             Nueva venta
           </Button>
         </div>
       ) : (
-        <div className="grid gap-4 p-5">
+        <form
+          className="grid gap-4 p-5"
+          onSubmit={(event) => {
+            event.preventDefault();
+            if (!busy) void confirm();
+          }}
+        >
           <p className="text-center">
             <span className="block text-small text-ink-muted">Total a cobrar</span>
             <span className="text-display font-bold tabular-nums">{formatPrice(total)}</span>
@@ -99,6 +111,9 @@ export function ChargeDialog({ open, total, onConfirm, onClose }: ChargeDialogPr
             label="Recibido (CUP)"
             hint="Opcional: para calcular el cambio."
             inputMode="decimal"
+            enterKeyHint="done"
+            // oxlint-disable-next-line jsx-a11y/no-autofocus -- charging starts by typing what the customer hands over.
+            autoFocus
             autoComplete="off"
             value={received}
             onChange={(event) => setReceived(event.target.value)}
@@ -153,10 +168,10 @@ export function ChargeDialog({ open, total, onConfirm, onClose }: ChargeDialogPr
               {error}
             </p>
           )}
-          <Button size="lg" className="w-full" disabled={busy} onClick={() => void confirm()}>
+          <Button type="submit" size="lg" className="w-full" disabled={busy}>
             {busy ? 'Guardando…' : 'Confirmar venta'}
           </Button>
-        </div>
+        </form>
       )}
     </Dialog>
   );

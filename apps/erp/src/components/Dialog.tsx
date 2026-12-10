@@ -7,8 +7,13 @@ export interface DialogProps {
   onClose: () => void;
   title: string;
   children: ReactNode;
-  /** `sheet` rises from the bottom on phones (a basket, a list); `center` is a small form. */
+  /** `sheet` rises from the bottom on phones (a basket, a list, a form to fill fast); `center` is a small form. */
   variant?: 'center' | 'sheet';
+  /**
+   * Whether a click on the backdrop closes it. Off while closing would lose what was typed;
+   * Escape and «Cerrar» still close.
+   */
+  dismissible?: boolean;
   className?: string;
 }
 
@@ -22,6 +27,7 @@ export function Dialog({
   title,
   children,
   variant = 'center',
+  dismissible = true,
   className,
 }: DialogProps) {
   const ref = useRef<HTMLDialogElement>(null);
@@ -41,7 +47,7 @@ export function Dialog({
       aria-labelledby={id}
       onClose={onClose}
       // A click on the backdrop lands on the dialog itself: close, as Escape does.
-      onClick={(event) => event.target === event.currentTarget && onClose()}
+      onClick={(event) => dismissible && event.target === event.currentTarget && onClose()}
       className={cn(
         'm-auto max-h-[calc(100dvh-2rem)] w-[calc(100%-2rem)] max-w-md overflow-hidden rounded-panel bg-surface p-0 text-ink shadow-pop backdrop:bg-[color-mix(in_oklab,var(--color-ink)_45%,transparent)] open:flex open:flex-col',
         variant === 'sheet' &&
@@ -62,7 +68,8 @@ export function Dialog({
           <X aria-hidden="true" className="size-5" />
         </button>
       </header>
-      <div className="min-h-0 overflow-y-auto">{children}</div>
+      {/* A column, so content that scrolls by itself (a sale's lines) can keep its footer pinned. */}
+      <div className="flex min-h-0 flex-1 flex-col overflow-y-auto">{children}</div>
     </dialog>
   );
 }

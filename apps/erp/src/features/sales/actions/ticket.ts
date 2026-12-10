@@ -2,10 +2,15 @@ import { isSellableQty, qty, type Qty } from '@qb/domain';
 import { db, readMeta, writeMeta } from '../../../db/database';
 import type { ProductRow, TicketLine } from '../../../db/db.types';
 
-/** Changes the ticket in one transaction, so two quick taps never lose one another. */
+/**
+ * Changes the ticket in one transaction, so two quick taps never lose one another. Resolves with
+ * the lines as they were, for an undo.
+ */
 function update(change: (lines: TicketLine[]) => TicketLine[]) {
   return db.transaction('rw', db.meta, async () => {
-    await writeMeta('ticket', change((await readMeta('ticket')) ?? []));
+    const before = (await readMeta('ticket')) ?? [];
+    await writeMeta('ticket', change(before));
+    return before;
   });
 }
 
@@ -34,4 +39,18 @@ export const setTicketQty = (productId: string, amount: Qty) =>
 
 export const removeFromTicket = (productId: string) => setTicketQty(productId, qty(0));
 
-export const clearTicket = () => writeMeta('ticket', []);
+export const clearTicket = () => update(() => []);
+
+/**
+ * Undoes a removal or an emptying: the lines come back where they were, keeping what changed or
+ * was added since (a line still there keeps its current quantity).
+ */
+export const restoreTicket = (before: readonly TicketLine[]) =>
+  update((now) => {
+    const current = new Map(now.map((line) => [line.productId, line]));
+    const kept = new Set(before.map((line) => line.productId));
+    return [
+      ...before.map((line) => current.get(line.productId) ?? line),
+      ...now.filter((line) => !kept.has(line.productId)),
+    ];
+  });

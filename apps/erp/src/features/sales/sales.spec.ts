@@ -7,9 +7,9 @@ import { db, readMeta, wipeLocalData } from '../../db/database';
 import type { ProductRow } from '../../db/db.types';
 import { id, ME, PRODUCT } from '../../test/fake-api';
 import { registerSale } from './actions/register-sale';
-import { addToTicket, setTicketQty } from './actions/ticket';
+import { addToTicket, clearTicket, restoreTicket, setTicketQty } from './actions/ticket';
 import { voidSale } from './actions/void-sale';
-import { changeSuggestions, searchProducts } from './selling';
+import { changeSuggestions, leftText, searchProducts } from './selling';
 
 const product = (overrides: Partial<Record<keyof ProductRow, unknown>> = {}): ProductRow =>
   ProductRowSchema.parse({ ...PRODUCT, ...overrides });
@@ -45,6 +45,41 @@ describe('searching', () => {
 
   it('never offers a retired product', () => {
     expect(searchProducts([product({ lifecycle: 'retired' })], 'arroz')).toEqual([]);
+  });
+});
+
+describe('stock words', () => {
+  it('agree with the amount left', () => {
+    expect(leftText(qty(1000), 'u')).toBe('Queda 1 u');
+    expect(leftText(qty(3000), 'u')).toBe('Quedan 3 u');
+    expect(leftText(qty(1500), 'lb')).toBe('Quedan 1,5 lb');
+  });
+});
+
+describe('undoing at the counter', () => {
+  it('brings an emptied sale back, keeping what was added since', async () => {
+    await addToTicket(SOAP, units(2));
+    await addToTicket(RICE, qty(1500));
+    const before = await clearTicket();
+    await addToTicket(COFFEE, units(1));
+    await restoreTicket(before);
+    expect(await readMeta('ticket')).toEqual([
+      { productId: SOAP.id, qty: 2000 },
+      { productId: RICE.id, qty: 1500 },
+      { productId: COFFEE.id, qty: 1000 },
+    ]);
+  });
+
+  it('puts a removed line back where it was', async () => {
+    await addToTicket(SOAP, units(1));
+    await addToTicket(RICE, qty(1500));
+    const before = await setTicketQty(SOAP.id, qty(0));
+    await setTicketQty(RICE.id, qty(2000));
+    await restoreTicket(before);
+    expect(await readMeta('ticket')).toEqual([
+      { productId: SOAP.id, qty: 1000 },
+      { productId: RICE.id, qty: 2000 },
+    ]);
   });
 });
 

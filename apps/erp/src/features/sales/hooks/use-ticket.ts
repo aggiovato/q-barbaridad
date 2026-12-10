@@ -2,7 +2,7 @@ import { useLiveQuery } from 'dexie-react-hooks';
 import { cents, lineAmount, qty, type Cents, type Qty } from '@qb/domain';
 import { db, readMeta } from '../../../db/database';
 import type { ProductRow } from '../../../db/db.types';
-import { availableOf, sellingPrice } from '../selling';
+import { availableOf, isLoose, sellingPrice } from '../selling';
 
 export interface TicketItem {
   product: ProductRow;
@@ -17,6 +17,8 @@ export interface TicketItem {
 
 export interface Ticket {
   items: TicketItem[];
+  /** Articles, as the customer counts them: each pack unit, and each loose line once. */
+  count: number;
   total: Cents;
 }
 
@@ -48,6 +50,10 @@ export function useTicket(): Ticket | undefined {
     const total = cents(
       items.filter((item) => !item.retired).reduce((sum, item) => sum + item.amount, 0),
     );
-    return { items, total };
+    const count = items.reduce(
+      (sum, item) => sum + (isLoose(item.product) ? 1 : item.qty / 1000),
+      0,
+    );
+    return { items, count, total };
   });
 }
