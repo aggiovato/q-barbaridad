@@ -1,12 +1,13 @@
 import {
   assertMinMargin,
   changeLifecycle,
+  freeSlug,
   isPriceChange,
   qty,
+  slugify,
   type BasisPoints,
   type Cents,
 } from '@qb/domain';
-import { freeSlug, slugify } from '../../../lib/slug';
 import { Rejection } from '../push.rejection';
 import {
   EDITABLE_FIELDS,
@@ -55,7 +56,12 @@ export function createProduct(
   assertPrices(payload.cost, payload.price, payload.offerPrice, work.context.rules.minMarginBp);
   const sku = skuOf(payload.sku);
   claimSku(work, sku, payload.productId);
-  const slug = freeSlug(slugify(payload.name), work.context.slugs);
+  // A slug the person chose is theirs or nothing: never silently renumbered, since it is the
+  // product's address. Without one the server picks the first free form of the name.
+  if (payload.slug !== undefined && work.context.slugs.has(payload.slug)) {
+    throw new Rejection('slug_taken', `Slug ${payload.slug} belongs to another product`);
+  }
+  const slug = payload.slug ?? freeSlug(slugify(payload.name), work.context.slugs);
   work.context.slugs.add(slug);
 
   const fieldTimes: FieldTimes = Object.fromEntries(
@@ -69,6 +75,7 @@ export function createProduct(
     categoryId: payload.categoryId,
     unit: payload.unit,
     description: payload.description || null,
+    artKey: payload.artKey,
     lifecycle: 'active',
     online: payload.online,
     averageCost: payload.cost,
@@ -123,6 +130,7 @@ export function editProduct(
   if (wins('price') && payload.price !== undefined) next.price = payload.price;
   if (wins('offerPrice') && payload.offerPrice !== undefined) next.offerPrice = payload.offerPrice;
   if (wins('online') && payload.online !== undefined) next.online = payload.online;
+  if (wins('artKey') && payload.artKey !== undefined) next.artKey = payload.artKey;
 
   const price = next.price ?? product.price;
   if (next.price !== undefined || next.offerPrice !== undefined) {

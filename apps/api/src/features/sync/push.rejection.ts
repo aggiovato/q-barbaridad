@@ -10,7 +10,9 @@ export type RejectionCode =
   /** It would create something whose id is already used. */
   | 'already_exists'
   /** Another product already has this SKU. */
-  | 'sku_taken';
+  | 'sku_taken'
+  /** Another product already has the slug chosen for a new one. */
+  | 'slug_taken';
 
 /**
  * A command refused for good: resending it will not change the answer, so the result is stored

@@ -19,6 +19,8 @@ import {
   Reason,
   Role,
   SaleUnit,
+  ArtKeyRef,
+  Slug,
   StockLevel,
 } from './primitives';
 
@@ -47,6 +49,8 @@ const ProductFields = z.object({
   price: Amount,
   offerPrice: Amount.nullable(),
   online: z.boolean(),
+  /** The illustration shown while there is no photo; null for the category's default. */
+  artKey: ArtKeyRef.nullable(),
 });
 
 export const Command = z.discriminatedUnion('type', [
@@ -85,7 +89,15 @@ export const Command = z.discriminatedUnion('type', [
   command('stock.waste', z.object({ productId: Id, qty: Quantity, reason: Reason })),
   command(
     'product.create',
-    ProductFields.extend({ productId: Id, unit: SaleUnit, openingStock: Counted, cost: Amount }),
+    ProductFields.extend({
+      productId: Id,
+      unit: SaleUnit,
+      openingStock: Counted,
+      cost: Amount,
+      /** The slug the person chose (suggested from the name); without one the server makes it. */
+      slug: Slug.optional(),
+      artKey: ArtKeyRef.nullable().default(null),
+    }),
   ),
   command(
     'product.edit',
@@ -157,6 +169,7 @@ export const CategoryRow = z.object({
 export const ProductRow = z.object({
   id: Id,
   name: z.string(),
+  slug: z.string(),
   categoryId: Id.nullable(),
   sku: z.string().nullable(),
   unit: SaleUnit,
@@ -172,6 +185,7 @@ export const ProductRow = z.object({
   onHand: StockLevel,
   reserved: Counted,
   imageUrl: z.url().nullable(),
+  artKey: z.string().nullable(),
   rev: z.int().nonnegative(),
 });
 

@@ -129,6 +129,7 @@ describe('pull', () => {
     const product = {
       id: OTHER,
       name: 'Arroz',
+      slug: 'arroz',
       categoryId: null,
       sku: null,
       unit: 'lb',
@@ -140,6 +141,7 @@ describe('pull', () => {
       onHand: -1500,
       reserved: 0,
       imageUrl: null,
+      artKey: 'rice',
       rev: 3,
     };
     const pulled = PullResponse.parse({

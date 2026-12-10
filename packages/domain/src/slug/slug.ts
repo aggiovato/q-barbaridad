@@ -1,3 +1,5 @@
+import { SLUG_MAX, SLUG_PATTERN } from './slug.types';
+
 /**
  * A URL-safe name for the store's links: «Café molido 250 g» → `cafe-molido-250-g`. Lowercase
  * ASCII letters and digits joined by single hyphens, accents dropped; `fallback` when nothing is
@@ -10,7 +12,7 @@ export function slugify(text: string, fallback = 'producto'): string {
     .toLowerCase()
     .replace(/[^a-z0-9]+/g, '-')
     .replace(/^-+|-+$/g, '')
-    .slice(0, 60)
+    .slice(0, SLUG_MAX)
     .replace(/-+$/, '');
   return slug || fallback;
 }
@@ -22,3 +24,6 @@ export function freeSlug(base: string, taken: ReadonlySet<string>): string {
   while (taken.has(`${base}-${n}`)) n += 1;
   return `${base}-${n}`;
 }
+
+/** Whether a slug someone typed is one the store can use as is. */
+export const isSlug = (text: string) => text.length <= SLUG_MAX && SLUG_PATTERN.test(text);

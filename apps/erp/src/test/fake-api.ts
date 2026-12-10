@@ -44,6 +44,7 @@ export const ME = { id: id(1), username: 'dueno', displayName: 'Dueño', role: '
 export const PRODUCT = {
   id: id(100),
   name: 'Arroz',
+  slug: 'arroz',
   categoryId: null,
   sku: null,
   unit: 'lb',
@@ -57,5 +58,6 @@ export const PRODUCT = {
   onHand: 40000,
   reserved: 0,
   imageUrl: null,
+  artKey: 'rice',
   rev: 1,
 } as const;

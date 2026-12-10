@@ -11,6 +11,8 @@ export * from './costing/costing.types';
 export * from './costing/costing';
 export * from './product/product.types';
 export * from './product/product';
+export * from './slug/slug.types';
+export * from './slug/slug';
 export * from './stock/stock.types';
 export * from './stock/stock';
 export * from './sales/sale.types';

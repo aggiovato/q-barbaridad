@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { freeSlug, slugify } from './slug';
+import { freeSlug, isSlug, slugify } from './slug';
 
 describe('slugs', () => {
   it('keep letters and digits, drop accents and join words with hyphens', () => {
@@ -11,5 +11,21 @@ describe('slugs', () => {
   it('number a slug that is taken', () => {
     expect(freeSlug('arroz', new Set())).toBe('arroz');
     expect(freeSlug('arroz', new Set(['arroz', 'arroz-2']))).toBe('arroz-3');
+  });
+
+  it('accept only slugs the store can use as typed', () => {
+    expect(isSlug('arroz-1-lb')).toBe(true);
+    for (const bad of [
+      '',
+      'Arroz',
+      'arroz--1',
+      '-arroz',
+      'arroz-',
+      'café',
+      'a b',
+      'a'.repeat(61),
+    ]) {
+      expect(isSlug(bad)).toBe(false);
+    }
   });
 });
