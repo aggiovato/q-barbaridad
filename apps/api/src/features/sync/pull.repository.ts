@@ -1,4 +1,10 @@
-import type { ChangedIds, ChangeLogPage, PulledRecords, SnapshotWindow } from './pull.types';
+import type {
+  ChangedIds,
+  ChangeLogPage,
+  PulledRecords,
+  RankingWindow,
+  SnapshotWindow,
+} from './pull.types';
 
 /** What a device pulls: the change log, and the current rows it names. */
 export interface PullRepository {
@@ -11,6 +17,11 @@ export interface PullRepository {
    * changes after it comes in the next pull.
    */
   snapshot(window: SnapshotWindow): Promise<{ cursor: number; records: PulledRecords }>;
+  /**
+   * The active products in the most sales of the window that were not voided, most first, ties
+   * by name; at most `limit` ids.
+   */
+  topSellers(window: RankingWindow, limit: number): Promise<string[]>;
   /** Notes when a device last synced. */
   markSynced(deviceId: string, now: number): Promise<void>;
 }

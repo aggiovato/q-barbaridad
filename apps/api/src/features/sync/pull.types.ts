@@ -80,6 +80,12 @@ export interface SnapshotWindow {
 export type PullReply = z.input<typeof PullResponse>;
 export type PulledChanges = PullReply['changes'];
 
+/** The business days a ranking counts: from `fromDay` up to, not including, `beforeDay`. */
+export interface RankingWindow {
+  fromDay: number;
+  beforeDay: number;
+}
+
 /** What the signed-in role may see beyond the catalogue, orders and sales. */
 export interface PullView {
   costs: boolean;

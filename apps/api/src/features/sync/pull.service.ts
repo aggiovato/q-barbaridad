@@ -10,6 +10,7 @@ export interface PullService {
    * Without a cursor, a snapshot: the catalogue, users and settings, and the recent sales, orders
    * and till. From a cursor, the current rows of what changed after it, a page at a time
    * (`more` asks for the next). Costs, users and the till reach only the roles allowed to see them.
+   * Today's best sellers come along when the device's are of another day.
    */
   pull(user: SessionUser, request: PullRequest): Promise<PullReply>;
 }

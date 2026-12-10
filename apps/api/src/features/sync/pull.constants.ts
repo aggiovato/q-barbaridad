@@ -7,3 +7,10 @@ export const SNAPSHOT_DAYS = 35;
 
 /** What a pull answers must never be cached: it is one device's view, behind its session. */
 export const PULL_CACHE_CONTROL = 'private, no-store';
+
+/**
+ * «Más vendidos»: how many products the counter's grid ranks, and over how many days before
+ * today. Ranked once a day per device (see `PullRequest.ranked`), so its read stays cheap.
+ */
+export const TOP_SELLERS = 12;
+export const TOP_SELLERS_DAYS = 35;
