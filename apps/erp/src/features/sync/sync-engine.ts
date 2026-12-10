@@ -47,7 +47,7 @@ async function pushOutbox(): Promise<boolean> {
 async function pullAll(snapshot: boolean): Promise<boolean> {
   let since = snapshot ? undefined : await readMeta('cursor');
   for (;;) {
-    const pull = await pullChanges(since);
+    const pull = await pullChanges(since, (await readMeta('topSellers'))?.day);
     if (!(await applyPull(pull, since === undefined))) return false;
     if (!pull.more) return true;
     since = pull.cursor;

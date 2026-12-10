@@ -1,4 +1,4 @@
-import type { Command, CommandResult, Me, PullResponse } from '@qb/contracts';
+import type { Command, CommandResult, Me, PullResponse, TopSellers } from '@qb/contracts';
 
 /** The rows a device keeps, exactly as a pull gives them. */
 type Changes = Required<PullResponse['changes']>;
@@ -42,6 +42,8 @@ export type MetaEntry =
   /** When the last sync finished (ms). */
   | { key: 'lastSyncAt'; value: number }
   | { key: 'settings'; value: SettingsRow }
+  /** «Más vendidos», ranked by the server once a day. */
+  | { key: 'topSellers'; value: TopSellers }
   /** The sale being rung up: it survives a reload, and signing out empties it with the rest. */
   | { key: 'ticket'; value: TicketLine[] };
 

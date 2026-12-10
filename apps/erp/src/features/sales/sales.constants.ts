@@ -3,9 +3,6 @@ import { fromPesos } from '@qb/domain';
 /** Products on the quick-sale grid when nothing is searched. */
 export const TOP_SELLERS = 12;
 
-/** «Más vendidos» counts the sales of this many days (what the first pull brings). */
-export const TOP_SELLERS_DAYS = 35;
-
 /** Results shown for a search; more means the search should be narrower. */
 export const SEARCH_LIMIT = 60;
 

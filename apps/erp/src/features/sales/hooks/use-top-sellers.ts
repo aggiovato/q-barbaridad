@@ -1,36 +1,30 @@
 import { useLiveQuery } from 'dexie-react-hooks';
-import { businessDay } from '@qb/domain';
 import { db, readMeta } from '../../../db/database';
-import type { ProductRow } from '../../../db/db.types';
-import { TOP_SELLERS, TOP_SELLERS_DAYS } from '../sales.constants';
-
-const DAY = 86_400_000;
+import { TOP_SELLERS } from '../sales.constants';
+import { stockNote } from '../selling';
 
 /**
- * The quick-sale grid: the active products sold most often lately on this device's copy, topped
- * up by name when there are not enough sales yet. Paused products stay off it (domain rule).
- * Only days before today count, so the tiles keep their places all day: at the counter a tile
- * must not move under the finger after a sale. Undefined while reading; `catalogue` says how
- * many products the device has at all.
+ * The quick-sale grid: the best sellers the server ranked for today (the same on every device,
+ * and fixed all day so a tile never moves under the finger), topped up by name while there are
+ * not enough, or none yet. Paused products stay off it (domain rule), also when paused since the
+ * ranking. What the records say is sold out goes last: still there, but not under the thumb.
+ * Undefined while reading; `catalogue` says how many products the device has at all.
  */
 export function useTopSellers() {
   return useLiveQuery(async () => {
-    const since = Date.now() - TOP_SELLERS_DAYS * DAY;
-    const [products, sales] = await Promise.all([
+    const [products, ranking, catalogue] = await Promise.all([
       db.products.where('lifecycle').equals('active').toArray(),
-      db.sales.where('soldAt').above(since).toArray(),
+      readMeta('topSellers'),
+      db.products.count(),
     ]);
-    const today = businessDay(Date.now(), (await readMeta('settings'))?.timeZone);
-    const times = new Map<string, number>();
-    for (const sale of sales) {
-      if (sale.voided || sale.day >= today) continue;
-      for (const line of sale.lines)
-        times.set(line.productId, (times.get(line.productId) ?? 0) + 1);
-    }
-    const ranked: ProductRow[] = products.toSorted(
+    const place = new Map(ranking?.productIds.map((id, index) => [id, index]));
+    const out = (product: (typeof products)[number]) => (stockNote(product) === 'out' ? 1 : 0);
+    const ranked = products.toSorted(
       (a, b) =>
-        (times.get(b.id) ?? 0) - (times.get(a.id) ?? 0) || a.name.localeCompare(b.name, 'es'),
+        out(a) - out(b) ||
+        (place.get(a.id) ?? Infinity) - (place.get(b.id) ?? Infinity) ||
+        a.name.localeCompare(b.name, 'es'),
     );
-    return { products: ranked.slice(0, TOP_SELLERS), catalogue: await db.products.count() };
+    return { products: ranked.slice(0, TOP_SELLERS), catalogue };
   });
 }
