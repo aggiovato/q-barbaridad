@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { Search } from 'lucide-react';
 import { Form, useSearchParams } from 'react-router';
-import { Select } from '@qb/ui/components';
+import { SearchField, Select } from '@qb/ui/components';
 import { CATEGORIES } from '../../features/catalog';
 
 const SCOPES = [
@@ -25,6 +25,7 @@ function subscribeWide(listener: () => void) {
  *
  * The scope follows the URL until the customer picks one, and is sent only where it is on screen:
  * on phones the select is hidden, so its fieldset is disabled and a search covers the catalog.
+ * The field itself (frame, focus ring, clear button) is `@qb/ui`'s `SearchField`.
  * The field shows the URL's query, also after Back or a link to another search.
  */
 export function SearchForm() {
@@ -55,48 +56,49 @@ export function SearchForm() {
   }, []);
 
   return (
-    <Form
-      method="get"
-      action="/catalogo"
-      role="search"
-      className="flex h-12 min-w-0 flex-1 items-stretch rounded-control border-2 border-accent bg-surface has-[input:focus-visible]:focus-ring"
-    >
-      <fieldset disabled={!wide} className="contents">
-        <Select
-          name="categoria"
-          label="Buscar en"
-          hideLabel
-          prefix="En:"
-          options={SCOPES}
-          value={scope}
-          onChange={(value) => setPicked({ on: urlScope, value })}
-          variant="bare"
-          className="hidden w-44 shrink-0 md:block [&>button]:rounded-l-[0.625rem]"
-        />
-      </fieldset>
-      <span aria-hidden="true" className="hidden w-px shrink-0 self-stretch bg-line md:block" />
-      <label className="sr-only" htmlFor="search-q">
-        Buscar productos
-      </label>
-      <input
+    <Form method="get" action="/catalogo" role="search" className="flex min-w-0 flex-1">
+      <SearchField
         // Remounts with the URL's query, so the field never shows a search that is not the page's.
         key={q}
         ref={inputRef}
         id="search-q"
         name="q"
-        type="search"
+        label="Buscar productos"
         defaultValue={q}
         placeholder="Buscar arroz, detergente, libretas…"
         aria-keyshortcuts="/"
-        className="min-w-0 flex-1 rounded-l-[0.625rem] bg-transparent px-4 text-body text-ink-strong focus-visible:shadow-none focus-visible:outline-none md:rounded-none"
+        className="flex-1"
+        before={
+          <>
+            <fieldset disabled={!wide} className="contents">
+              <Select
+                name="categoria"
+                label="Buscar en"
+                hideLabel
+                prefix="En:"
+                options={SCOPES}
+                value={scope}
+                onChange={(value) => setPicked({ on: urlScope, value })}
+                variant="bare"
+                className="hidden w-44 shrink-0 md:block [&>button]:rounded-l-[0.625rem]"
+              />
+            </fieldset>
+            <span
+              aria-hidden="true"
+              className="hidden w-px shrink-0 self-stretch bg-line md:block"
+            />
+          </>
+        }
+        after={
+          <button
+            type="submit"
+            className="grid w-14 shrink-0 place-items-center rounded-r-[0.625rem] bg-accent text-on-accent hover:bg-accent-hover focus-visible:shadow-none focus-visible:outline-2 focus-visible:outline-offset-[-6px] focus-visible:outline-on-accent"
+            aria-label="Buscar"
+          >
+            <Search className="size-5" aria-hidden="true" />
+          </button>
+        }
       />
-      <button
-        type="submit"
-        className="grid w-14 shrink-0 place-items-center rounded-r-[0.625rem] bg-accent text-on-accent hover:bg-accent-hover focus-visible:shadow-none focus-visible:outline-2 focus-visible:outline-offset-[-6px] focus-visible:outline-on-accent"
-        aria-label="Buscar"
-      >
-        <Search className="size-5" aria-hidden="true" />
-      </button>
     </Form>
   );
 }
