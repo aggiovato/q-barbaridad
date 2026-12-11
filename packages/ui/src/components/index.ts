@@ -11,7 +11,7 @@ export {
 } from './Button';
 export { Logo, type LogoProps } from './Logo';
 export { OfferTag } from './OfferTag';
-export { ProductArt, type ArtKey } from './ProductArt';
+export { ART_GALLERY, isArtKey, ProductArt, productArt, type ArtKey } from './ProductArt';
 export { RemoveButton, type RemoveButtonProps } from './RemoveButton';
 export { SearchField, type SearchFieldProps } from './SearchField';
 export { Select, type SelectOption, type SelectProps } from './Select';

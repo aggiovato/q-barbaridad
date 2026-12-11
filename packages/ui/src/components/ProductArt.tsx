@@ -8,54 +8,102 @@ import { cn } from '../lib/cn';
  * beside it, so `alt` is empty. Off-screen art loads lazily; pass `priority` for the one image
  * that is the page's largest paint (the product page's main art).
  */
+/**
+ * The shared gallery: every product illustration with its name in Spanish, grouped as the
+ * store's categories are. The ERP offers it as a product's image while there is no photo.
+ */
+export const ART_GALLERY = [
+  {
+    group: 'Alimentos',
+    items: [
+      { key: 'rice', name: 'Arroz' },
+      { key: 'beans', name: 'Frijoles' },
+      { key: 'oil', name: 'Aceite' },
+      { key: 'coffee', name: 'Café' },
+      { key: 'sugar', name: 'Azúcar' },
+      { key: 'milk-powder', name: 'Leche en polvo' },
+      { key: 'pasta', name: 'Pasta' },
+      { key: 'flour', name: 'Harina' },
+      { key: 'salt', name: 'Sal' },
+      { key: 'tomato', name: 'Puré de tomate' },
+      { key: 'canned-fish', name: 'Pescado en lata' },
+      { key: 'crackers', name: 'Galletas' },
+      { key: 'soda', name: 'Refresco' },
+      { key: 'eggs', name: 'Huevos' },
+    ],
+  },
+  {
+    group: 'Hogar',
+    items: [
+      { key: 'detergent', name: 'Detergente' },
+      { key: 'dish-soap', name: 'Lavaplatos' },
+      { key: 'bleach', name: 'Cloro' },
+      { key: 'matches', name: 'Fósforos' },
+      { key: 'candles', name: 'Velas' },
+      { key: 'sponge', name: 'Esponja' },
+      { key: 'trash-bags', name: 'Bolsas de basura' },
+      { key: 'lightbulb', name: 'Bombillo' },
+    ],
+  },
+  {
+    group: 'Aseo',
+    items: [
+      { key: 'soap', name: 'Jabón' },
+      { key: 'toothpaste', name: 'Pasta dental' },
+      { key: 'shampoo', name: 'Champú' },
+      { key: 'toilet-paper', name: 'Papel higiénico' },
+      { key: 'deodorant', name: 'Desodorante' },
+    ],
+  },
+  {
+    group: 'Papelería',
+    items: [
+      { key: 'notebook', name: 'Libreta' },
+      { key: 'pencil', name: 'Lápiz' },
+      { key: 'pen', name: 'Bolígrafo' },
+      { key: 'eraser', name: 'Goma de borrar' },
+      { key: 'ruler', name: 'Regla' },
+      { key: 'scissors', name: 'Tijeras' },
+    ],
+  },
+  {
+    group: 'Y mucho más',
+    items: [
+      { key: 'batteries', name: 'Pilas' },
+      { key: 'flashlight', name: 'Linterna' },
+    ],
+  },
+] as const;
+
+/** The art that stands for a whole category, and the generic bag for anything else. */
+const CATEGORY_ART = [
+  'cat-alimentos',
+  'cat-hogar',
+  'cat-aseo',
+  'cat-papeleria',
+  'cat-mas',
+] as const;
+
 export type ArtKey =
-  // Alimentos
-  | 'rice'
-  | 'beans'
-  | 'oil'
-  | 'coffee'
-  | 'sugar'
-  | 'milk-powder'
-  | 'pasta'
-  | 'flour'
-  | 'salt'
-  | 'tomato'
-  | 'canned-fish'
-  | 'crackers'
-  | 'soda'
-  | 'eggs'
-  // Hogar
-  | 'detergent'
-  | 'dish-soap'
-  | 'bleach'
-  | 'matches'
-  | 'candles'
-  | 'sponge'
-  | 'trash-bags'
-  | 'lightbulb'
-  // Aseo
-  | 'soap'
-  | 'toothpaste'
-  | 'shampoo'
-  | 'toilet-paper'
-  | 'deodorant'
-  // Papelería
-  | 'notebook'
-  | 'pencil'
-  | 'pen'
-  | 'eraser'
-  | 'ruler'
-  | 'scissors'
-  // Y mucho más
-  | 'batteries'
-  | 'flashlight'
-  // Category defaults and the generic fallback
-  | 'cat-alimentos'
-  | 'cat-hogar'
-  | 'cat-aseo'
-  | 'cat-papeleria'
-  | 'cat-mas'
-  | 'generic';
+  (typeof ART_GALLERY)[number]['items'][number]['key'] | (typeof CATEGORY_ART)[number] | 'generic';
+
+const KEYS: ReadonlySet<string> = new Set<string>([
+  ...ART_GALLERY.flatMap(({ items }) => items.map(({ key }) => key)),
+  ...CATEGORY_ART,
+  'generic',
+]);
+
+export const isArtKey = (value: string): value is ArtKey => KEYS.has(value);
+
+/**
+ * What a product shows: its own illustration, else its category's, else the generic bag. A key
+ * the gallery no longer has (data from elsewhere) falls back the same way.
+ */
+export function productArt(artKey: string | null, categorySlug?: string | null): ArtKey {
+  if (artKey && isArtKey(artKey)) return artKey;
+  const category = `cat-${categorySlug ?? ''}`;
+  return isArtKey(category) ? category : 'generic';
+}
 
 export function ProductArt({
   art,
