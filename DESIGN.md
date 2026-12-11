@@ -24,9 +24,9 @@ colors:
   line: '#e3e9e6'
   line-control: '#738d86'
   focus: '#0f3232'
-  success: '#30795a'
+  success: '#2c7254'
   warning: '#8a5a00'
-  danger: '#c23b3b'
+  danger: '#b53535'
 typography:
   display:
     fontFamily: 'Barlow, ui-sans-serif, system-ui, sans-serif'
@@ -417,8 +417,9 @@ keyboard focus. A removal made from the keyboard waits until it is closed.
 ## ERP (Gestión)
 
 The back office wears the store's front, more quietly: it is a tool used all day behind the
-counter, so the brand lives in the header, the awning, the inks and the panels, never in motion,
-packshots or offer stickers.
+counter, so the brand lives in the header, the awning, the inks and the panels, never in motion.
+Packshots appear only where they say which product it is (the catalogue and its form), small,
+on the mint well.
 
 - **Mode:** Operate. Patterns the owner already knows from phone apps win over expression.
 - **Theme:** follows the system; «Más» offers system, light or dark (`ThemeToggle`), kept on the
@@ -465,6 +466,35 @@ packshots or offer stickers.
   with quick amounts (exact, the next round notes) and the change in a mint well (warning tint
   when money is missing), then a success disc with what was charged and the change. «Ventas de
   hoy» lists the day's sales in one panel; a voided sale is struck through with its reason.
+- **Productos** is the catalogue the store reads, and the owner's numbers. The search row leads
+  (the shared `SearchField`: name, barcode or link; «/» focuses it), then the filters, kept in
+  the URL: the «Pocas existencias» chip first, then two selects («Estado», «Dónde»), in one row
+  that scrolls sideways on phones (no scrollbar) so the list starts high; on phones the page
+  line is for screen readers and the add button reads «Nuevo» beside the title. Rows carry the
+  art on a 48 px mint well, the name with its state badges («Pausado», «Retirado», «Solo
+  mostrador», «Por enviar» while a change is unsent, «No se guardó» in danger when the server
+  refused it), the category and barcode muted; then the price (the offer in promo ink over the
+  struck list price), for the owner the margin (warning ink under the shop's minimum, danger
+  below cost), and what can still be sold in the counter's words («Quedan 3 u», «Agotado»), with
+  what online orders hold under it and «Recontar» below zero. A list on phones, a table from
+  768 px with tight numeric columns; for the owner the whole row opens the product, for the
+  assistant the list only informs. The product's own screen leads with the numbers when editing:
+  «Precio» (the last cost as a plain fact, price and offer with the margin worked out as typed)
+  and, beside it, «Existencias» (available, on the shelf, reserved); then «Producto» (name, the
+  store link as one muted line, fixed with a lock once created, «Cambiar» while creating;
+  category chosen on purpose, unit, barcode, description), «Imagen» (the art at 96 px and
+  «Cambiar ilustración»), «Tienda en línea» («Se vende en línea», and a folded «Cómo puede
+  verse en buscadores») and «Estado» (pause, resume, retire with a danger-outlined confirmation
+  whose «Cancelar» takes the focus, reactivate; they apply at once and their notice offers
+  «Deshacer»). The save bar stays above the tab bar on phones, says «Cambios sin guardar» or
+  «Revisa N datos», and its labels shorten to «Guardar», «Crear» on phones. Errors name the fix
+  and the first takes the focus; a save confirms with a notice on the list. A price or offer
+  under the cost or the shop's minimum margin is not an error: saving asks «¿Guardar con este
+  precio?», naming each one, with «Revisar el precio» focused and «Guardar igualmente». The gallery is a
+  sheet with one tab per group (the store's categories) and named illustrations on mint wells; a
+  tap picks and closes, and «Usar la de la categoría» goes back to the category's art.
+- **Notices** are one shared toast (`Notice`): inverted ink, «Deshacer» when the action can be
+  taken back, held while pointer or focus is on it, lifted above any bottom bar the screen has.
 - **Dialogs** are the native `<dialog>` on a 20 px panel with a hairline header and a close
   button; on phones a sheet rises from the bottom. Quick choices are pill chips (44 px, teal
   when chosen).
