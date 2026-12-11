@@ -333,10 +333,13 @@ describe('products', () => {
     ).toEqual({ n: 1 });
   });
 
-  it('enforces the shop’s minimum margin on prices', async () => {
+  it('accepts a price under the shop’s minimum margin: the ERP asked the owner first', async () => {
     await api.db.prepare('UPDATE settings SET min_margin_bp = 2000').run();
     const [edit] = await results(owner, [command('product.edit', { productId: RICE, price: 110 })]);
-    expect(edit).toMatchObject({ status: 'rejected', code: 'below_min_margin' });
+    expect(edit).toMatchObject({ status: 'applied' });
+    expect(await one('SELECT price_cents AS price FROM products WHERE id = ?', RICE)).toEqual({
+      price: 110,
+    });
   });
 });
 

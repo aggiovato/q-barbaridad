@@ -1,5 +1,4 @@
 import { cents } from '../money/money';
-import { DomainError } from '../errors';
 import type { Cents } from '../money/money.types';
 import type { BasisPoints, Margin } from './margin.types';
 
@@ -21,18 +20,14 @@ export function margin(cost: Cents, price: Cents): Margin {
 }
 
 /**
- * Enforces the shop's minimum margin over the price. No minimum (0) allows any price, a loss
- * included (the ERP warns and asks to confirm); with one, a price that leaves less is refused.
+ * Whether a price leaves less than the shop's minimum margin. The minimum is advice, not a law:
+ * the ERP warns and asks the owner to confirm (a clearance offer may well go under it, or under
+ * the cost), and the server accepts what was confirmed. No minimum (0) never warns.
  */
-export function assertMinMargin(cost: Cents, price: Cents, minimum: BasisPoints): void {
-  if (minimum <= 0) return;
+export function isBelowMinMargin(cost: Cents, price: Cents, minimum: BasisPoints): boolean {
+  if (minimum <= 0) return false;
   const { onPrice } = margin(cost, price);
-  if (onPrice === undefined || onPrice < minimum) {
-    throw new DomainError(
-      'below_min_margin',
-      `Margin ${onPrice ?? 'n/a'} bp is below the minimum ${minimum} bp`,
-    );
-  }
+  return onPrice === undefined || onPrice < minimum;
 }
 
 /** A cost or price edit is only a fact when it changes something: no change, no history entry. */

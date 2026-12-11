@@ -1,13 +1,4 @@
-import {
-  assertMinMargin,
-  changeLifecycle,
-  freeSlug,
-  isPriceChange,
-  qty,
-  slugify,
-  type BasisPoints,
-  type Cents,
-} from '@qb/domain';
+import { changeLifecycle, freeSlug, isPriceChange, qty, slugify } from '@qb/domain';
 import { Rejection } from '../push.rejection';
 import {
   EDITABLE_FIELDS,
@@ -37,12 +28,6 @@ function claimSku(work: PushWork, sku: string | null, productId: string) {
   work.context.skuOwners.set(sku, productId);
 }
 
-/** The price and the offer (while one runs) must both leave the shop's minimum margin. */
-function assertPrices(cost: Cents, price: Cents, offer: Cents | null, minimum: BasisPoints) {
-  assertMinMargin(cost, price, minimum);
-  if (offer !== null) assertMinMargin(cost, offer, minimum);
-}
-
 /** A new product: its prices and cost, its opening stock as a fact, its slug for the store. */
 export function createProduct(
   { payload }: CommandOf<'product.create'>,
@@ -53,7 +38,6 @@ export function createProduct(
     throw new Rejection('already_exists', `Product ${payload.productId} exists`);
   }
   assertCategory(work, payload.categoryId);
-  assertPrices(payload.cost, payload.price, payload.offerPrice, work.context.rules.minMarginBp);
   const sku = skuOf(payload.sku);
   claimSku(work, sku, payload.productId);
   // A slug the person chose is theirs or nothing: never silently renumbered, since it is the
@@ -133,14 +117,6 @@ export function editProduct(
   if (wins('artKey') && payload.artKey !== undefined) next.artKey = payload.artKey;
 
   const price = next.price ?? product.price;
-  if (next.price !== undefined || next.offerPrice !== undefined) {
-    assertPrices(
-      product.lastCost,
-      price,
-      next.offerPrice !== undefined ? next.offerPrice : product.offerPrice,
-      work.context.rules.minMarginBp,
-    );
-  }
   if (next.sku !== undefined) claimSku(work, next.sku, product.id);
 
   const priceChanged = isPriceChange(

@@ -7,7 +7,6 @@ export type DomainErrorCode =
   | 'invalid_amount'
   | 'no_lines'
   | 'product_retired'
-  | 'below_min_margin'
   | 'invalid_transition'
   | 'reason_required'
   | 'already_voided';
