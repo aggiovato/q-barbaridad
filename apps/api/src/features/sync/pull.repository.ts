@@ -1,10 +1,5 @@
-import type {
-  ChangedIds,
-  ChangeLogPage,
-  PulledRecords,
-  RankingWindow,
-  SnapshotWindow,
-} from './pull.types';
+import type { RankingWindow } from '../../lib/top-sellers';
+import type { ChangedIds, ChangeLogPage, PulledRecords, SnapshotWindow } from './pull.types';
 
 /** What a device pulls: the change log, and the current rows it names. */
 export interface PullRepository {
