@@ -10,6 +10,9 @@ export const SHOP: { address: string | null; hours: string | null; whatsapp: str
 
 export const PENDING = 'por confirmar';
 
+/** The shop's name as titles and search results write it. */
+export const SHOP_NAME = 'Q’Barbaridad';
+
 /** How the footer and the help card name the WhatsApp line. */
 export const WHATSAPP = `WhatsApp: ${SHOP.whatsapp ?? `número ${PENDING}`}`;
 

@@ -1,26 +1,30 @@
-import type { StoreProduct } from '@qb/contracts';
-import { cents, isSoldOut, qty } from '@qb/domain';
+import { rankingWindow } from '../../lib/top-sellers';
+import { toStoreProduct } from './catalog.mappers';
 import type { CatalogService, CatalogServiceDependencies } from './catalog.service';
-import type { OnlineProductRecord } from './catalog.types';
 
-const toStoreProduct = (row: OnlineProductRecord): StoreProduct => ({
-  id: row.id,
-  slug: row.slug,
-  name: row.name,
-  category: row.category,
-  unit: row.unit,
-  price: cents(row.offerPriceCents ?? row.priceCents),
-  listPrice: row.offerPriceCents === null ? null : cents(row.priceCents),
-  // Photos arrive with R2; until then the store draws the illustrated packshot.
-  imageUrl: null,
-  artKey: row.artKey,
-  available: !isSoldOut(qty(row.stockOnHandMilli), qty(row.reservedMilli)),
-});
-
-export function createCatalogService({ catalog }: CatalogServiceDependencies): CatalogService {
+export function createCatalogService({
+  catalog,
+  clock,
+}: CatalogServiceDependencies): CatalogService {
   return {
-    async listStoreProducts() {
-      return (await catalog.listOnlineProducts()).map(toStoreProduct);
+    async storeCatalog() {
+      const [categories, rows, top] = await Promise.all([
+        catalog.listOnlineCategories(),
+        catalog.listOnlineProducts(),
+        catalog.topSellers(rankingWindow(clock())),
+      ]);
+      const popular = new Set(top);
+      return { categories, products: rows.map((row) => toStoreProduct(row, popular.has(row.id))) };
+    },
+
+    async storeProduct(slug) {
+      const row = await catalog.productBySlug(slug);
+      if (!row) return undefined;
+      return {
+        // One product's page needs no ranking: «popular» only orders the lists.
+        product: toStoreProduct(row, false),
+        onSale: row.lifecycle === 'active' && row.online,
+      };
     },
   };
 }

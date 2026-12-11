@@ -2,12 +2,7 @@ import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { Search } from 'lucide-react';
 import { Form, useSearchParams } from 'react-router';
 import { SearchField, Select } from '@qb/ui/components';
-import { CATEGORIES } from '../../features/catalog';
-
-const SCOPES = [
-  { value: '', label: 'Todo' },
-  ...CATEGORIES.map((category) => ({ value: category.slug, label: category.name })),
-];
+import { useShopNav } from '../../features/catalog';
 
 /** The width from which the scope select shows (Tailwind's `md`). */
 const WIDE = '(min-width: 768px)';
@@ -29,6 +24,11 @@ function subscribeWide(listener: () => void) {
  * The field shows the URL's query, also after Back or a link to another search.
  */
 export function SearchForm() {
+  const nav = useShopNav();
+  const scopes = [
+    { value: '', label: 'Todo' },
+    ...nav.categories.map((category) => ({ value: category.slug, label: category.name })),
+  ];
   const [params] = useSearchParams();
   const urlScope = params.get('categoria') ?? '';
   const q = params.get('q') ?? '';
@@ -76,7 +76,7 @@ export function SearchForm() {
                 label="Buscar en"
                 hideLabel
                 prefix="En:"
-                options={SCOPES}
+                options={scopes}
                 value={scope}
                 onChange={(value) => setPicked({ on: urlScope, value })}
                 variant="bare"

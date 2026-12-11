@@ -43,7 +43,7 @@ export function services(env: Bindings, clock: Clock = systemClock): Services {
       pepper: env.PEPPER,
       clock,
     }),
-    catalog: createCatalogService({ catalog: createD1CatalogRepository(db) }),
+    catalog: createCatalogService({ catalog: createD1CatalogRepository(db), clock }),
     orders: createOrdersService({ orders: createD1OrdersRepository(db), limiter, clock }),
     push: createPushService({ pushes: createD1PushRepository(db), clock }),
     pull: createPullService({ pulls: createD1PullRepository(db), clock }),

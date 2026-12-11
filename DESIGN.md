@@ -360,12 +360,16 @@ The product card is the shop's shelf tag.
 - A white card (14 px radius, 10 px inset, card shadow) holding:
   - a 4:3 mint well with the art;
   - two lines of name;
-  - the unit, with an amber «Quedan N» when stock is low;
+  - how it sells for loose goods («por lb»; packs carry their size in the name), with an amber
+    «Quedan N» when stock is low (the API says how much is left only when it is six or fewer);
   - the price;
   - one 44 px action row.
 - The whole card is clickable through the name link. The action sits above that link.
 - Fixed rows keep every card in a row the same height.
 - Sold-out cards grey the art and replace the action with «Agotado».
+- A product the shop no longer sells online keeps its page: greyed art, a neutral «Ya no está
+  disponible» badge, a line saying so and a primary link to its category, with the category's
+  shelf below; no price, stock or buy controls.
 - The action row is a slot. In the store it holds «Añadir», which becomes a stepper in the same
   box.
 

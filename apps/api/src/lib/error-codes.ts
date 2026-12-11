@@ -11,6 +11,8 @@ export const ERROR_STATUS = {
   /** The session belongs to another device than the one the request names. */
   wrong_device: 403,
   order_not_found: 404,
+  /** No product has the slug a store page asked for. */
+  product_not_found: 404,
   short: 409,
   option_unavailable: 422,
   too_many_attempts: 429,

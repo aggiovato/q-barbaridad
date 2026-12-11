@@ -1,6 +1,7 @@
 import { businessDay, can } from '@qb/domain';
 import { ChangedEntity } from '../../lib/change-log';
-import { SNAPSHOT_DAYS, TOP_SELLERS, TOP_SELLERS_DAYS } from './pull.constants';
+import { rankingWindow, TOP_SELLERS } from '../../lib/top-sellers';
+import { SNAPSHOT_DAYS } from './pull.constants';
 import { toPulledChanges } from './pull.mappers';
 import type { PullService, PullServiceDependencies } from './pull.service';
 import type { ChangedIds, ChangeLogPage, PullReply, PullView } from './pull.types';
@@ -43,10 +44,8 @@ export function createPullService({ pulls, clock }: PullServiceDependencies): Pu
   async function topSellers(now: number, ranked: number | undefined): Promise<Partial<PullReply>> {
     const today = businessDay(now);
     if (ranked === today) return {};
-    const productIds = await pulls.topSellers(
-      { fromDay: businessDay(now - TOP_SELLERS_DAYS * DAY_MS), beforeDay: today },
-      TOP_SELLERS,
-    );
+    // Ranked once a day per device (see `PullRequest.ranked`), so its read stays cheap.
+    const productIds = await pulls.topSellers(rankingWindow(now), TOP_SELLERS);
     return { topSellers: { day: today, productIds } };
   }
 
