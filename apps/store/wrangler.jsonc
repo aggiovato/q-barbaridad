@@ -33,9 +33,7 @@
    * https://developers.cloudflare.com/workers/static-assets/binding/
    */
   // "assets": {  "directory": "./public/",  "binding": "ASSETS" }
-  /**
-   * Service Bindings (communicate between multiple Workers)
-   * https://developers.cloudflare.com/workers/wrangler/configuration/#service-bindings
-   */
-  // "services": [  {   "binding": "MY_SERVICE",   "service": "my-service"  } ]
+  // The shop's API, called Worker to Worker: no public internet, no CORS. In development and in
+  // the e2e build the Vite plugin runs qb-api beside the store (vite.config.ts).
+  "services": [{ "binding": "API", "service": "qb-api" }],
 }

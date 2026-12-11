@@ -1,7 +1,8 @@
 // @vitest-environment happy-dom
 import { act, renderHook } from '@testing-library/react';
 import { beforeEach, describe, expect, it } from 'vitest';
-import { getProduct, type Product } from '../catalog';
+import type { Product } from '../catalog';
+import { product as demoProduct } from '../../test/catalog';
 import {
   changeLine,
   clearOrder,
@@ -18,9 +19,7 @@ import {
 } from './order-store';
 
 const product = (slug: string): Product => {
-  const found = getProduct(slug);
-  if (!found) throw new Error(`no product ${slug}`);
-  return found;
+  return demoProduct(slug);
 };
 const rice = product('arroz'); // 260 CUP, 40 in stock
 const coffee = product('cafe-molido'); // 1200 CUP, 3 in stock

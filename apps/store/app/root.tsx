@@ -15,9 +15,24 @@ import { INDEXABLE } from './lib/shop';
 import { SiteFooter } from './components/layout/SiteFooter';
 import { SiteHeader } from './components/layout/SiteHeader';
 import { UtilityBar } from './components/layout/UtilityBar';
+import { EMPTY_NAV, shopNav } from './features/catalog';
+import { loadCatalog } from './features/catalog/index.server';
 import { MobileOrderBar, OrderToast } from './features/order';
 import type { Route } from './+types/root';
 import './app.css';
+
+/**
+ * What every page's menus need: the categories and their counts. If the catalogue cannot be read,
+ * the menus go empty and the page's own loader reports the problem (or the page needs none).
+ */
+export async function loader({ context }: Route.LoaderArgs) {
+  try {
+    return { nav: shopNav(await loadCatalog(context)) };
+  } catch (error) {
+    console.error('The catalogue could not be read for the menus', error);
+    return { nav: EMPTY_NAV };
+  }
+}
 
 export const links: Route.LinksFunction = () => [
   { rel: 'icon', href: '/favicon.svg', type: 'image/svg+xml' },

@@ -12,6 +12,7 @@
     "postinstall": "wrangler types"
   },
   "dependencies": {
+    "@qb/contracts": "workspace:*",
     "@qb/domain": "workspace:*",
     "@qb/ui": "workspace:*",
     "isbot": "^5.1.36",
