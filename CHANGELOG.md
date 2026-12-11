@@ -6,6 +6,14 @@ All notable changes are recorded here. Versions follow SemVer; releases are PRs 
 
 ### Added
 
+- The store reads the real catalogue from the API (service binding `API` → `qb-api`, cached a
+  minute): categories and products edited in the ERP appear in the store. `GET /store/catalog`
+  (categories, products with description, `left` only when little is, `popular` from the same
+  best-seller ranking as the ERP) and `GET /store/products/:slug` (on sale or not). A product no
+  longer on sale keeps its page with «Ya no está disponible», `noindex` and a way to its
+  category; product pages carry the generated title, description and schema.org `Product`. Until
+  there is a ranking the home's second shelf is «Del catálogo». E2E run the store with the API
+  beside it on a fresh demo database. The store's static demo catalogue is gone.
 - ERP «Productos», offline: the catalogue with search (name, barcode or slug) and filters kept in
   the URL; for the owner, creating and editing a product (slug suggested from the name and fixed
   once created, margin worked out as prices are typed, opening stock, the store's illustration
