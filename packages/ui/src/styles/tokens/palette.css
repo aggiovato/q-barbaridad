@@ -35,11 +35,13 @@
   /* States (Caja Clara semantics). */
   --ref-green-100: #dcf1e7;
   --ref-green-300: #7fc8a3;
-  --ref-green-600: #30795a;
+  /* Deep enough for 4.5:1 as small bold text on green-100 (badges). */
+  --ref-green-600: #2c7254;
   --ref-green-900: #13392a;
   --ref-red-100: #fbe3e3;
   --ref-red-300: #e8a0a0;
-  --ref-red-600: #c23b3b;
+  /* Deep enough for 4.5:1 as small bold text on red-100 (badges). */
+  --ref-red-600: #b53535;
   --ref-red-900: #4a2020;
   --ref-amber-100: #fcefcf;
   --ref-amber-300: #eac377;

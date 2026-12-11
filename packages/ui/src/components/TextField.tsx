@@ -7,9 +7,14 @@ export interface TextFieldProps extends InputHTMLAttributes<HTMLInputElement> {
   error?: string;
 }
 
-/** A labelled text input with an optional hint and an error, both tied to it for screen readers. */
+/**
+ * A labelled text input with an optional hint and an error, both tied to it for screen readers.
+ * Pass `id` to reach the input (to focus it); the label follows it.
+ */
 export function TextField({ label, hint, error, className, ...input }: TextFieldProps) {
-  const id = useId();
+  // A caller's id (to focus the field) names it; otherwise one is made.
+  const own = useId();
+  const id = input.id ?? own;
   const described = [hint && `${id}-hint`, error && `${id}-error`].filter(Boolean).join(' ');
   return (
     <div className={className}>

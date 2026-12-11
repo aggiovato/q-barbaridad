@@ -81,7 +81,7 @@ export function SearchField({
           type="button"
           onClick={clear}
           aria-label="Borrar la búsqueda"
-          className="mr-1 grid size-10 shrink-0 place-items-center self-center rounded-control text-ink-muted hover:bg-canvas hover:text-ink focus-visible:outline-offset-0"
+          className="mr-0.5 grid size-11 shrink-0 place-items-center self-center rounded-control text-ink-muted hover:bg-canvas hover:text-ink focus-visible:outline-offset-0"
         >
           <X aria-hidden="true" className="size-5" />
         </button>
