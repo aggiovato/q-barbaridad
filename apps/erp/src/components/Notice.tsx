@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { Undo2, X } from 'lucide-react';
 import { cn } from '@qb/ui/components';
-import { dismissNotice, undoNotice, useSalesNotice } from '../sales-store';
+import { dismissNotice, undoNotice, useNotice } from '../lib/notice';
 
 /** How long a notice stays when nothing holds it (ms). */
 const DURATION = 6000;
@@ -10,15 +10,20 @@ const DURATION = 6000;
 const ACTION =
   'inline-flex h-control items-center rounded-control hover:bg-[color-mix(in_oklab,var(--color-surface)_14%,transparent)]';
 
+export interface NoticeProps {
+  /** Where it floats: above the tab bar by default; a screen with its own bottom bar lifts it. */
+  className?: string;
+}
+
 /**
- * The counter's notices, as the store's basket toast: «Venta vaciada · Deshacer», «Quitaste X ·
- * Deshacer», or a warning on adding something with no stock recorded. The live region is always
+ * The app's notices, as the store's basket toast: «Venta vaciada · Deshacer», «Producto guardado»,
+ * «Pausaste X · Deshacer», or a warning. Each screen that raises them mounts one. The live region is always
  * mounted, so screen readers announce each one. It closes after a while, but never while the
  * pointer or the keyboard is on it (WCAG 2.2.1); if its time ran out meanwhile it closes when
  * they leave. Inverted ink, so it stands out in both themes.
  */
-export function SalesToast() {
-  const notice = useSalesNotice();
+export function Notice({ className }: NoticeProps) {
+  const notice = useNotice();
   const held = useRef(false);
   const [expired, setExpired] = useState<number>();
 
@@ -40,7 +45,10 @@ export function SalesToast() {
     <div
       role="status"
       aria-live="polite"
-      className="pointer-events-none fixed inset-x-0 bottom-[calc(4.5rem+5rem+env(safe-area-inset-bottom))] z-40 flex justify-center px-4 md:bottom-[calc(4.5rem+1.5rem+env(safe-area-inset-bottom))] lg:bottom-6"
+      className={cn(
+        'pointer-events-none fixed inset-x-0 bottom-[calc(4.5rem+1.5rem+env(safe-area-inset-bottom))] z-40 flex justify-center px-4 lg:bottom-6',
+        className,
+      )}
     >
       {notice && (
         <div

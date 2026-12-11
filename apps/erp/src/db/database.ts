@@ -44,6 +44,12 @@ db.version(1).stores({
   meta: 'key',
 });
 
+// Products and categories gained their slug and illustration: pull everything again once, so the
+// rows already on the device carry them too.
+db.version(2)
+  .stores({})
+  .upgrade((tx) => tx.table('meta').delete('cursor'));
+
 /** The shop's tables: what a pull fills and signing out empties. */
 export const shopTables = () => [
   db.categories,

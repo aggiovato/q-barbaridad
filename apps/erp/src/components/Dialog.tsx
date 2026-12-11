@@ -19,7 +19,7 @@ export interface DialogProps {
 
 /**
  * A modal on the native `<dialog>`: the browser traps focus, closes on Escape and returns focus
- * to what opened it. `open` drives it; the effect only mirrors it into the DOM API.
+ * to what opened it. On opening, focus goes to the element marked `data-autofocus`, if any. `open` drives it; the effect only mirrors it into the DOM API.
  */
 export function Dialog({
   open,
@@ -36,7 +36,11 @@ export function Dialog({
   useEffect(() => {
     const dialog = ref.current;
     if (!dialog) return;
-    if (open && !dialog.open) dialog.showModal();
+    if (open && !dialog.open) {
+      dialog.showModal();
+      // Content mounted while closed cannot use autoFocus: mark the first focus instead.
+      dialog.querySelector<HTMLElement>('[data-autofocus]')?.focus();
+    }
     if (!open && dialog.open) dialog.close();
   }, [open]);
 

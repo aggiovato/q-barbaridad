@@ -1,7 +1,9 @@
 import { useEffect } from 'react';
-import { ClipboardList, Package, Wallet } from 'lucide-react';
+import { ClipboardList, Wallet } from 'lucide-react';
+import { can } from '@qb/domain';
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router';
 import { expireSession, LoginScreen, useSession } from '../features/auth';
+import { ProductFormScreen, ProductsScreen } from '../features/products';
 import { SellScreen, TodaySalesScreen } from '../features/sales';
 import { startSync, SyncPhase, useSyncState } from '../features/sync';
 import { ComingSoon, type ComingSoonProps } from './screens/ComingSoon';
@@ -10,13 +12,6 @@ import { Shell } from './shell/Shell';
 
 /** The sections still to come: what each will hold. */
 const SECTIONS: ReadonlyArray<ComingSoonProps & { path: string }> = [
-  {
-    path: 'productos',
-    title: 'Productos',
-    lead: 'El catálogo de la tienda.',
-    Icon: Package,
-    children: 'Los productos con sus precios, costes y existencias, y las compras que los reponen.',
-  },
   {
     path: 'pedidos',
     title: 'Pedidos',
@@ -53,6 +48,7 @@ export function App() {
   if (session.status === 'loading') return null;
   if (session.status === 'signed_out') return <LoginScreen />;
   if (session.status === 'expired') return <LoginScreen expiredFor={session.me} />;
+  const editsRange = can(session.me.role, 'product.edit');
   return (
     <BrowserRouter>
       <Routes>
@@ -60,6 +56,9 @@ export function App() {
           <Route index element={<Navigate to="/vender" replace />} />
           <Route path="vender" element={<SellScreen userId={session.me.id} />} />
           <Route path="vender/hoy" element={<TodaySalesScreen />} />
+          <Route path="productos" element={<ProductsScreen editable={editsRange} />} />
+          <Route path="productos/nuevo" element={<ProductFormScreen editable={editsRange} />} />
+          <Route path="productos/:id" element={<ProductFormScreen editable={editsRange} />} />
           {SECTIONS.map(({ path, ...section }) => (
             <Route key={path} path={path} element={<ComingSoon {...section} />} />
           ))}
