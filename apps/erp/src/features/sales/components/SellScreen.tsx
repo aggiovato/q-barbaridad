@@ -11,11 +11,11 @@ import { registerSale } from '../actions/register-sale';
 import { addToTicket, setTicketQty } from '../actions/ticket';
 import { useTicket, type TicketItem } from '../hooks/use-ticket';
 import { useTodaySales } from '../hooks/use-today-sales';
+import { Notice } from '../../../components/Notice';
 import { notify } from '../sales-store';
 import { isLoose, stockNote } from '../selling';
 import { ChargeDialog } from './ChargeDialog';
 import { ProductPicker } from './ProductPicker';
-import { SalesToast } from './SalesToast';
 import { QuantityDialog } from './QuantityDialog';
 import { TicketBar } from './TicketBar';
 import { TicketPanel } from './TicketPanel';
@@ -123,7 +123,8 @@ export function SellScreen({ userId }: SellScreenProps) {
         onConfirm={async () => (await registerSale(userId)).total}
         onClose={() => setCharging(false)}
       />
-      <SalesToast />
+      {/* On phones the sale bar sits above the tab bar: the notice clears it. */}
+      <Notice className="max-md:bottom-[calc(4.5rem+5rem+env(safe-area-inset-bottom))]" />
     </div>
   );
 }

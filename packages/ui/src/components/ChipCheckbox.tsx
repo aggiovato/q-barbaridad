@@ -5,7 +5,8 @@ import { cn } from '../lib/cn';
 /**
  * A filter chip that is a real checkbox: the native input carries semantics, keyboard (Space) and
  * the form value; the label draws the pill. Checked turns the chip teal with a white tick. Focus
- * rings the whole chip. The tick grows in as the chip fills.
+ * rings the whole chip. The tick grows in as the chip fills. The chip is the hidden input's
+ * containing block, so a chip inside a scrolling row never widens the page.
  */
 export function ChipCheckbox({
   label,
@@ -15,7 +16,7 @@ export function ChipCheckbox({
   return (
     <label
       className={cn(
-        'group inline-flex h-control cursor-pointer items-center gap-2 rounded-full border border-line-control bg-surface pr-4 pl-3 font-semibold whitespace-nowrap text-ink-strong transition-[background-color,border-color,color,transform] duration-200 ease-out select-none hover:border-accent motion-safe:active:scale-[0.97]',
+        'group relative inline-flex h-control cursor-pointer items-center gap-2 rounded-full border border-line-control bg-surface pr-4 pl-3 font-semibold whitespace-nowrap text-ink-strong transition-[background-color,border-color,color,transform] duration-200 ease-out select-none hover:border-accent motion-safe:active:scale-[0.97]',
         'has-[:checked]:border-accent has-[:checked]:bg-accent has-[:checked]:text-on-accent',
         'has-[:focus-visible]:focus-ring',
         className,

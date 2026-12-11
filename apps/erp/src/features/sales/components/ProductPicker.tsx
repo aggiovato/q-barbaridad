@@ -1,7 +1,8 @@
-import { useEffect, useId, useRef, useState, type ReactNode } from 'react';
+import { useId, useState, type ReactNode } from 'react';
 import { PackageOpen, Search, SearchX } from 'lucide-react';
 import { plural, SearchField } from '@qb/ui/components';
 import type { ProductRow } from '../../../db/db.types';
+import { useSearchShortcut } from '../../../lib/use-search-shortcut';
 import { useProductSearch } from '../hooks/use-product-search';
 import { useTopSellers } from '../hooks/use-top-sellers';
 import { ProductTile } from './ProductTile';
@@ -48,26 +49,13 @@ export function ProductPicker({ inTicket, onPick, searchAside }: ProductPickerPr
   const searching = query.trim().length > 0;
   const top = useTopSellers();
   const found = useProductSearch(query);
-  const field = useRef<HTMLInputElement>(null);
-
-  useEffect(() => {
-    const onKey = (event: KeyboardEvent) => {
-      const target = event.target as HTMLElement;
-      const typing = target.closest('input, textarea, select, [contenteditable="true"], dialog');
-      if (event.key === '/' && !typing && !event.ctrlKey && !event.metaKey && !event.altKey) {
-        event.preventDefault();
-        field.current?.focus();
-      }
-    };
-    document.addEventListener('keydown', onKey);
-    return () => document.removeEventListener('keydown', onKey);
-  }, []);
+  const field = useSearchShortcut();
 
   const submit = () => {
     const code = query.trim().toLowerCase();
     const results = found?.products ?? [];
     const match =
-      results.find((product) => product.sku?.toLowerCase() === code) ??
+      results.find((product) => product.sku?.toLowerCase() === code || product.slug === code) ??
       (results.length === 1 ? results[0] : undefined);
     if (!match) return;
     onPick(match);

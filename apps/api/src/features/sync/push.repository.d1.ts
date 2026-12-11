@@ -20,7 +20,7 @@ import {
   syncCommands,
   settings,
 } from '@qb/db';
-import { basisPoints, cents, qty, type BusinessDay } from '@qb/domain';
+import { cents, qty, type BusinessDay } from '@qb/domain';
 import { and, asc, eq, gte, inArray, like, or, sql } from 'drizzle-orm';
 import type { BatchItem } from 'drizzle-orm/batch';
 import { abortUnlessChanged, isGuardFailure } from '../../lib/batch-guard';
@@ -72,7 +72,6 @@ export function createD1PushRepository(db: Database): PushRepository {
           db
             .select({
               timeZone: settings.timeZone,
-              minMarginBp: settings.minMarginBp,
               initialCash: settings.initialCashCents,
             })
             .from(settings)
@@ -183,7 +182,6 @@ export function createD1PushRepository(db: Database): PushRepository {
       return {
         rules: {
           timeZone: shop.timeZone,
-          minMarginBp: basisPoints(shop.minMarginBp),
           initialCash: cents(shop.initialCash),
         },
         stored: new Map(

@@ -8,7 +8,7 @@ import { cn } from '../lib/cn';
  * variant rather than overriding one's colours with classes: `cn` does not resolve conflicts.
  * `buttonClass` gives the same look to links (`<Link className={buttonClass(...)}>`).
  */
-export type ButtonVariant = 'primary' | 'promo' | 'outline' | 'ghost' | 'chrome';
+export type ButtonVariant = 'primary' | 'promo' | 'outline' | 'ghost' | 'chrome' | 'danger';
 export type ButtonSize = 'md' | 'lg';
 
 const VARIANTS: Record<ButtonVariant, string> = {
@@ -17,6 +17,8 @@ const VARIANTS: Record<ButtonVariant, string> = {
   outline:
     'border border-line-control bg-surface text-ink-strong hover:border-accent hover:text-accent-text',
   ghost: 'text-accent-text hover:bg-accent-soft',
+  /** What cannot be taken back lightly (retiring, deleting): danger ink, outlined, never filled. */
+  danger: 'border border-danger bg-surface text-danger hover:bg-danger-soft',
   chrome:
     'border border-[color-mix(in_oklab,var(--color-on-chrome)_40%,transparent)] text-on-chrome-strong hover:border-[color-mix(in_oklab,var(--color-on-chrome)_70%,transparent)] hover:bg-[color-mix(in_oklab,var(--color-on-chrome)_12%,transparent)]',
 };

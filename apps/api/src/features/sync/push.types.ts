@@ -14,7 +14,6 @@ import type {
   syncCommands,
 } from '@qb/db';
 import type {
-  BasisPoints,
   BusinessDay,
   Cents,
   Lifecycle,
@@ -96,7 +95,6 @@ export interface OrderState {
 /** The shop's settings a push applies. */
 export interface ShopRules {
   timeZone: string;
-  minMarginBp: BasisPoints;
   /** What the very first till session opens with. */
   initialCash: Cents;
 }

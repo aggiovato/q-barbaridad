@@ -17,6 +17,15 @@ describe('TextField', () => {
     expect(described).toEqual(['Móvil cubano', 'Revisa el número']);
   });
 
+  it('keeps its label when the caller gives the input an id', () => {
+    render(<TextField id="product-name" label="Nombre" hint="Como en la etiqueta" />);
+    const input = screen.getByRole('textbox', { name: 'Nombre' });
+    expect(input.id).toBe('product-name');
+    expect(document.getElementById(input.getAttribute('aria-describedby') ?? '')?.textContent).toBe(
+      'Como en la etiqueta',
+    );
+  });
+
   it('is plain without hint or error', () => {
     render(<TextField label="Nombre" name="name" />);
     const input = screen.getByRole('textbox', { name: 'Nombre' });

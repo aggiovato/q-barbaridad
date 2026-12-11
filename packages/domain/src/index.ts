@@ -13,6 +13,8 @@ export * from './product/product.types';
 export * from './product/product';
 export * from './slug/slug.types';
 export * from './slug/slug';
+export * from './seo/seo.types';
+export * from './seo/seo';
 export * from './stock/stock.types';
 export * from './stock/stock';
 export * from './sales/sale.types';

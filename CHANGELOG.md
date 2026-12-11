@@ -6,6 +6,17 @@ All notable changes are recorded here. Versions follow SemVer; releases are PRs 
 
 ### Added
 
+- ERP «Productos», offline: the catalogue with search (name, barcode or slug) and filters kept in
+  the URL; for the owner, creating and editing a product (slug suggested from the name and fixed
+  once created, margin worked out as prices are typed, opening stock, the store's illustration
+  from a gallery by category, visible in the store or counter-only, a search-result preview
+  generated from the product) and pausing, retiring or reactivating it; the assistant reads
+  prices and stock. Categories pull with their slug; the counter's search also matches slugs.
+  `@qb/domain` writes a product's search title and description (`seoTitle`, `seoDescription`).
+  After an impeccable critique: the owner's margin in the list, available stock in the
+  counter's words with reservations, the price and stock first on a product's screen, notices
+  with «Deshacer» shared with Vender, refused changes shown, a required category, a `danger`
+  button variant.
 - Products carry their store address and illustration through sync: `product.create` takes the
   slug the person chose (refused as `slug_taken` if another product has it; made from the name
   when absent), a slug never changes afterwards, and `artKey` is an editable field. Pull sends
@@ -85,6 +96,9 @@ All notable changes are recorded here. Versions follow SemVer; releases are PRs 
 
 ### Changed
 
+- The shop's minimum margin is advice, not a rule that refuses: the ERP asks the owner to
+  confirm a price or offer under it (or under the cost) and the API accepts what was confirmed,
+  so clearance offers are possible. `assertMinMargin` becomes `isBelowMinMargin`.
 - `TextField`, `EmptyState` (its way out now a slot) and `plural` move from the store to
   `@qb/ui`, and `uuidv7` from the API to `@qb/contracts`, for the ERP to share.
 - Lint with Oxlint in `task lint`, CI and pre-commit: React hooks and React Compiler rules,
@@ -157,6 +171,9 @@ All notable changes are recorded here. Versions follow SemVer; releases are PRs 
 
 ### Fixed
 
+- `TextField` keeps its label when given an `id`; a `ChipCheckbox` in a scrolling row no longer
+  widens the page (the chip now contains its hidden input); the search's clear button is 44 px;
+  the danger and success inks reach 4.5:1 on their tints (badges).
 - API: the ERP's CORS preflight answered 500, so no browser could sign in; it answers 204.
 - Hooks: `Stepper`'s direction is derived during render (no ref read in render), `Select` and
   `ThemeToggle` no longer set state in an effect, and «Añadido» cancels its pending frame.

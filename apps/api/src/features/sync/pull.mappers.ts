@@ -14,6 +14,7 @@ export function toPulledChanges(records: PulledRecords, view: PullView): PulledC
     categories: records.categories.map((row) => ({
       id: row.id,
       name: row.name,
+      slug: row.slug,
       sort: row.sort,
       online: row.online,
     })),
