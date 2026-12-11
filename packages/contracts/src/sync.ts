@@ -162,6 +162,7 @@ export const TopSellers = z.object({
 export const CategoryRow = z.object({
   id: Id,
   name: z.string(),
+  slug: z.string(),
   sort: z.int(),
   online: z.boolean(),
 });
