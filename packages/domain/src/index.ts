@@ -7,6 +7,8 @@ export * from './time/business-day.types';
 export * from './time/business-day';
 export * from './pricing/margin.types';
 export * from './pricing/margin';
+export * from './offers/offer.types';
+export * from './offers/offer';
 export * from './costing/costing.types';
 export * from './costing/costing';
 export * from './product/product.types';

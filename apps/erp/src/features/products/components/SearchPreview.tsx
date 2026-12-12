@@ -1,14 +1,14 @@
 import { ChevronDown } from 'lucide-react';
-import { parseMoney, seoDescription, seoTitle } from '@qb/domain';
+import { parseMoney, seoDescription, seoTitle, type Cents } from '@qb/domain';
 import { STORE_HOST } from '../products.constants';
 
 export interface SearchPreviewProps {
   name: string;
   slug: string;
   description: string;
-  /** The price and offer as typed; what the customer pays is the offer while there is one. */
+  /** The price as typed, and what the offer leaves it at while it is on. */
   price: string;
-  offerPrice: string;
+  offerPrice: Cents | undefined;
   shopName: string;
 }
 
@@ -24,7 +24,7 @@ export function SearchPreview({
   offerPrice,
   shopName,
 }: SearchPreviewProps) {
-  const price = parseMoney(offerPrice) || parseMoney(typedPrice) || undefined;
+  const price = offerPrice || parseMoney(typedPrice) || undefined;
   const title = seoTitle({ name: name || 'Nombre del producto', shopName });
   const text =
     price === undefined

@@ -55,6 +55,30 @@ describe('migrations', () => {
     expect(db.prepare('SELECT field_times FROM products').get()).toEqual({ field_times: '{}' });
   });
 
+  it('start every product with its offer off and no percent', () => {
+    expect(db.prepare('SELECT offer_percent, offer_active FROM products').get()).toEqual({
+      offer_percent: null,
+      offer_active: 0,
+    });
+  });
+
+  it('turn an older offer price into the percent it stood for', () => {
+    const offer = readFileSync(
+      new URL(
+        files.find((f) => f.includes('offer_percent'))!,
+        dir,
+      ),
+      'utf8',
+    );
+    const update = offer.slice(offer.indexOf('UPDATE'));
+    db.exec(`UPDATE products SET offer_price_cents = 234 WHERE id = 'p1'`);
+    db.exec(update);
+    expect(db.prepare('SELECT offer_percent, offer_active FROM products').get()).toEqual({
+      offer_percent: 10,
+      offer_active: 1,
+    });
+  });
+
   it('refuse values the domain does not know', () => {
     expect(run("UPDATE products SET unit = 'oz' WHERE id = 'p1'")).toThrow(/products_unit/);
     expect(run("UPDATE products SET lifecycle = 'sold_out' WHERE id = 'p1'")).toThrow(

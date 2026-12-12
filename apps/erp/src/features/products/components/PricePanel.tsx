@@ -1,9 +1,9 @@
 import { parseMoney, type BasisPoints } from '@qb/domain';
-import { cn, TextField } from '@qb/ui/components';
+import { ChipCheckbox, cn, TextField } from '@qb/ui/components';
 import { Panel } from '../../../components/Panel';
 import { formatPrice } from '../../../lib/money';
 import { fieldId, type ProductDraftState } from '../hooks/use-product-draft';
-import { marginNote } from '../products';
+import { draftOfferPrice, marginNote } from '../products';
 import { MARGIN_INK } from './margin-ink';
 
 export interface PricePanelProps {
@@ -49,7 +49,7 @@ export function OpeningStockPanel({ form }: { form: ProductDraftState }) {
 export function PricePanel({ form, minimum }: PricePanelProps) {
   const { draft, set, errors, creating, cost } = form;
   const price = parseMoney(draft.price);
-  const offer = parseMoney(draft.offerPrice);
+  const offer = draftOfferPrice(draft);
   const note = (amount: typeof price) =>
     cost !== undefined && amount ? marginNote(cost, amount, minimum) : undefined;
   return (
@@ -88,18 +88,35 @@ export function PricePanel({ form, minimum }: PricePanelProps) {
           />
           {!errors.price && <MarginLine note={note(price)} />}
         </div>
-        <div>
-          <TextField
-            id={fieldId('offerPrice')}
-            label="Oferta (CUP)"
-            hint="Opcional. Vacío, sin oferta."
-            inputMode="decimal"
-            autoComplete="off"
-            value={draft.offerPrice}
-            error={errors.offerPrice}
-            onChange={(event) => set('offerPrice', event.target.value)}
+        <div className="grid content-start gap-2">
+          <ChipCheckbox
+            label="En oferta"
+            checked={draft.offerActive}
+            onChange={(event) => set('offerActive', event.target.checked)}
+            className="justify-self-start"
           />
-          {!errors.offerPrice && <MarginLine note={note(offer)} />}
+          {draft.offerActive && (
+            <>
+              <TextField
+                id={fieldId('offerPercent')}
+                label="Descuento (%)"
+                inputMode="numeric"
+                autoComplete="off"
+                value={draft.offerPercent}
+                error={errors.offerPercent}
+                onChange={(event) => set('offerPercent', event.target.value)}
+              />
+              {offer !== undefined && !errors.offerPercent && (
+                <p className="text-small text-ink-muted">
+                  Queda en{' '}
+                  <span className="font-semibold text-ink-strong tabular-nums">
+                    {formatPrice(offer)}
+                  </span>
+                </p>
+              )}
+              {!errors.offerPercent && <MarginLine note={note(offer)} />}
+            </>
+          )}
         </div>
       </div>
     </Panel>

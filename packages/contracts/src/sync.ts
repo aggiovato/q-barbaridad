@@ -10,6 +10,7 @@ import {
   LifecycleAction,
   Money,
   Note,
+  Offer,
   OrderEvent,
   OrderFulfilment,
   OrderHold,
@@ -47,7 +48,12 @@ const ProductFields = z.object({
   sku,
   description: Note.nullable(),
   price: Amount,
-  offerPrice: Amount.nullable(),
+  offer: Offer,
+  /**
+   * Superseded by `offer`: devices still on the release before percents send the offer as a
+   * price, which the server reads as the percent it stands for. Drop once no device sends it.
+   */
+  offerPrice: Amount.nullable().optional(),
   online: z.boolean(),
   /** The illustration shown while there is no photo; null for the category's default. */
   artKey: ArtKeyRef.nullable(),
@@ -97,6 +103,8 @@ export const Command = z.discriminatedUnion('type', [
       /** The slug the person chose (suggested from the name); without one the server makes it. */
       slug: Slug.optional(),
       artKey: ArtKeyRef.nullable().default(null),
+      /** Older devices send no `offer` (see `offerPrice`). */
+      offer: Offer.optional(),
     }),
   ),
   command(
@@ -181,7 +189,9 @@ export const ProductRow = z.object({
   averageCost: Amount.optional(),
   lastCost: Amount.optional(),
   price: Amount,
+  /** What the customer pays while the offer is on; null when it is off. */
   offerPrice: Amount.nullable(),
+  offer: Offer,
   /** May be negative until someone recounts. */
   onHand: StockLevel,
   reserved: Counted,

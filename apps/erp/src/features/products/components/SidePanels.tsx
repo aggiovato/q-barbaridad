@@ -6,6 +6,7 @@ import { Callout } from '../../../components/Callout';
 import { Panel } from '../../../components/Panel';
 import { availableText, RECOUNT_TEXT, stockNote } from '../../../lib/stock';
 import type { ProductDraftState } from '../hooks/use-product-draft';
+import { draftOfferPrice } from '../products';
 import { SearchPreview } from './SearchPreview';
 
 /** «Existencias» of a product that exists: what can be sold, what is on the shelf, what is held. */
@@ -95,7 +96,7 @@ export function OnlinePanel({ form, shopName }: { form: ProductDraftState; shopN
           name={draft.name.trim()}
           slug={draft.slug}
           description={draft.description}
-          offerPrice={draft.offerPrice}
+          offerPrice={draftOfferPrice(draft)}
           price={draft.price}
           shopName={shopName}
         />

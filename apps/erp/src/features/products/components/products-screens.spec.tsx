@@ -180,6 +180,25 @@ describe('editing a product', () => {
     expect((await db.products.get(RICE.id))?.price).toBe(21000);
   });
 
+  it('puts a product on offer by a percent, shows the price it leaves, and queues it', async () => {
+    form(`/productos/${RICE.id}`);
+    await userEvent.click(await screen.findByRole('checkbox', { name: 'En oferta' }));
+    await userEvent.type(screen.getByLabelText('Descuento (%)'), '10');
+    // 10 % off 260 CUP is 234 CUP.
+    expect(screen.getByText(/Queda en/).textContent).toBe('Queda en 234 CUP');
+    await userEvent.click(screen.getByRole('button', { name: /^Guardar/ }));
+    expect(await screen.findByText('En /productos')).toBeTruthy();
+    expect(await db.products.get(RICE.id)).toMatchObject({
+      offer: { active: true, percent: 10 },
+      offerPrice: 23400,
+    });
+    const [queued] = await db.outbox.toArray();
+    expect(queued?.command.payload).toEqual({
+      productId: RICE.id,
+      offer: { active: true, percent: 10 },
+    });
+  });
+
   it('asks before leaving with changes unsaved, and stays when told to', async () => {
     form(`/productos/${RICE.id}`);
     const price = await screen.findByLabelText('Precio (CUP)');

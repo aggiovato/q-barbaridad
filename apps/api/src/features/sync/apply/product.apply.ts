@@ -1,4 +1,14 @@
-import { changeLifecycle, freeSlug, isPriceChange, qty, slugify } from '@qb/domain';
+import {
+  activeOfferPrice,
+  changeLifecycle,
+  freeSlug,
+  isPriceChange,
+  percentOf,
+  qty,
+  slugify,
+  type Cents,
+  type Offer,
+} from '@qb/domain';
 import { Rejection } from '../push.rejection';
 import {
   EDITABLE_FIELDS,
@@ -28,6 +38,17 @@ function claimSku(work: PushWork, sku: string | null, productId: string) {
   work.context.skuOwners.set(sku, productId);
 }
 
+/**
+ * The offer a device on the release before percents meant by an offer price (or none): the
+ * percent it stands for on the price, keeping the last percent when it switches the offer off.
+ */
+function offerFromPrice(offerPrice: Cents | null, price: Cents, last: Offer): Offer {
+  const percent = offerPrice === null ? null : percentOf(price, offerPrice);
+  return percent === null ? { ...last, active: false } : { active: true, percent };
+}
+
+const NO_OFFER: Offer = { active: false, percent: null };
+
 /** A new product: its prices and cost, its opening stock as a fact, its slug for the store. */
 export function createProduct(
   { payload }: CommandOf<'product.create'>,
@@ -51,6 +72,8 @@ export function createProduct(
   const fieldTimes: FieldTimes = Object.fromEntries(
     EDITABLE_FIELDS.map((field) => [field, scope.at]),
   );
+  const offer =
+    payload.offer ?? offerFromPrice(payload.offerPrice ?? null, payload.price, NO_OFFER);
   work.addProduct({
     id: payload.productId,
     name: payload.name,
@@ -65,7 +88,8 @@ export function createProduct(
     averageCost: payload.cost,
     lastCost: payload.cost,
     price: payload.price,
-    offerPrice: payload.offerPrice,
+    offerPrice: activeOfferPrice(payload.price, offer),
+    offer,
     onHand: qty(0),
     reserved: qty(0),
     fieldTimes,
@@ -100,8 +124,8 @@ export function editProduct(
   scope: CommandScope,
 ) {
   const product = work.product(payload.productId);
-  const wins = (field: EditableField) =>
-    payload[field] !== undefined && (product.fieldTimes[field] ?? 0) <= scope.at;
+  const later = (field: EditableField) => (product.fieldTimes[field] ?? 0) <= scope.at;
+  const wins = (field: EditableField) => payload[field] !== undefined && later(field);
 
   const next: Partial<ProductState> = {};
   if (wins('name') && payload.name !== undefined) next.name = payload.name;
@@ -112,11 +136,18 @@ export function editProduct(
   if (wins('sku')) next.sku = skuOf(payload.sku);
   if (wins('description')) next.description = payload.description || null;
   if (wins('price') && payload.price !== undefined) next.price = payload.price;
-  if (wins('offerPrice') && payload.offerPrice !== undefined) next.offerPrice = payload.offerPrice;
+  if (wins('offer') && payload.offer !== undefined) next.offer = payload.offer;
+  else if (payload.offer === undefined && payload.offerPrice !== undefined && later('offer')) {
+    next.offer = offerFromPrice(payload.offerPrice, next.price ?? product.price, product.offer);
+  }
   if (wins('online') && payload.online !== undefined) next.online = payload.online;
   if (wins('artKey') && payload.artKey !== undefined) next.artKey = payload.artKey;
 
   const price = next.price ?? product.price;
+  // The offer price follows the price: 10 % stays 10 % when the price changes.
+  if (next.price !== undefined || next.offer !== undefined) {
+    next.offerPrice = activeOfferPrice(price, next.offer ?? product.offer);
+  }
   if (next.sku !== undefined) claimSku(work, next.sku, product.id);
 
   const priceChanged = isPriceChange(

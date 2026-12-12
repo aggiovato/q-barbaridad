@@ -135,8 +135,15 @@ export const products = sqliteTable(
     lastCostCents: integer('last_cost_cents').notNull(),
     /** Projection: the current sale price. */
     priceCents: integer('price_cents').notNull(),
-    /** The offer price while an offer runs (the list price stays in `price_cents`). */
+    /**
+     * Projection: the offer price while the offer is on (the list price stays in `price_cents`),
+     * worked out from `offer_percent` by `offerPriceFor`, so readers never need the rule.
+     */
     offerPriceCents: integer('offer_price_cents'),
+    /** The whole percent the offer takes off; kept while it is off, for switching it back on. */
+    offerPercent: integer('offer_percent'),
+    /** Whether the offer is on. */
+    offerActive: integer('offer_active', { mode: 'boolean' }).notNull().default(false),
     /** Projection: Σ stock movements. */
     stockOnHandMilli: integer('stock_on_hand_milli').notNull().default(0),
     /** Projection: what open online orders hold. */
