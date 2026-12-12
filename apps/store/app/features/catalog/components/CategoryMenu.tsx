@@ -1,7 +1,7 @@
 import { useId } from 'react';
 import { LayoutGrid } from 'lucide-react';
 import { NavLink } from 'react-router';
-import { ProductArt, cn, panelClass } from '@qb/ui/components';
+import { MENU_HEADING_CLASS, ProductArt, cn, panelClass } from '@qb/ui/components';
 import { useShopNav } from '../data/shop-nav';
 
 const href = (slug: string) => (slug ? `/catalogo/${slug}` : '/catalogo');
@@ -49,10 +49,7 @@ export function CategoryMenu({ variant }: CategoryMenuProps) {
   }
   return (
     <nav aria-labelledby={id} className={cn(panelClass('none'), 'p-3')}>
-      <h2
-        id={id}
-        className="px-3 pt-1 pb-2 text-caption font-bold tracking-[0.1em] text-ink-muted uppercase"
-      >
+      <h2 id={id} className={MENU_HEADING_CLASS}>
         Categorías
       </h2>
       <ul className="space-y-0.5">

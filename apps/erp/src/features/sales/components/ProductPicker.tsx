@@ -1,8 +1,10 @@
 import { useId, useState, type ReactNode } from 'react';
-import { PackageOpen, Search, SearchX } from 'lucide-react';
-import { plural, SearchField } from '@qb/ui/components';
+import { PackageOpen, SearchX } from 'lucide-react';
+import { Button, EmptyState, plural } from '@qb/ui/components';
+import { IconDisc } from '../../../components/IconDisc';
+import { ListSearch } from '../../../components/ListSearch';
+import { ScreenBar } from '../../../components/ScreenBar';
 import type { ProductRow } from '../../../db/db.types';
-import { useSearchShortcut } from '../../../lib/use-search-shortcut';
 import { useProductSearch } from '../hooks/use-product-search';
 import { useTopSellers } from '../hooks/use-top-sellers';
 import { ProductTile } from './ProductTile';
@@ -11,28 +13,10 @@ export interface ProductPickerProps {
   /** Quantity of each product already on the sale, by id (thousandths). */
   inTicket: ReadonlyMap<string, number>;
   onPick: (product: ProductRow) => void;
-  /** Beside the search, in its sticky row: a compact link (today's sales on phones). */
-  searchAside?: ReactNode;
-}
-
-function Notice({
-  icon: Icon,
-  title,
-  children,
-}: {
-  icon: typeof SearchX;
+  /** The screen's name: the bar's heading, for screen readers and the tab. */
   title: string;
-  children: string;
-}) {
-  return (
-    <div className="rounded-card bg-surface px-6 py-10 text-center shadow-card">
-      <span className="mx-auto grid size-14 place-items-center rounded-full bg-well">
-        <Icon aria-hidden="true" className="size-7 text-accent-text" strokeWidth={1.75} />
-      </span>
-      <p className="mt-3 font-semibold text-ink-strong">{title}</p>
-      <p className="mx-auto mt-1 max-w-[40ch] text-small text-ink-muted">{children}</p>
-    </div>
-  );
+  /** Beside the search, in the screen bar: a compact link (today's sales). */
+  actions?: ReactNode;
 }
 
 /**
@@ -43,13 +27,12 @@ function Notice({
  * the search from anywhere on the screen. Tiles reflow with the column (container queries); each
  * row is as tall as its tallest tile.
  */
-export function ProductPicker({ inTicket, onPick, searchAside }: ProductPickerProps) {
+export function ProductPicker({ inTicket, onPick, title, actions }: ProductPickerProps) {
   const id = useId();
   const [query, setQuery] = useState('');
   const searching = query.trim().length > 0;
   const top = useTopSellers();
   const found = useProductSearch(query);
-  const field = useSearchShortcut();
 
   const submit = () => {
     const code = query.trim().toLowerCase();
@@ -73,48 +56,52 @@ export function ProductPicker({ inTicket, onPick, searchAside }: ProductPickerPr
 
   return (
     <section aria-labelledby={id} className="@container min-w-0">
-      {/* Canvas behind, a little wider than the column, so tiles and their shadows pass under it. */}
-      <form
-        role="search"
-        onSubmit={(event) => {
-          event.preventDefault();
-          submit();
-        }}
-        className="sticky top-0 z-10 -mx-2 flex items-center gap-2 bg-canvas px-2 py-3"
-      >
-        <SearchField
-          ref={field}
-          aria-keyshortcuts="/"
-          className="flex-1"
-          id="sell-search"
-          label="Buscar producto"
-          value={query}
-          onChange={(event) => setQuery(event.target.value)}
-          onClear={() => setQuery('')}
-          placeholder="Nombre o código"
-          autoComplete="off"
-          spellCheck={false}
-          enterKeyHint="search"
-          before={
-            <Search
-              aria-hidden="true"
-              className="ml-3 size-5 shrink-0 self-center text-accent-text"
+      <ScreenBar
+        title={title}
+        actions={actions}
+        search={
+          <form
+            role="search"
+            className="flex min-w-0 flex-1"
+            onSubmit={(event) => {
+              event.preventDefault();
+              submit();
+            }}
+          >
+            <ListSearch
+              id="sell-search"
+              label="Buscar producto"
+              placeholder="Nombre o código"
+              value={query}
+              onChange={setQuery}
             />
-          }
-        />
-        {searchAside}
-      </form>
-      <h2 id={id} aria-live="polite" className="mt-2 mb-3 text-small font-semibold text-ink-muted">
+          </form>
+        }
+      />
+      <h2 id={id} aria-live="polite" className="mb-3 text-small font-semibold text-ink-muted">
         {heading}
       </h2>
       {top?.catalogue === 0 ? (
-        <Notice icon={PackageOpen} title="Aún no hay productos en este dispositivo">
+        <EmptyState
+          level="h2"
+          title="Aún no hay productos en este dispositivo"
+          art={<IconDisc Icon={PackageOpen} />}
+        >
           Se descargan al sincronizar. Comprueba la conexión en «Más».
-        </Notice>
+        </EmptyState>
       ) : searching && found?.total === 0 ? (
-        <Notice icon={SearchX} title={`Nada con «${query.trim()}»`}>
+        <EmptyState
+          level="h2"
+          title={`Nada con «${query.trim()}»`}
+          art={<IconDisc Icon={SearchX} />}
+          action={
+            <Button variant="outline" onClick={() => setQuery('')}>
+              Borrar la búsqueda
+            </Button>
+          }
+        >
           Revisa cómo está escrito o busca por otra palabra del nombre.
-        </Notice>
+        </EmptyState>
       ) : (
         <ul className="grid grid-cols-2 gap-3 @lg:grid-cols-3 @3xl:grid-cols-4">
           {products?.map((product) => (

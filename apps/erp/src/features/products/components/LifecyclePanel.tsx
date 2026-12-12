@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import type { Lifecycle, LifecycleAction } from '@qb/domain';
 import { Badge, Button } from '@qb/ui/components';
-import { Dialog } from '../../../components/Dialog';
+import { ConfirmDialog } from '../../../components/ConfirmDialog';
 import { Panel } from '../../../components/Panel';
 import { notify } from '../../../lib/notice';
 import { setLifecycle } from '../actions/save-product';
@@ -78,33 +78,19 @@ export function LifecyclePanel({ productId, name, lifecycle }: LifecyclePanelPro
         )}
       </div>
 
-      <Dialog
+      <ConfirmDialog
         open={confirming}
-        onClose={() => setConfirming(false)}
         title="¿Retirar este producto?"
+        confirmLabel="Retirar"
+        tone="danger"
+        onConfirm={() => void act('retire')}
+        onClose={() => setConfirming(false)}
       >
-        <div className="grid gap-4 p-5">
-          <p>
-            «{name}» dejará de venderse en el mostrador y en línea. Sus ventas se conservan, y
-            puedes reactivarlo cuando quieras.
-          </p>
-          <div className="flex flex-wrap justify-end gap-2">
-            {/* The safe choice takes the focus: Enter on opening never retires by accident. */}
-            <Button variant="outline" data-autofocus onClick={() => setConfirming(false)}>
-              Cancelar
-            </Button>
-            <Button
-              variant="danger"
-              onClick={() => {
-                setConfirming(false);
-                void act('retire');
-              }}
-            >
-              Retirar
-            </Button>
-          </div>
-        </div>
-      </Dialog>
+        <p>
+          «{name}» dejará de venderse en el mostrador y en línea. Sus ventas se conservan, y puedes
+          reactivarlo cuando quieras.
+        </p>
+      </ConfirmDialog>
     </Panel>
   );
 }

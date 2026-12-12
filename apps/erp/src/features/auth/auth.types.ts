@@ -25,3 +25,6 @@ export type SignInResult = { ok: true } | ({ ok: false } & SignInFailure);
 
 /** Signing out empties the device, so it waits until nothing is left to send. */
 export type SignOutResult = { ok: true } | { ok: false; pending: number };
+
+/** How each role is named in the app. */
+export const ROLE_LABEL = { owner: 'Dueño', staff: 'Dependiente' } as const;

@@ -9,7 +9,8 @@ import { id, ME, PRODUCT } from '../../test/fake-api';
 import { registerSale } from './actions/register-sale';
 import { addToTicket, clearTicket, restoreTicket, setTicketQty } from './actions/ticket';
 import { voidSale } from './actions/void-sale';
-import { changeSuggestions, leftText, searchProducts } from './selling';
+import { leftText } from '../../lib/stock';
+import { changeSuggestions, searchProducts } from './selling';
 
 const product = (overrides: Partial<Record<keyof ProductRow, unknown>> = {}): ProductRow =>
   ProductRowSchema.parse({ ...PRODUCT, ...overrides });

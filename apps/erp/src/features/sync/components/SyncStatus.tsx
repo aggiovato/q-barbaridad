@@ -2,14 +2,14 @@ import { AlertTriangle, CloudCheck, CloudOff, KeyRound, RefreshCw } from 'lucide
 import { cn, plural } from '@qb/ui/components';
 import { useSyncStatus } from '../hooks/use-sync-status';
 import { SyncPhase } from '../sync.types';
+import { formatTime } from '../../../lib/time';
 
-const time = new Intl.DateTimeFormat('es', { hour: '2-digit', minute: '2-digit' });
 const day = new Intl.DateTimeFormat('es', { day: 'numeric', month: 'short' });
 
 /** «a las 10:42» today, «el 3 dic.» before. */
 function when(at: number, now = Date.now()) {
   const sameDay = new Date(at).toDateString() === new Date(now).toDateString();
-  return sameDay ? `a las ${time.format(at)}` : `el ${day.format(at)}`;
+  return sameDay ? `a las ${formatTime(at)}` : `el ${day.format(at)}`;
 }
 
 /** Each phase's icon and the tint of its disc. Text always says the phase: never colour alone. */

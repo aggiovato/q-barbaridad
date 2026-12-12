@@ -1,6 +1,7 @@
 import { isSellableQty, qty, type Qty } from '@qb/domain';
 import { db, readMeta, writeMeta } from '../../../db/database';
 import type { ProductRow, TicketLine } from '../../../db/db.types';
+import { notify } from '../../../lib/notice';
 
 /**
  * Changes the ticket in one transaction, so two quick taps never lose one another. Resolves with
@@ -54,3 +55,7 @@ export const restoreTicket = (before: readonly TicketLine[]) =>
       ...now.filter((line) => !kept.has(line.productId)),
     ];
   });
+
+/** A notice about the sale; «Deshacer» brings back the lines as they were before the change. */
+export const notifyTicket = (message: string, before: readonly TicketLine[]) =>
+  notify(message, () => restoreTicket(before));

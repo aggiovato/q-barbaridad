@@ -31,7 +31,7 @@ export function TextField({ label, hint, error, className, ...input }: TextField
         aria-invalid={error ? true : undefined}
         aria-describedby={described || undefined}
         className={cn(
-          'mt-1.5 h-12 w-full rounded-control border bg-surface px-4 text-body text-ink-strong focus:border-accent',
+          'mt-1.5 h-field w-full rounded-control border bg-surface px-4 text-body text-ink-strong focus:border-accent',
           error ? 'border-danger' : 'border-line-control',
         )}
         {...input}

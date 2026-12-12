@@ -1,9 +1,6 @@
 import { cents, type Cents, type SaleableProduct } from '@qb/domain';
 import type { ProductRow } from '../../db/db.types';
-import { fold } from '../../lib/text';
-
-/** What the counter charges: the offer when there is one, as the store shows it. */
-export const sellingPrice = (product: ProductRow): Cents => product.offerPrice ?? product.price;
+import { queryWords, searchText, sellingPrice } from '../../lib/product';
 
 /**
  * A local product as the domain sells it. The assistant's device has no costs: their sales record
@@ -20,29 +17,21 @@ export const saleable = (product: ProductRow): SaleableProduct => ({
   reserved: product.reserved,
 });
 
-// Stock words are the app's, shared with «Productos».
-export { availableOf, leftText, stockNote, stockText } from '../../lib/stock';
-
 /** Loose goods take a typed quantity; packs add one at a time. */
 export const isLoose = (product: ProductRow) => product.unit !== 'u';
 
 /**
- * The products a search finds, best first: every word must appear in the name, the SKU or the
- * slug (the code a product without a barcode goes by),
- * accents and case ignored («cafe» finds «Café molido»). Names that start with the search come
- * first, then the rest by name. Retired products are never offered.
+ * The products a search finds, best first: every word must appear in the name or the codes
+ * (`searchText`), accents and case ignored («cafe» finds «Café molido»). Names that start with
+ * the search come first, then the rest by name. Retired products are never offered.
  */
 export function searchProducts(products: readonly ProductRow[], query: string): ProductRow[] {
-  const words = fold(query).split(/\s+/).filter(Boolean);
+  const words = queryWords(query);
   if (words.length === 0) return [];
   const first = words[0] ?? '';
   return products
     .filter((product) => product.lifecycle !== 'retired')
-    .map((product) => ({
-      product,
-      name: fold(product.name),
-      code: `${fold(product.sku ?? '')} ${product.slug}`,
-    }))
+    .map((product) => ({ product, ...searchText(product) }))
     .filter(({ name, code }) => words.every((word) => name.includes(word) || code.includes(word)))
     .sort(
       (a, b) =>

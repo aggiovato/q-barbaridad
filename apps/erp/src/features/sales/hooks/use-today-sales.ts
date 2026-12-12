@@ -1,6 +1,8 @@
 import { useLiveQuery } from 'dexie-react-hooks';
 import { businessDay, cents, type Cents } from '@qb/domain';
+import { plural } from '@qb/ui/components';
 import { db, readMeta } from '../../../db/database';
+import { formatPrice } from '../../../lib/money';
 import type { SaleRow } from '../../../db/db.types';
 
 export interface TodaySale extends SaleRow {
@@ -13,6 +15,8 @@ export interface TodaySales {
   /** Sales not voided, and what they took. */
   count: number;
   total: Cents;
+  /** «3 ventas · 1.250 CUP», as the screens say it. */
+  summary: string;
 }
 
 /** Today's sales in the shop's time zone, newest first. Undefined while reading. */
@@ -33,10 +37,12 @@ export function useTodaySales(): TodaySales | undefined {
       .toSorted((a, b) => b.soldAt - a.soldAt)
       .map((sale) => ({ ...sale, unsent: unsent.has(sale.id) }));
     const kept = sales.filter((sale) => !sale.voided);
+    const total = cents(kept.reduce((sum, sale) => sum + sale.total, 0));
     return {
       sales,
       count: kept.length,
-      total: cents(kept.reduce((sum, sale) => sum + sale.total, 0)),
+      total,
+      summary: `${plural(kept.length, 'venta', 'ventas')} · ${formatPrice(total)}`,
     };
   });
 }

@@ -1,9 +1,12 @@
 import { useState } from 'react';
 import { CircleCheck } from 'lucide-react';
 import { cents, DomainError, parseMoney, type Cents } from '@qb/domain';
-import { Button, TextField, cn } from '@qb/ui/components';
+import { Button, ChoiceChip, TextField, cn } from '@qb/ui/components';
+import { Callout } from '../../../components/Callout';
+import { SAVED_HERE } from '../../../lib/copy';
+import { useFinePointer } from '../../../lib/use-fine-pointer';
 import { Dialog } from '../../../components/Dialog';
-import { formatPrice } from '../../../lib/money';
+import { formatAmountInput, formatPrice } from '../../../lib/money';
 import { NOTES } from '../sales.constants';
 import { changeSuggestions } from '../selling';
 
@@ -22,8 +25,9 @@ type Step = { kind: 'charge' } | { kind: 'done'; total: Cents; change: Cents | u
  * change, then «Confirmar venta». The amount received only helps give change; it is not
  * recorded. After the sale: what was charged and the change, and a new sale.
  *
- * On phones it rises as a sheet, with «Confirmar venta» under the thumb. The focus starts in
- * «Recibido» and Enter confirms. A tap outside does not close it once an amount is typed.
+ * On phones it rises as a sheet, with «Confirmar venta» under the thumb. With a keyboard the
+ * focus starts in «Recibido» and Enter confirms, unless the money handed over falls short: then
+ * only «Cobrar igualmente» charges. A tap outside does not close it once an amount is typed.
  */
 export function ChargeDialog({ open, total, onConfirm, onClose }: ChargeDialogProps) {
   const [step, setStep] = useState<Step>({ kind: 'charge' });
@@ -33,13 +37,12 @@ export function ChargeDialog({ open, total, onConfirm, onClose }: ChargeDialogPr
 
   const paid = parseMoney(received);
   const change = paid === undefined ? undefined : cents(paid - total);
+  // Less than the total: charging is still possible, but only by tapping the button that says so.
+  const short = change !== undefined && change < 0;
+  const fine = useFinePointer();
 
-  const close = () => {
-    setStep({ kind: 'charge' });
-    setReceived('');
-    setError(undefined);
-    onClose();
-  };
+  // Each opening starts afresh: SellScreen keys the dialog per opening.
+  const close = onClose;
 
   const confirm = async () => {
     setBusy(true);
@@ -67,7 +70,6 @@ export function ChargeDialog({ open, total, onConfirm, onClose }: ChargeDialogPr
       open={open}
       onClose={close}
       title={step.kind === 'done' ? 'Venta registrada' : 'Cobrar'}
-      variant="sheet"
       dismissible={received === '' || step.kind === 'done'}
     >
       {step.kind === 'done' ? (
@@ -87,9 +89,7 @@ export function ChargeDialog({ open, total, onConfirm, onClose }: ChargeDialogPr
               </span>
             </p>
           )}
-          <p className="text-small text-ink-muted">
-            Guardada en este dispositivo; se envía sola al sincronizar.
-          </p>
+          <p className="text-small text-ink-muted">{SAVED_HERE}</p>
           {/* oxlint-disable-next-line jsx-a11y/no-autofocus -- the dialog opens on this step's one action, as <dialog> would focus it anyway. */}
           <Button size="lg" className="w-full" onClick={close} autoFocus>
             Nueva venta
@@ -100,7 +100,8 @@ export function ChargeDialog({ open, total, onConfirm, onClose }: ChargeDialogPr
           className="grid gap-4 p-5"
           onSubmit={(event) => {
             event.preventDefault();
-            if (!busy) void confirm();
+            // Enter never charges a sale that is short: the button has to be tapped.
+            if (!busy && !short) void confirm();
           }}
         >
           <p className="text-center">
@@ -112,8 +113,9 @@ export function ChargeDialog({ open, total, onConfirm, onClose }: ChargeDialogPr
             hint="Opcional: para calcular el cambio."
             inputMode="decimal"
             enterKeyHint="done"
-            // oxlint-disable-next-line jsx-a11y/no-autofocus -- charging starts by typing what the customer hands over.
-            autoFocus
+            // With a keyboard, charging starts by typing what the customer hands over; on touch
+            // the keyboard would cover the quick amounts, which exist so nobody has to type.
+            data-autofocus={fine || undefined}
             autoComplete="off"
             value={received}
             onChange={(event) => setReceived(event.target.value)}
@@ -125,20 +127,13 @@ export function ChargeDialog({ open, total, onConfirm, onClose }: ChargeDialogPr
             className="flex flex-wrap gap-2"
           >
             {changeSuggestions(total, NOTES).map((amount, index) => (
-              <button
+              <ChoiceChip
                 key={amount}
-                type="button"
-                onClick={() => setReceived(String(amount / 100))}
-                aria-pressed={paid === amount}
-                className={cn(
-                  'h-control rounded-full border px-4 font-semibold tabular-nums transition-colors',
-                  paid === amount
-                    ? 'border-accent bg-accent text-on-accent'
-                    : 'border-line-control bg-surface text-ink-strong hover:border-accent',
-                )}
+                pressed={paid === amount}
+                onClick={() => setReceived(formatAmountInput(amount))}
               >
                 {index === 0 ? 'Exacto' : formatPrice(amount)}
-              </button>
+              </ChoiceChip>
             ))}
           </div>
           <p
@@ -161,16 +156,25 @@ export function ChargeDialog({ open, total, onConfirm, onClose }: ChargeDialogPr
             </span>
           </p>
           {error && (
-            <p
-              role="alert"
-              className="rounded-control bg-danger-soft px-3 py-2 text-small text-danger"
-            >
+            <Callout tone="danger" role="alert">
               {error}
-            </p>
+            </Callout>
           )}
-          <Button type="submit" size="lg" className="w-full" disabled={busy}>
-            {busy ? 'Guardando…' : 'Confirmar venta'}
-          </Button>
+          {short ? (
+            <Button
+              size="lg"
+              variant="outline"
+              className="w-full"
+              disabled={busy}
+              onClick={() => void confirm()}
+            >
+              {busy ? 'Guardando…' : `Cobrar igualmente (faltan ${formatPrice(cents(-change))})`}
+            </Button>
+          ) : (
+            <Button type="submit" size="lg" className="w-full" disabled={busy}>
+              {busy ? 'Guardando…' : 'Confirmar venta'}
+            </Button>
+          )}
         </form>
       )}
     </Dialog>

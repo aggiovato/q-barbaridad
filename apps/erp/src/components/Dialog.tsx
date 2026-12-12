@@ -1,14 +1,21 @@
 import { useEffect, useId, useRef, type ReactNode } from 'react';
 import { X } from 'lucide-react';
 import { cn } from '@qb/ui/components';
+import { modalClosed, modalOpened } from '../lib/notice';
+import { Notice } from './Notice';
 
 export interface DialogProps {
   open: boolean;
   onClose: () => void;
   title: string;
   children: ReactNode;
-  /** `sheet` rises from the bottom on phones (a basket, a list, a form to fill fast); `center` is a small form. */
+  /**
+   * `sheet` (the default) rises from the bottom on phones, its actions under the thumb; `center`
+   * stays in the middle everywhere.
+   */
   variant?: 'center' | 'sheet';
+  /** Beside the title in the header: a count, or an action on the whole content («Vaciar»). */
+  aside?: ReactNode;
   /**
    * Whether a click on the backdrop closes it. Off while closing would lose what was typed;
    * Escape and «Cerrar» still close.
@@ -26,8 +33,9 @@ export function Dialog({
   onClose,
   title,
   children,
-  variant = 'center',
+  variant = 'sheet',
   dismissible = true,
+  aside,
   className,
 }: DialogProps) {
   const ref = useRef<HTMLDialogElement>(null);
@@ -36,12 +44,19 @@ export function Dialog({
   useEffect(() => {
     const dialog = ref.current;
     if (!dialog) return;
-    if (open && !dialog.open) {
+    if (!open) {
+      if (dialog.open) dialog.close();
+      return;
+    }
+    if (!dialog.open) {
       dialog.showModal();
       // Content mounted while closed cannot use autoFocus: mark the first focus instead.
       dialog.querySelector<HTMLElement>('[data-autofocus]')?.focus();
     }
-    if (!open && dialog.open) dialog.close();
+    modalOpened();
+    // Only the count: closing here would fire `close` (and onClose) when a dialog born open is
+    // remounted (React's strict mode does), shutting it at once. Unmounting removes it anyway.
+    return modalClosed;
   }, [open]);
 
   return (
@@ -59,10 +74,11 @@ export function Dialog({
         className,
       )}
     >
-      <header className="flex shrink-0 items-center justify-between gap-3 border-b border-line py-2 pr-2 pl-5">
-        <h2 id={id} className="text-title font-bold">
+      <header className="flex shrink-0 items-center gap-2 border-b border-line py-2 pr-2 pl-5">
+        <h2 id={id} className="mr-auto text-title font-bold">
           {title}
         </h2>
+        {aside}
         <button
           type="button"
           onClick={onClose}
@@ -74,6 +90,8 @@ export function Dialog({
       </header>
       {/* A column, so content that scrolls by itself (a sale's lines) can keep its footer pinned. */}
       <div className="flex min-h-0 flex-1 flex-col overflow-y-auto">{children}</div>
+      {/* The page's notice is buried under the top layer: an open modal shows it itself. */}
+      {open && <Notice placement="dialog" />}
     </dialog>
   );
 }

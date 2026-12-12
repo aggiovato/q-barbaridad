@@ -1,20 +1,11 @@
-import { useSyncExternalStore } from 'react';
+import { createStore } from '../../lib/external-store';
 import { SyncPhase, type SyncState } from './sync.types';
 
-/** Syncing's state for the shell: a module store read with `useSyncExternalStore`, no provider. */
-let state: SyncState = { phase: SyncPhase.Idle, lastSyncAt: undefined };
-const listeners = new Set<() => void>();
+/** Syncing's state for the shell. */
+const store = createStore<SyncState>({ phase: SyncPhase.Idle, lastSyncAt: undefined });
 
-export function setSyncState(next: Partial<SyncState>) {
-  state = { ...state, ...next };
-  listeners.forEach((listener) => listener());
-}
+export const setSyncState = (next: Partial<SyncState>) => store.set({ ...store.get(), ...next });
 
-const subscribe = (listener: () => void) => {
-  listeners.add(listener);
-  return () => listeners.delete(listener);
-};
+export const getSyncState = store.get;
 
-export const getSyncState = () => state;
-
-export const useSyncState = () => useSyncExternalStore(subscribe, getSyncState);
+export const useSyncState = store.use;

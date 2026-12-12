@@ -37,10 +37,12 @@ number, WhatsApp contact). Web successor of the Android app Caja Clara
 | `task fmt` / `task fmt-check` | Prettier write / check                                               |
 | `task lint`                   | Oxlint (hooks, a11y), typecheck every package, token check           |
 | `task unit` / `unit:watch`    | Vitest across the workspace                                          |
+| `task coverage`               | Unit tests with coverage; report in `coverage/index.html`            |
 | `task build`                  | Production build of every app                                        |
 | `task e2e` (`:ui`, `:headed`) | Playwright on the store build, desktop + Pixel 7, with axe           |
+| `task e2e:erp`                | Playwright on the ERP build + API on a fresh e2e D1, with axe        |
 | `task shots`                  | Impeccable screenshots (desktop, tablet, phone) of the running store |
-| `task check`                  | `fmt-check`, `lint`, `unit`, `e2e` in CI order                       |
+| `task check`                  | `fmt-check`, `lint`, `unit`, `e2e`, `e2e:erp` in CI order            |
 
 A change is not done until `task check` is green.
 

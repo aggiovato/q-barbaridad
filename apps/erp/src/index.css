@@ -1,3 +1,25 @@
 @import 'tailwindcss' source('.');
 @import '@qb/ui/styles.css';
 @source '../../../packages/ui/src';
+
+/*
+ * The phone and tablet frame, in one place: the tab bar's height, and how far above the screen's
+ * bottom anything floats to clear it (nothing from 1024 px, where the sections are a side panel).
+ * A screen's own bottom bar (the sale, a form's save bar) marks itself `data-bottom-bar`; the
+ * shell then sets `--bottom-bar` so the content and the notices clear it too.
+ */
+@theme {
+  --spacing-tab-bar: 4.5rem;
+  --spacing-bottom-bar: 5rem;
+}
+
+:root {
+  --above-tab-bar: calc(var(--spacing-tab-bar) + env(safe-area-inset-bottom));
+  --bottom-bar: 0px;
+}
+
+@media (width >= 64rem) {
+  :root {
+    --above-tab-bar: 0px;
+  }
+}

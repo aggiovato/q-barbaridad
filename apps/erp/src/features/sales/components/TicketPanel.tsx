@@ -2,7 +2,8 @@ import { useId } from 'react';
 import { ShoppingCart } from 'lucide-react';
 import { cents } from '@qb/domain';
 import { Button, cn, panelClass, plural } from '@qb/ui/components';
-import { notify } from '../sales-store';
+import { IconDisc } from '../../../components/IconDisc';
+import { notifyTicket } from '../actions/ticket';
 import { formatPrice } from '../../../lib/money';
 import { clearTicket } from '../actions/ticket';
 import type { Ticket, TicketItem } from '../hooks/use-ticket';
@@ -25,63 +26,57 @@ export interface TicketPanelProps {
  * Beside the products the panel is as tall as the screen allows below the app's header (and
  * above the tab bar under 1024 px), so «Cobrar» is in view when the screen opens.
  */
+/** The sale's count and «Vaciar»: in the panel's header, and in the phone sheet's. */
+export function TicketActions({ ticket }: { ticket: Ticket | undefined }) {
+  const empty = (ticket?.items.length ?? 0) === 0;
+  const clear = async () => notifyTicket('Venta vaciada', await clearTicket());
+  return (
+    <>
+      <span
+        className={cn(
+          'rounded-full px-2.5 py-0.5 text-caption font-bold tabular-nums',
+          empty ? 'bg-canvas text-ink-muted' : 'bg-accent text-on-accent',
+        )}
+      >
+        {plural(ticket?.count ?? 0, 'artículo', 'artículos')}
+      </span>
+      {!empty && (
+        <Button variant="ghost" onClick={() => void clear()}>
+          Vaciar
+        </Button>
+      )}
+    </>
+  );
+}
+
 export function TicketPanel({ ticket, onWeigh, onCharge, variant = 'panel' }: TicketPanelProps) {
   const id = useId();
   const items = ticket?.items ?? [];
   const empty = items.length === 0;
   const blocked = items.some((item) => item.retired);
   const sheet = variant === 'sheet';
-  const clear = async () => notify('Venta vaciada', await clearTicket());
   return (
     <section
       aria-labelledby={sheet ? undefined : id}
       aria-label={sheet ? 'Venta' : undefined}
       className={cn(
         'flex min-h-0 flex-col',
-        sheet
-          ? 'flex-1'
-          : cn(
-              panelClass('none'),
-              'max-h-[calc(100dvh-var(--sell-top)-4.5rem-env(safe-area-inset-bottom))] lg:max-h-[calc(100dvh-var(--sell-top))]',
-            ),
+        // In its column the panel fills what the screen allows (SellScreen sizes the column).
+        sheet ? 'flex-1' : cn(panelClass('none'), 'min-h-0'),
       )}
     >
-      {(!sheet || !empty) && (
-        <header
-          className={cn(
-            'flex shrink-0 items-center gap-3 border-b border-line',
-            sheet ? 'px-5 py-1.5' : 'py-2.5 pr-2.5 pl-5',
-          )}
-        >
-          {!sheet && (
-            <h2 id={id} className="text-title font-bold">
-              Venta
-            </h2>
-          )}
-          <span
-            className={cn(
-              'rounded-full px-2.5 py-0.5 text-caption font-bold tabular-nums',
-              empty ? 'bg-canvas text-ink-muted' : 'bg-accent text-on-accent',
-            )}
-          >
-            {plural(ticket?.count ?? 0, 'artículo', 'artículos')}
-          </span>
-          {!empty && (
-            <Button variant="ghost" className="ml-auto" onClick={() => void clear()}>
-              Vaciar
-            </Button>
-          )}
+      {/* In the phone's sheet the dialog's header carries these (TicketActions). */}
+      {!sheet && (
+        <header className="flex shrink-0 items-center gap-3 border-b border-line py-2.5 pr-2.5 pl-5">
+          <h2 id={id} className="mr-auto text-title font-bold">
+            Venta
+          </h2>
+          <TicketActions ticket={ticket} />
         </header>
       )}
       {empty ? (
         <div className="px-5 py-10 text-center">
-          <span className="mx-auto grid size-16 place-items-center rounded-full bg-well">
-            <ShoppingCart
-              aria-hidden="true"
-              className="size-8 text-accent-text"
-              strokeWidth={1.75}
-            />
-          </span>
+          <IconDisc Icon={ShoppingCart} />
           <p className="mt-3 font-semibold text-ink-strong">Venta vacía</p>
           <p className="mx-auto mt-1 max-w-[24ch] text-small text-ink-muted">
             Toca un producto o búscalo para añadirlo.

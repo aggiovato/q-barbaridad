@@ -1,4 +1,5 @@
 import { useLiveQuery } from 'dexie-react-hooks';
+import type { Command } from '@qb/contracts';
 import { basisPoints } from '@qb/domain';
 import { db, readMeta } from '../../../db/database';
 import type { CategoryRow, ProductRow } from '../../../db/db.types';
@@ -17,6 +18,12 @@ export interface Catalogue {
 
 const PRODUCT_COMMANDS = new Set(['product.create', 'product.edit', 'product.lifecycle']);
 
+/** The product a command changes, if it is one of the product commands. */
+const productOf = (command: Command) =>
+  PRODUCT_COMMANDS.has(command.type) && 'productId' in command.payload
+    ? command.payload.productId
+    : undefined;
+
 /** The device's catalogue, live: every product and category, what is unsent, the shop's rules. */
 export function useCatalogue(): Catalogue | undefined {
   return useLiveQuery(async () => {
@@ -27,18 +34,14 @@ export function useCatalogue(): Catalogue | undefined {
       db.rejected.orderBy('at').toArray(),
       readMeta('settings'),
     ]);
-    const refused = new Map<string, string>();
-    for (const { command, code } of rejected) {
-      if (PRODUCT_COMMANDS.has(command.type) && 'productId' in command.payload) {
-        refused.set(command.payload.productId, code);
-      }
-    }
-    const pending = new Set<string>();
-    for (const { command } of outbox) {
-      if (PRODUCT_COMMANDS.has(command.type) && 'productId' in command.payload) {
-        pending.add(command.payload.productId);
-      }
-    }
+    // Later entries win: the latest refusal of a product is the one shown.
+    const refused = new Map(
+      rejected.flatMap(({ command, code }) => {
+        const id = productOf(command);
+        return id ? [[id, code] as const] : [];
+      }),
+    );
+    const pending = new Set(outbox.flatMap(({ command }) => productOf(command) ?? []));
     return {
       products,
       categories,

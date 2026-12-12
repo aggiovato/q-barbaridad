@@ -88,6 +88,7 @@
 
   /* Size, radius, motion roles */
   --control: var(--ref-line);
+  --field: var(--ref-field);
   --radius-control: 0.75rem;
   --radius-card: 0.875rem;
   --radius-panel: 1.25rem;

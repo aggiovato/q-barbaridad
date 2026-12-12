@@ -55,6 +55,19 @@ describe('ChargeDialog', () => {
     expect(onConfirm).toHaveBeenCalledOnce();
   });
 
+  it('never charges a short sale with Enter, only with the button that says so', async () => {
+    const onConfirm = vi.fn(async () => cents(50000));
+    render(
+      <ChargeDialog open total={cents(50000)} onConfirm={onConfirm} onClose={() => undefined} />,
+    );
+    await userEvent.type(screen.getByLabelText(/Recibido/), '300{Enter}');
+    expect(onConfirm).not.toHaveBeenCalled();
+    await userEvent.click(
+      screen.getByRole('button', { name: 'Cobrar igualmente (faltan 200 CUP)' }),
+    );
+    expect(onConfirm).toHaveBeenCalledOnce();
+  });
+
   it('works out the change, says what is missing, and confirms', async () => {
     const onConfirm = vi.fn(async () => cents(187000));
     render(
@@ -80,7 +93,7 @@ describe('ProductPicker', () => {
     const coffeeBeans = product({ id: id(8), name: 'Café en grano', sku: 'CAF-250-G', unit: 'u' });
     await db.products.bulkPut([coffee, coffeeBeans]);
     const onPick = vi.fn();
-    render(<ProductPicker inTicket={new Map()} onPick={onPick} />);
+    render(<ProductPicker title="Vender" inTicket={new Map()} onPick={onPick} />);
     const search = screen.getByRole('searchbox', { name: 'Buscar producto' }) as HTMLInputElement;
     await userEvent.type(search, 'caf-250');
     await screen.findByText('2 productos');

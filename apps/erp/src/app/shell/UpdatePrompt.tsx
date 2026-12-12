@@ -1,5 +1,6 @@
 import { useRegisterSW } from 'virtual:pwa-register/react';
 import { Button } from '@qb/ui/components';
+import { Callout } from '../../components/Callout';
 import { useSyncStatus } from '../../features/sync';
 
 /**
@@ -15,17 +16,20 @@ export function UpdatePrompt() {
   const { pending } = useSyncStatus();
   if (!needRefresh) return null;
   return (
-    <div
+    <Callout
+      tone="info"
       role="status"
-      className="mb-6 flex flex-wrap items-center justify-between gap-3 rounded-card bg-accent-soft py-3 pr-3 pl-4 text-small"
+      className="mb-4"
+      action={
+        <Button onClick={() => void updateServiceWorker(true)} disabled={pending > 0}>
+          Actualizar
+        </Button>
+      }
     >
-      <p className="text-ink">
-        <span className="font-semibold">Hay una versión nueva.</span>{' '}
-        {pending > 0 && 'Se podrá actualizar cuando se envíen tus cambios.'}
-      </p>
-      <Button onClick={() => void updateServiceWorker(true)} disabled={pending > 0}>
-        Actualizar
-      </Button>
-    </div>
+      Hay una versión nueva.{' '}
+      {pending > 0 && (
+        <span className="font-normal">Se podrá actualizar cuando se envíen tus cambios.</span>
+      )}
+    </Callout>
   );
 }

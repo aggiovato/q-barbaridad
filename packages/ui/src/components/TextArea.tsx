@@ -1,5 +1,5 @@
 import { useId, type TextareaHTMLAttributes } from 'react';
-import { cn } from '@qb/ui/components';
+import { cn } from '../lib/cn';
 
 export interface TextAreaProps extends TextareaHTMLAttributes<HTMLTextAreaElement> {
   label: string;
@@ -7,7 +7,7 @@ export interface TextAreaProps extends TextareaHTMLAttributes<HTMLTextAreaElemen
   error?: string;
 }
 
-/** A labelled multi-line field, drawn and described like `TextField`. */
+/** A labelled multi-line field, drawn and described like `TextField` (its `id` names it too). */
 export function TextArea({ label, hint, error, className, ...area }: TextAreaProps) {
   const own = useId();
   const id = area.id ?? own;

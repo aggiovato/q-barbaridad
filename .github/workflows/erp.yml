@@ -3,8 +3,10 @@ name: ERP
 # The ERP's gates, called by ci.yml when the ERP or something it imports changed: types (the ERP
 # and the packages it imports), its unit tests, the PWA build and a dry run of its deploy (the
 # Wrangler config and the assets, no credentials). The build travels as `erp-build`, so
-# deploy-erp.yml publishes exactly what was checked. Its offline e2e (sale offline → online
-# sync) joins with the sync phase.
+# deploy-erp.yml publishes exactly what was checked. Then the e2e (playwright.erp.config.ts): the
+# ERP built against the API on a fresh local database with the demo catalogue and two e2e users,
+# desktop and Pixel 7: a sale offline that syncs when back online, adding a product, the
+# assistant's read-only view, the unsaved-changes guard, and axe on every screen in both themes.
 on:
   workflow_call:
 
@@ -32,4 +34,28 @@ jobs:
           name: erp-build
           path: apps/erp/dist/
           if-no-files-found: error
+          retention-days: 7
+
+  e2e:
+    name: E2E (Playwright)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    needs: check
+    # Playwright's own image, as the store's e2e: the tag follows the locked @playwright/test.
+    container:
+      image: mcr.microsoft.com/playwright:v1.65.2-noble
+      options: --user 1001 --ipc=host
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: ./.github/actions/setup
+        with:
+          task: 'false'
+      - run: pnpm test:e2e:erp
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: failure()
+        with:
+          name: playwright-report-erp
+          path: |
+            playwright-report/
+            test-results/
           retention-days: 7

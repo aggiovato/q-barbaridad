@@ -1,7 +1,8 @@
-export { Awning } from './Awning';
+export { Awning, AwningEdge } from './Awning';
 export { Badge, type BadgeTone } from './Badge';
 export { EmptyState, type EmptyStateProps } from './EmptyState';
 export { ChipCheckbox } from './ChipCheckbox';
+export { ChoiceChip, type ChoiceChipProps } from './ChoiceChip';
 export {
   Button,
   buttonClass,
@@ -16,8 +17,9 @@ export { RemoveButton, type RemoveButtonProps } from './RemoveButton';
 export { SearchField, type SearchFieldProps } from './SearchField';
 export { Select, type SelectOption, type SelectProps } from './Select';
 export { Stepper, type StepperProps } from './Stepper';
+export { TextArea, type TextAreaProps } from './TextArea';
 export { TextField, type TextFieldProps } from './TextField';
 export { ThemeToggle, themeInitScript, type ThemeChoice } from './ThemeToggle';
 export { cn } from '../lib/cn';
-export { panelClass, type PanelPadding } from '../lib/panel';
+export { MENU_HEADING_CLASS, panelClass, type PanelPadding } from '../lib/panel';
 export { plural } from '../lib/plural';

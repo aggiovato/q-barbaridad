@@ -1,12 +1,14 @@
 import { ChevronDown } from 'lucide-react';
-import { seoDescription, seoTitle, type Cents } from '@qb/domain';
+import { parseMoney, seoDescription, seoTitle } from '@qb/domain';
 import { STORE_HOST } from '../products.constants';
 
 export interface SearchPreviewProps {
   name: string;
   slug: string;
   description: string;
-  price: Cents | undefined;
+  /** The price and offer as typed; what the customer pays is the offer while there is one. */
+  price: string;
+  offerPrice: string;
   shopName: string;
 }
 
@@ -14,7 +16,15 @@ export interface SearchPreviewProps {
  * How the product could look in a search result, written from its own fields (the store does
  * the same). Folded by default: a rare concern beside the price and the stock.
  */
-export function SearchPreview({ name, slug, description, price, shopName }: SearchPreviewProps) {
+export function SearchPreview({
+  name,
+  slug,
+  description,
+  price: typedPrice,
+  offerPrice,
+  shopName,
+}: SearchPreviewProps) {
+  const price = parseMoney(offerPrice) || parseMoney(typedPrice) || undefined;
   const title = seoTitle({ name: name || 'Nombre del producto', shopName });
   const text =
     price === undefined

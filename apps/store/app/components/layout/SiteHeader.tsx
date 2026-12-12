@@ -1,5 +1,5 @@
 import { Link, useLocation, useSearchParams } from 'react-router';
-import { Awning, Logo, cn } from '@qb/ui/components';
+import { AwningEdge, Logo, cn } from '@qb/ui/components';
 import { OrderButton } from '../../features/order';
 import { SearchForm } from './SearchForm';
 
@@ -49,9 +49,7 @@ export function SiteHeader() {
           <OrderButton className="xl:w-full" />
         </div>
       </div>
-      {/* A shallower awning on phones, where the header already takes a lot of the screen. */}
-      <Awning className="absolute top-full sm:hidden" stripe={32} />
-      <Awning className="absolute top-full hidden sm:block" stripe={48} />
+      <AwningEdge />
     </header>
   );
 }

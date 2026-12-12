@@ -1,7 +1,10 @@
 import { useState, type FormEvent } from 'react';
-import { Button, TextField, cn } from '@qb/ui/components';
+import { Button, ChoiceChip, TextField } from '@qb/ui/components';
+import { Callout } from '../../../components/Callout';
 import { Dialog } from '../../../components/Dialog';
 import { formatPrice } from '../../../lib/money';
+import { notify } from '../../../lib/notice';
+import { formatTime } from '../../../lib/time';
 import { voidSale } from '../actions/void-sale';
 import type { TodaySale } from '../hooks/use-today-sales';
 
@@ -12,7 +15,10 @@ export interface VoidSaleDialogProps {
   onClose: () => void;
 }
 
-/** Voiding a sale: why (required, with common reasons to tap), then the goods go back. */
+/**
+ * Voiding a sale: why (required, with common reasons to tap), then the goods go back and a
+ * notice says so. A sale is voided once; the button waits while it is being written.
+ */
 export function VoidSaleDialog({ sale, onClose }: VoidSaleDialogProps) {
   return (
     <Dialog open={sale !== undefined} onClose={onClose} title="Anular venta">
@@ -23,19 +29,27 @@ export function VoidSaleDialog({ sale, onClose }: VoidSaleDialogProps) {
 
 function VoidForm({ sale, onDone }: { sale: TodaySale; onDone: () => void }) {
   const [reason, setReason] = useState('');
-  const [error, setError] = useState<string>();
+  const [missing, setMissing] = useState(false);
+  const [failed, setFailed] = useState(false);
+  const [busy, setBusy] = useState(false);
 
   const submit = async (event: FormEvent) => {
     event.preventDefault();
+    if (busy) return;
     if (!reason.trim()) {
-      setError('Escribe o elige el motivo.');
+      setMissing(true);
       return;
     }
+    setBusy(true);
+    setFailed(false);
     try {
       await voidSale(sale.id, reason);
+      notify(`Anulaste la venta de las ${formatTime(sale.soldAt)}`);
       onDone();
     } catch {
-      setError('No se pudo anular. Puede que ya esté anulada.');
+      setFailed(true);
+    } finally {
+      setBusy(false);
     }
   };
 
@@ -48,30 +62,28 @@ function VoidForm({ sale, onDone }: { sale: TodaySale; onDone: () => void }) {
       </p>
       <TextField
         label="Motivo"
+        data-autofocus
         value={reason}
-        onChange={(event) => setReason(event.target.value)}
+        onChange={(event) => {
+          setReason(event.target.value);
+          setMissing(false);
+        }}
         maxLength={500}
-        error={error}
+        error={missing && !reason.trim() ? 'Escribe o elige el motivo.' : undefined}
       />
       <div role="group" aria-label="Motivos frecuentes" className="flex flex-wrap gap-2">
         {REASONS.map((each) => (
-          <button
-            key={each}
-            type="button"
-            onClick={() => setReason(each)}
-            aria-pressed={reason === each}
-            className={cn(
-              'h-control rounded-full border px-4 font-semibold transition-colors',
-              reason === each
-                ? 'border-accent bg-accent text-on-accent'
-                : 'border-line-control bg-surface text-ink-strong hover:border-accent',
-            )}
-          >
+          <ChoiceChip key={each} pressed={reason === each} onClick={() => setReason(each)}>
             {each}
-          </button>
+          </ChoiceChip>
         ))}
       </div>
-      <Button type="submit" size="lg" className="w-full">
+      {failed && (
+        <Callout tone="danger" role="alert">
+          No se pudo anular. Puede que ya esté anulada.
+        </Callout>
+      )}
+      <Button type="submit" variant="danger" size="lg" className="w-full" disabled={busy}>
         Anular venta
       </Button>
     </form>

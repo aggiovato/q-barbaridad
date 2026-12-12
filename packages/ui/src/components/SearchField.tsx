@@ -55,7 +55,7 @@ export function SearchField({
   return (
     <div
       className={cn(
-        'flex h-12 min-w-0 items-stretch rounded-control border-2 border-accent bg-surface has-[input:focus-visible]:focus-ring',
+        'flex h-field min-w-0 items-stretch rounded-control border-2 border-accent bg-surface has-[input:focus-visible]:focus-ring',
         className,
       )}
     >

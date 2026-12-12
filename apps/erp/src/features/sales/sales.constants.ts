@@ -1,4 +1,4 @@
-import { fromPesos } from '@qb/domain';
+import { fromPesos, units } from '@qb/domain';
 
 /** Products on the quick-sale grid when nothing is searched. */
 export const TOP_SELLERS = 12;
@@ -10,4 +10,4 @@ export const SEARCH_LIMIT = 60;
 export const NOTES = [fromPesos(100), fromPesos(200), fromPesos(500), fromPesos(1000)];
 
 /** Quick quantities for loose goods, in thousandths of the unit. */
-export const LOOSE_PRESETS = [500, 1000, 1500, 2000];
+export const LOOSE_PRESETS = [units(0.5), units(1), units(1.5), units(2)];

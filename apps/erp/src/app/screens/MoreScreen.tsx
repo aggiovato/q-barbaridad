@@ -1,21 +1,20 @@
 import { Badge, ThemeToggle } from '@qb/ui/components';
-import { SignOutButton, useSession } from '../../features/auth';
+import { ROLE_LABEL, SignOutButton, useMe } from '../../features/auth';
 import { SyncNowButton, SyncStatus } from '../../features/sync';
-import { PageHeader } from '../../components/PageHeader';
+import { ScreenBar } from '../../components/ScreenBar';
 import { Panel } from '../../components/Panel';
-
-const ROLE = { owner: 'Dueño', staff: 'Dependiente' } as const;
+import { SAVED_HERE } from '../../lib/copy';
 
 /** «Más»: the account, syncing and the theme; later the settings and statistics. */
 export function MoreScreen() {
-  const session = useSession();
-  const me = session.status === 'signed_in' ? session.me : undefined;
+  const me = useMe();
   return (
     <>
-      <PageHeader title="Más">Tu cuenta, la sincronización y la apariencia.</PageHeader>
-      <div className="grid items-start gap-4 md:grid-cols-2 md:gap-6">
+      <ScreenBar title="Más" description="Tu cuenta, la sincronización y la apariencia." />
+      {/* One column of panels: side by side they left ragged holes. */}
+      <div className="grid max-w-2xl gap-4 md:gap-6">
         {me && (
-          <Panel title="Cuenta" aside={<Badge tone="accent">{ROLE[me.role]}</Badge>}>
+          <Panel title="Cuenta" aside={<Badge tone="accent">{ROLE_LABEL[me.role]}</Badge>}>
             <div className="flex min-w-0 items-center gap-3">
               <span
                 aria-hidden="true"
@@ -38,7 +37,7 @@ export function MoreScreen() {
         <Panel title="Sincronización">
           <SyncStatus variant="full" />
           <p className="text-small text-ink-muted">
-            Lo que registras se guarda en este dispositivo y se envía solo cuando hay conexión.
+            {`Todo lo que registras ${SAVED_HERE.charAt(0).toLowerCase()}${SAVED_HERE.slice(1)}`}
           </p>
           <div>
             <SyncNowButton />

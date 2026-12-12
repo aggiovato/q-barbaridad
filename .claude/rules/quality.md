@@ -7,6 +7,14 @@
 | API        | Vitest + a local D1 (`getPlatformProxy`) | Each endpoint; sync idempotency and conflicts        |
 | E2E        | Playwright (Chromium desktop + Pixel 7)  | Order flow; ERP sale offline → online sync; axe a11y |
 
+- ERP e2e (`task e2e:erp`, `playwright.erp.config.ts`, `e2e/erp/`) run the ERP's production
+  build against the API on a fresh local database (`db:e2e:erp`: the demo catalogue and two e2e
+  users, test values for that database only), one test at a time. Shared ERP spec fixtures live
+  in `apps/erp/src/test/` (`fixtures.tsx`: rows, a seeded device copy, a data router).
+- Coverage: `task coverage` (V8). Measure before and after a change to a module; a module with
+  logic (a rule, a hook, an action, a component that decides something) has a spec. Entry points,
+  the shell and routes are left to the e2e.
+
 - API specs start the API on Miniflare's D1 with the migrations applied (`apps/api/src/test/`).
   `@cloudflare/vitest-pool-workers` would run them inside workerd, but it requires Vitest 4.
 - Specs sit beside their module (`*.spec.ts(x)`). Node by default; a spec that renders or needs

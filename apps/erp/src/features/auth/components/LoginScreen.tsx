@@ -1,5 +1,6 @@
 import { useActionState } from 'react';
-import { Awning, Button, Logo, panelClass, TextField, cn, plural } from '@qb/ui/components';
+import { AwningEdge, Button, Logo, panelClass, TextField, cn, plural } from '@qb/ui/components';
+import { Callout } from '../../../components/Callout';
 import { pageTitle } from '../../../lib/page-title';
 import { signIn } from '../actions/sign-in';
 import type { SignInFailure } from '../auth.types';
@@ -51,8 +52,7 @@ export function LoginScreen({ expiredFor }: LoginScreenProps) {
         <div className="flex h-16 items-center justify-center px-4 sm:h-20">
           <Logo className="h-10 sm:h-12" />
         </div>
-        <Awning className="absolute top-full sm:hidden" stripe={32} />
-        <Awning className="absolute top-full hidden sm:block" stripe={48} />
+        <AwningEdge />
       </header>
       <main className="grid flex-1 place-items-start justify-items-center px-4 pt-12 pb-10 sm:place-items-center sm:pt-20">
         <div className={cn(panelClass('lg'), 'w-full max-w-md sm:p-8')}>
@@ -81,12 +81,9 @@ export function LoginScreen({ expiredFor }: LoginScreenProps) {
               required
             />
             {error && (
-              <p
-                role="alert"
-                className="rounded-control bg-danger-soft px-3 py-2 text-small text-danger"
-              >
+              <Callout tone="danger" role="alert">
                 {error}
-              </p>
+              </Callout>
             )}
             <Button type="submit" size="lg" disabled={pending} className="mt-2 w-full">
               {pending ? 'Entrando…' : 'Entrar'}

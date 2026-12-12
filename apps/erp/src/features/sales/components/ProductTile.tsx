@@ -1,8 +1,10 @@
-import { discountPercent, formatQty, qty } from '@qb/domain';
+import { discountPercent, formatQty, qty, QTY_SCALE } from '@qb/domain';
 import { OfferTag, cn } from '@qb/ui/components';
 import type { ProductRow } from '../../../db/db.types';
 import { formatPrice } from '../../../lib/money';
-import { isLoose, sellingPrice, stockNote, stockText } from '../selling';
+import { sellingPrice } from '../../../lib/product';
+import { stockNote, stockText } from '../../../lib/stock';
+import { isLoose } from '../selling';
 
 export interface ProductTileProps {
   product: ProductRow;
@@ -29,13 +31,17 @@ export function ProductTile({ product, inTicket = 0, onPick }: ProductTileProps)
     product.offerPrice === null ? null : discountPercent(product.offerPrice, product.price);
   const unit = loose ? `Por ${product.unit}` : null;
   const held =
-    inTicket > 0 ? (loose ? formatQty(qty(inTicket), product.unit) : `×${inTicket / 1000}`) : null;
+    inTicket > 0
+      ? loose
+        ? formatQty(qty(inTicket), product.unit)
+        : `×${inTicket / QTY_SCALE}`
+      : null;
   const name = [
     `${product.name}, ${formatPrice(price)}${loose ? ` el ${product.unit}` : ''}`,
     percent !== null && `oferta del ${percent} %, antes ${formatPrice(product.price)}`,
     stock?.toLowerCase(),
     inTicket > 0 &&
-      `${loose ? formatQty(qty(inTicket), product.unit) : inTicket / 1000} en la venta`,
+      `${loose ? formatQty(qty(inTicket), product.unit) : inTicket / QTY_SCALE} en la venta`,
   ]
     .filter(Boolean)
     .join(', ');
@@ -45,7 +51,7 @@ export function ProductTile({ product, inTicket = 0, onPick }: ProductTileProps)
       onClick={() => onPick(product)}
       aria-label={name}
       className={cn(
-        'group @container relative flex h-full min-h-28 w-full flex-col rounded-card bg-surface p-3 text-left shadow-card transition-[box-shadow,transform] duration-150 hover:shadow-pop motion-safe:active:scale-[0.98]',
+        'group @container relative flex h-full min-h-24 w-full flex-col rounded-card bg-surface p-3 text-left shadow-card transition-[box-shadow,transform] duration-150 hover:shadow-pop motion-safe:active:scale-[0.98]',
         inTicket > 0 && 'ring-2 ring-accent',
       )}
     >

@@ -1,10 +1,8 @@
 import { Store, UserRound } from 'lucide-react';
 import { Link } from 'react-router';
-import { Awning, Logo } from '@qb/ui/components';
-import { useSession } from '../../features/auth';
+import { AwningEdge, Logo } from '@qb/ui/components';
+import { ROLE_LABEL, useMe } from '../../features/auth';
 import { SyncStatus } from '../../features/sync';
-
-const ROLE = { owner: 'Dueño', staff: 'Dependiente' } as const;
 
 /**
  * The store's header, for the back office: the thin teal bar (who is signed in), the white
@@ -12,12 +10,11 @@ const ROLE = { owner: 'Dueño', staff: 'Dependiente' } as const;
  * stays off phones, where height at the counter is worth more.
  */
 export function ShellHeader() {
-  const session = useSession();
-  const me = session.status === 'signed_in' ? session.me : undefined;
+  const me = useMe();
   return (
     <header className="relative z-10 bg-surface pt-[env(safe-area-inset-top)]">
       <div className="bg-chrome text-caption text-on-chrome max-sm:hidden">
-        <div className="flex h-9 items-center gap-6 px-6 lg:px-8">
+        <div className="flex h-11 items-center gap-6 px-6 lg:px-8">
           <p className="flex items-center gap-1.5">
             <Store aria-hidden="true" className="size-3.5" />
             Gestión de la tienda
@@ -29,7 +26,7 @@ export function ShellHeader() {
             >
               <UserRound aria-hidden="true" className="size-3.5" />
               {me.displayName}
-              <span className="font-normal">· {ROLE[me.role]}</span>
+              <span className="font-normal">· {ROLE_LABEL[me.role]}</span>
             </Link>
           )}
         </div>
@@ -40,9 +37,7 @@ export function ShellHeader() {
         </Link>
         <SyncStatus className="ml-auto" />
       </div>
-      {/* A shallower awning on phones, as in the store. */}
-      <Awning className="absolute top-full sm:hidden" stripe={32} />
-      <Awning className="absolute top-full hidden sm:block" stripe={48} />
+      <AwningEdge />
     </header>
   );
 }
