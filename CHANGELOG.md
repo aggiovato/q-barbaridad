@@ -4,6 +4,16 @@ All notable changes are recorded here. Versions follow SemVer; releases are PRs 
 
 ## [Unreleased]
 
+### Changed
+
+- Offers are a switch and a percent: «En oferta» plus «Descuento (%)», 1 to 90, whole. The
+  offer price is worked out from the price (to the nearest whole peso: 10 % off 135 CUP is
+  122 CUP) and follows it when the price changes; switching the offer off keeps the percent.
+  Migration `0004_offer_percent` adds `offer_percent` and `offer_active` and turns each existing
+  offer price into its percent; the stored offer price stays what the store, the till and the
+  margins read. Devices still on the previous release may send an offer price: the API reads it
+  as its percent. The ERP's device copy upgrades the same way, then pulls everything once.
+
 ### Added
 
 - ERP tests: e2e at last (`task e2e:erp`, in CI): a sale made offline that reaches the server
