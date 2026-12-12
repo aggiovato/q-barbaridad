@@ -6,6 +6,12 @@ All notable changes are recorded here. Versions follow SemVer; releases are PRs 
 
 ### Added
 
+- ERP tests: e2e at last (`task e2e:erp`, in CI): a sale made offline that reaches the server
+  when the connection returns, adding a product, the assistant's read-only view, the
+  unsaved-changes guard, and axe with no sideways scroll on every screen in both themes, on
+  desktop and Pixel 7, against the API on a fresh e2e database. Unit specs for the ERP's hooks,
+  screens and dialogs (shared fixtures in `apps/erp/src/test/`), and coverage with
+  `@vitest/coverage-v8` (`task coverage`): the ERP's lines went from 55 % to 89 % covered.
 - ERP «Productos», offline: the catalogue with search (name, barcode or slug) and filters kept in
   the URL; for the owner, creating and editing a product (slug suggested from the name and fixed
   once created, margin worked out as prices are typed, opening stock, the store's illustration
@@ -96,6 +102,22 @@ All notable changes are recorded here. Versions follow SemVer; releases are PRs 
 
 ### Changed
 
+- ERP, after an impeccable critique and a code review of the whole app (desktop and emulated
+  phones): one grammar for every screen. A sticky `ScreenBar` (back, title or search, actions,
+  filters) and one `BottomBar` (the sale, a form's save bar) replace per-screen headers and bars;
+  the tab bar's height and the room above it are CSS variables. One `Notice` lives in the shell
+  and inside an open dialog, so «Deshacer» works in the sale sheet. Dialogs are sheets on phones
+  and open on their first field or safe answer; one `ConfirmDialog`, `Callout`, `IconDisc`,
+  `ListSearch` and `EmptyState` everywhere. Products: the column labels stick, leaving a form
+  with unsaved changes asks first (a data router now), save is off while nothing changed, the
+  category error is on the select, «costo». Vender: the day's total beside «Hoy», a short sale
+  is charged only by «Cobrar igualmente», voiding is confirmed by a notice, denser phone tiles.
+  The 1024–1279 rail shows names; a skip link; shared helpers for search, prices, stock words,
+  times and module stores. From 1280 px the products table gives the category its own column.
+  Text fields and the controls beside them have their own height token, `--field` (48 px,
+  `h-field`); every other control stays `--control` (44 px). `@qb/ui`: `ChoiceChip`, `TextArea`,
+  `AwningEdge`, `MENU_HEADING_CLASS`, a `bar` button size, `Select` with `id`, `error` and typed options, words in `ThemeToggle`, round badges, a
+  `shadow-bar` token.
 - The shop's minimum margin is advice, not a rule that refuses: the ERP asks the owner to
   confirm a price or offer under it (or under the cost) and the API accepts what was confirmed,
   so clearance offers are possible. `assertMinMargin` becomes `isBelowMinMargin`.
@@ -171,6 +193,12 @@ All notable changes are recorded here. Versions follow SemVer; releases are PRs 
 
 ### Fixed
 
+- The ERP's new-product form had lost its «Existencias iniciales» field when it was split into
+  panels (caught by the new e2e).
+- ERP dialogs born open (keyed per opening) no longer close at once: the dialog's effect no
+  longer closes it on cleanup, which React's strict mode runs on mount.
+- On phones a list's filter row no longer widens the page: a hidden select label escaped it,
+  so the browser zoomed out and the tab bar seemed to move.
 - `TextField` keeps its label when given an `id`; a `ChipCheckbox` in a scrolling row no longer
   widens the page (the chip now contains its hidden input); the search's clear button is 44 px;
   the danger and success inks reach 4.5:1 on their tints (badges).

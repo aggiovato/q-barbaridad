@@ -203,7 +203,8 @@ marketplace) and the brand-poster hero.
 - Two inks with fixed jobs: teal acts and selects, orange sells and marks the order.
 - White rounded panels on a grey-green canvas, lifted by a soft teal-tinted shadow.
 - Flat illustrated packshots in mint wells, with an outline so white goods never melt into them.
-- One 44 px control height for buttons, inputs, chips and steppers.
+- One 44 px control height for buttons, selects, chips and steppers (`h-control`); text fields
+  are a step taller, 48 px (`h-field`), as is a button beside a search in a screen's top bar.
 - Phone first: two-up grids, horizontal shelves, and a sticky bottom bar for the primary action.
 - The store is light only for now (`data-theme="light"`); the ERP follows the system or the
   owner's choice, light or dark. Every role keeps a valid dark side.
@@ -385,7 +386,7 @@ named «Quitar uno de X» and «Añadir uno de X». At the stock limit «+» is 
 
 ### Inputs
 
-Inputs have a 48 px height, white fill, control-grey edge and 12 px radius. The edge turns teal
+Inputs have the field height, 48 px (`h-field`), white fill, control-grey edge and 12 px radius. The edge turns teal
 on focus and red on error. The label sits above, with an optional hint under it, and errors are
 announced and tied to the field.
 
@@ -422,35 +423,45 @@ Packshots appear only where they say which product it is (the catalogue and its 
 on the mint well.
 
 - **Mode:** Operate. Patterns the owner already knows from phone apps win over expression.
-- **Theme:** follows the system; «Más» offers system, light or dark (`ThemeToggle`), kept on the
-  device. Both sides of every role are in use.
-- **Header:** the store's. The thin teal bar («Gestión de la tienda», who is signed in, linking
-  to «Más»; not on phones), the white header with the logo and the sync status pill, and the
-  awning as its edge (32 px stripes on phones, 48 px from 640 px).
+- **Theme:** follows the system; «Más» offers «Sistema · Claro · Oscuro» (`ThemeToggle`, words
+  with their icons), kept on the device. Both sides of every role are in use.
+- **Header:** the store's. The thin teal bar, 44 px («Gestión de la tienda», who is signed in,
+  linking to «Más»; not on phones), the white header with the logo and the sync status pill,
+  and the awning as its edge (`AwningEdge`: 32 px stripes on phones, 48 px from 640 px). A
+  «Saltar al contenido» link is the first stop for the keyboard.
 - **Sections:** Vender, Productos, Pedidos, Caja, Más, in the order of a working day. From
   1280 px, a «Secciones» side panel shaped like the store's «Categorías»: 48 px rows, each icon
-  on a mint disc, the current one on `accent-soft`; from 1024 to 1279 px the same panel as a
-  72 px rail of icons (names for screen readers and as tooltips), so a landscape tablet gives its
-  width to the work. Below 1024 px, a bottom tab bar (72 px items, the current one teal with a
-  mint pill behind its icon) above the safe area.
-- **Screens** open with a page header (heading-sized title, one muted line) and hold their
-  content in **titled panels** (`Panel`: the title over a hairline, as the store's «Tu cesta»).
-  A section not built yet is an `EmptyState` with its icon on a mint disc and «En preparación».
+  on a mint disc; the current row on `accent-soft` with its disc filled teal. From 1024 to
+  1279 px the same panel narrows to a 96 px rail with each name under its icon, as the tab bar
+  (touch shows no tooltips). Below 1024 px, a bottom tab bar (`--spacing-tab-bar`, 72 px; the
+  current item teal with a mint pill behind its icon) above the safe area, shading upwards
+  (`shadow-bar`).
+- **One grammar for every screen.** The top is always the **screen bar** (`ScreenBar`), sticky
+  on the canvas and the same height everywhere, so moving between tabs never moves the top:
+  back first on sub-screens (an outline chevron named after the parent, its name shown from
+  640 px), then the title, or the search on list screens (Vender, Productos: the heading stays
+  for screen readers), then one or two 48 px actions («Hoy», «Nuevo»), and a second row for a
+  list's filters. One muted line may follow it on wider screens. The bottom, when a screen
+  needs one, is the **bottom bar** (`BottomBar`): a white panel with the pop shadow 12 px above
+  the tab bar (the sale's in the action teal), sticking to the content's bottom from 1024 px;
+  the shell makes room for it (`--bottom-bar`). Content sits in **titled panels** (`Panel`).
+  Empty and not-yet states are one `EmptyState` with a 64 px mint icon disc (`IconDisc`) and a
+  way out when there is one («Borrar la búsqueda», «Vender»); a section not built yet says «En
+  preparación».
 - **Sync status** is always on screen: a pill with the phase's icon on a tinted disc and words
   («Al día · a las 10:42», «Sin conexión · 2 cambios por enviar»; on phones «Al día» or «2 por
   enviar»), a polite live region. The icon spins only while syncing, and not with reduced motion.
   Never colour alone.
 - **Vender** is the store's catalog and «Tu cesta» turned round, built for the counter. The
-  search row leads and stays at the top while the tiles scroll under it (the page heading is for
-  screen readers only): the store's `SearchField` (2 px teal edge, one focus ring, a clear
-  button while there is text; Enter adds a single result or the product whose code was typed,
-  and «/» focuses it) with «Hoy» beside it, an outline link to today's sales that spells out
-  the count and total where the column is wide. From 768 px the sale sits beside the products in
+  screen bar holds the search (`ListSearch`: the store's `SearchField` with its magnifier, a
+  clear button, «/» to reach it; Enter adds a single result or the product whose code was
+  typed) and «Hoy», an outline link to today's sales that shows the day's total wherever the
+  column has room. From 768 px the sale sits beside the products in
   the «Venta» panel, as tall as the screen allows so «Cobrar» is in view when it opens: its
   header holds the article count and «Vaciar», away from «Cobrar»; its lines scroll inside. On
-  phones the sale is a bar in the action teal above the sections (it must stand out from the
-  tiles in dark, where the chrome is the canvas), opening a bottom sheet whose lines scroll
-  while the total and «Cobrar» stay pinned. Empty, the search shows the best sellers, ranked by
+  phones the sale is the screen's bottom bar, in the action teal (it must stand out from the
+  tiles in dark, where the chrome is the canvas), opening a sheet whose header carries the
+  count and «Vaciar», and whose lines scroll while the total and «Cobrar» stay pinned. Empty, the search shows the best sellers, ranked by
   the server once a day so the tiles never move during the day, sold-out ones last. Product
   tiles are white cards that lift on intent, even within each row: the name at the top; at the
   foot the unit for loose goods («Por lb») and the stock in warning words when little or nothing
@@ -461,46 +472,58 @@ on the mint well.
   already on the sale. Line controls are 44 px: the stepper and the shared `RemoveButton`, as in
   the store's «Tu cesta». Taking a line off or emptying the sale shows a notice with «Deshacer»
   (inverted ink, so it reads in both themes; it waits while the pointer or focus is on it).
-  Loose goods ask their quantity in a dialog with quick amounts and the amount priced live.
-  Charging is a sheet on phones: the total at display size, «Recibido» focused (Enter confirms)
-  with quick amounts (exact, the next round notes) and the change in a mint well (warning tint
-  when money is missing), then a success disc with what was charged and the change. «Ventas de
-  hoy» lists the day's sales in one panel; a voided sale is struck through with its reason.
-- **Productos** is the catalogue the store reads, and the owner's numbers. The search row leads
-  (the shared `SearchField`: name, barcode or link; «/» focuses it), then the filters, kept in
-  the URL: the «Pocas existencias» chip first, then two selects («Estado», «Dónde»), in one row
-  that scrolls sideways on phones (no scrollbar) so the list starts high; on phones the page
-  line is for screen readers and the add button reads «Nuevo» beside the title. Rows carry the
+  Loose goods ask their quantity in a sheet, the amount field focused, with quick amounts and
+  the amount priced live. Charging is a sheet: the total at display size, «Recibido» focused
+  where there is a keyboard (on touch the quick amounts lead, so the keyboard never covers
+  them), quick amounts (exact, the next round notes) and the change in a mint well; when money
+  is missing the well turns warning («Faltan») and Enter no longer charges: only «Cobrar
+  igualmente (faltan X)» does. Then a success disc with what was charged and the change.
+  «Ventas de hoy» lists the day's sales under their count and total; voiding asks the reason
+  (quick reasons to tap, a danger button) and a notice confirms it.
+- **Productos** is the catalogue the store reads, and the owner's numbers. Its screen bar holds
+  the search (`ListSearch`: name, barcode or link), «Nuevo producto» («Nuevo» on phones) and the
+  filters, kept in the URL: the «Pocas existencias» chip first, then two selects («Estado»,
+  «Dónde»), in one row that scrolls sideways on phones (no scrollbar). Rows carry the
   art on a 48 px mint well, the name with its state badges («Pausado», «Retirado», «Solo
   mostrador», «Por enviar» while a change is unsent, «No se guardó» in danger when the server
   refused it), the category and barcode muted; then the price (the offer in promo ink over the
   struck list price), for the owner the margin (warning ink under the shop's minimum, danger
   below cost), and what can still be sold in the counter's words («Quedan 3 u», «Agotado»), with
   what online orders hold under it and «Recontar» below zero. A list on phones, a table from
-  768 px with tight numeric columns; for the owner the whole row opens the product, for the
-  assistant the list only informs. The product's own screen leads with the numbers when editing:
-  «Precio» (the last cost as a plain fact, price and offer with the margin worked out as typed)
+  768 px with tight numeric columns whose labels stick under the screen bar
+  (`--screen-bar-h`); for the owner the whole row opens the product (and draws its focus ring),
+  for the assistant the list only informs. The product's own screen leads with the numbers when editing:
+  «Precio» (the last cost as a plain fact, «costo» as Cuba says it; price and offer with the
+  margin worked out as typed, each figure kept whole on its line)
   and, beside it, «Existencias» (available, on the shelf, reserved); then «Producto» (name, the
   store link as one muted line, fixed with a lock once created, «Cambiar» while creating;
-  category chosen on purpose, unit, barcode, description), «Imagen» (the art at 96 px and
+  category chosen on purpose, with a red edge when missing; unit, barcode, description), «Imagen» (the art at 96 px and
   «Cambiar ilustración»), «Tienda en línea» («Se vende en línea», and a folded «Cómo puede
-  verse en buscadores») and «Estado» (pause, resume, retire with a danger-outlined confirmation
-  whose «Cancelar» takes the focus, reactivate; they apply at once and their notice offers
-  «Deshacer»). The save bar stays above the tab bar on phones, says «Cambios sin guardar» or
-  «Revisa N datos», and its labels shorten to «Guardar», «Crear» on phones. Errors name the fix
-  and the first takes the focus; a save confirms with a notice on the list. A price or offer
+  verse en buscadores») and «Estado» (pause, resume, retire with a danger confirmation whose
+  «Cancelar» takes the focus, reactivate; they apply at once and their notice offers
+  «Deshacer»). The save bar is the screen's bottom bar: «Sin cambios», «Cambios sin guardar» or
+  «Revisa N datos», then «Volver» and «Guardar cambios» («Guardar» on phones), disabled while
+  nothing changed. Leaving with changes unsaved (a tab, «Volver», the browser) asks «¿Descartar
+  los cambios?», «Seguir editando» focused. Errors name the fix and the first takes the focus; a
+  save confirms with a notice on the list. A price or offer
   under the cost or the shop's minimum margin is not an error: saving asks «¿Guardar con este
-  precio?», naming each one, with «Revisar el precio» focused and «Guardar igualmente». The gallery is a
-  sheet with one tab per group (the store's categories) and named illustrations on mint wells; a
+  precio?», naming each one, with «Revisar el precio» focused and «Guardar igualmente». The
+  gallery is a sheet with one tab per group (the store's categories) and named illustrations on mint wells; a
   tap picks and closes, and «Usar la de la categoría» goes back to the category's art.
-- **Notices** are one shared toast (`Notice`): inverted ink, «Deshacer» when the action can be
-  taken back, held while pointer or focus is on it, lifted above any bottom bar the screen has.
-- **Dialogs** are the native `<dialog>` on a 20 px panel with a hairline header and a close
-  button; on phones a sheet rises from the bottom. Quick choices are pill chips (44 px, teal
-  when chosen).
+- **Notices** are one toast for the app, mounted in the shell (`Notice`): inverted ink,
+  «Deshacer» when the action can be taken back, held while pointer or focus is on it, floating
+  above the tab bar and any bottom bar. While a dialog is open the dialog shows it at its top
+  (a modal buries the page's), so undo works inside the sale sheet too.
+- **Dialogs** are the native `<dialog>` on a 20 px panel with a hairline header (title, an
+  optional aside, the close button); on phones a sheet rises from the bottom, for every dialog.
+  Each opens on its first field or, for a question, on the safe answer (`data-autofocus`).
+  Questions before a consequential act are one `ConfirmDialog` («Cancelar» focused, the act
+  named, `danger` for retire and discard). Quick choices are `ChoiceChip` pills (44 px, teal with
+  a tick when chosen). Messages inside a screen or dialog are one `Callout` (danger, warning or
+  info tint, its words first, an action at the end).
 - **Sign-in:** the store's white header with the logo centred and the awning, then one panel:
-  «Entrar», username and password, one large primary button. Errors sit above the button on
-  `danger-soft`, naming the cause and the way out. On phones the panel sits at the top, clear of
+  «Entrar», username and password, one large primary button. Errors sit above the button in a
+  danger `Callout`, naming the cause and the way out. On phones the panel sits at the top, clear of
   the keyboard.
 
 ## Do's and Don'ts
