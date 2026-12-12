@@ -162,8 +162,8 @@ describe('the product form', () => {
     const check = checkDraft(draft({ price: '260', offerPrice: '180' }), context());
     if (!check.ok) throw new Error('a low margin is not an error');
     expect(priceWarnings(check.values, cents(19500), basisPoints(3000))).toEqual([
-      'El precio deja 25 % de margen, menos del mínimo de la tienda (30 %).',
-      'La oferta (180 CUP) está por debajo del coste.',
+      'El precio deja 25\u00a0% de margen, menos del mínimo de la tienda (30\u00a0%).',
+      'La oferta (180 CUP) está por debajo del costo.',
     ]);
     expect(priceWarnings(check.values, cents(10000), basisPoints(0))).toEqual([]);
     expect(priceWarnings(check.values, undefined, basisPoints(3000))).toEqual([]);
