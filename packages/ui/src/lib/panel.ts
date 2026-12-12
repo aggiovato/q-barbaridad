@@ -17,3 +17,10 @@ const PADDING: Record<PanelPadding, string> = {
 export function panelClass(padding: PanelPadding = 'md'): string {
   return cn('rounded-panel bg-surface shadow-card', PADDING[padding]);
 }
+
+/**
+ * The small heading over a side menu («Categorías», «Secciones»): caption size, bold, spaced
+ * capitals in muted ink, inset to the rows below it.
+ */
+export const MENU_HEADING_CLASS =
+  'px-3 pt-1 pb-2 text-caption font-bold tracking-[0.1em] text-ink-muted uppercase';

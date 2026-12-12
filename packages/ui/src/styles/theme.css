@@ -56,11 +56,14 @@
   --radius-full: 9999px;
 
   --spacing-control: var(--control);
+  --spacing-field: var(--field);
 
   --ease-out: var(--ease-out);
 
   --shadow-card: 0 1px 2px var(--color-shade), 0 8px 24px -16px var(--color-shade);
   --shadow-pop: 0 2px 6px var(--color-shade), 0 24px 48px -20px var(--color-shade);
+  /* A bar fixed to the screen's bottom edge, shading upwards onto the content. */
+  --shadow-bar: 0 -8px 24px -20px var(--color-shade);
 
   --text-caption: 0.8125rem;
   --text-caption--line-height: 1.25rem;

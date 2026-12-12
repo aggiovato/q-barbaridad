@@ -22,17 +22,21 @@ import { cn } from '../lib/cn';
  * `variant="field"` is a bordered 44 px control; `variant="bare"` sits inside another frame
  * (the search bar), which draws the divider.
  */
-export interface SelectOption {
-  value: string;
+export interface SelectOption<T extends string = string> {
+  value: T;
   label: string;
 }
 
-export interface SelectProps {
+export interface SelectProps<T extends string = string> {
   name: string;
   label: string;
-  options: SelectOption[];
-  value: string;
-  onChange: (value: string) => void;
+  options: readonly SelectOption<T>[];
+  value: T;
+  onChange: (value: T) => void;
+  /** The control's id, to focus it (an error): the label follows it. */
+  id?: string;
+  /** What to fix, under the control and tied to it; the edge turns red. */
+  error?: string;
   /** Hide the label visually (it still names the control). */
   hideLabel?: boolean;
   /** Muted prefix shown before the value inside the trigger, e.g. «En:». */
@@ -69,7 +73,7 @@ function useCoarsePointer() {
   );
 }
 
-export function Select({
+export function Select<T extends string = string>({
   name,
   label,
   options,
@@ -79,8 +83,19 @@ export function Select({
   prefix,
   variant = 'field',
   className,
-}: SelectProps) {
-  const id = useId();
+  id: givenId,
+  error,
+}: SelectProps<T>) {
+  const ownId = useId();
+  const id = givenId ?? ownId;
+  const errorId = `${id}-error`;
+  const invalid = error ? { 'aria-invalid': true, 'aria-describedby': errorId } : {};
+  const edge = error ? 'border-danger' : 'border-line-control';
+  const errorText = error && (
+    <p id={errorId} className="mt-1 text-small font-semibold text-danger">
+      {error}
+    </p>
+  );
   const hydrated = useHydrated();
   const coarse = useCoarsePointer();
   const [open, setOpen] = useState(false);
@@ -116,7 +131,9 @@ export function Select({
 
   if (!hydrated || coarse) {
     return (
-      <div className={className}>
+      // Relative: the visually hidden label is positioned against the select, so a select in a
+      // scrolling row never widens the page.
+      <div className={cn('relative', className)}>
         <label htmlFor={id} className={labelClass}>
           {label}
         </label>
@@ -125,7 +142,7 @@ export function Select({
           className={cn(
             'relative flex items-center bg-surface',
             variant === 'field'
-              ? 'h-control rounded-control border border-line-control has-[select:focus-visible]:focus-ring'
+              ? cn('h-control rounded-control border has-[select:focus-visible]:focus-ring', edge)
               : 'h-full min-h-control',
           )}
         >
@@ -138,7 +155,9 @@ export function Select({
             id={id}
             name={name}
             value={value}
-            onChange={(event) => onChange(event.target.value)}
+            // The options are the only values the native select can hold.
+            onChange={(event) => onChange(event.target.value as T)}
+            {...invalid}
             className={cn(
               'h-full w-full min-w-0 appearance-none bg-transparent pr-9 font-semibold text-ink-strong',
               prefix ? 'pl-1.5' : 'pl-3',
@@ -156,6 +175,7 @@ export function Select({
             aria-hidden="true"
           />
         </div>
+        {errorText}
       </div>
     );
   }
@@ -251,6 +271,7 @@ export function Select({
       </span>
       <input type="hidden" name={name} value={value} />
       <button
+        id={id}
         type="button"
         role="combobox"
         aria-haspopup="listbox"
@@ -258,12 +279,13 @@ export function Select({
         aria-controls={listId}
         aria-labelledby={`${id}-label ${id}-value`}
         aria-activedescendant={open ? optionId(active) : undefined}
+        {...invalid}
         onClick={() => (open ? setOpen(false) : openAt(selectedIndex))}
         onKeyDown={onKeyDown}
         className={cn(
           'flex w-full items-center gap-2 bg-surface pr-3 pl-3 text-left font-semibold text-ink-strong transition-colors',
           variant === 'field'
-            ? 'h-control rounded-control border border-line-control hover:border-accent'
+            ? cn('h-control rounded-control border hover:border-accent', edge)
             : 'h-full min-h-control hover:bg-canvas focus-visible:outline-offset-[-4px] focus-visible:shadow-none',
           open && variant === 'field' && 'border-accent',
         )}
@@ -316,6 +338,7 @@ export function Select({
           );
         })}
       </ul>
+      {errorText}
     </div>
   );
 }

@@ -10,9 +10,9 @@ const STORAGE_KEY = 'qb-theme';
 export const themeInitScript = `try{var t=localStorage.getItem('${STORAGE_KEY}');if(t==='light'||t==='dark')document.documentElement.dataset.theme=t}catch(e){}`;
 
 const OPTIONS: Array<{ value: ThemeChoice; label: string; Icon: typeof Sun }> = [
-  { value: 'system', label: 'Tema del sistema', Icon: Monitor },
-  { value: 'light', label: 'Tema claro', Icon: Sun },
-  { value: 'dark', label: 'Tema oscuro', Icon: Moon },
+  { value: 'system', label: 'Sistema', Icon: Monitor },
+  { value: 'light', label: 'Claro', Icon: Sun },
+  { value: 'dark', label: 'Oscuro', Icon: Moon },
 ];
 
 /** Three-way theme switch (system, light, dark), persisted on this device. */
@@ -40,7 +40,7 @@ export function ThemeToggle({ className }: { className?: string }) {
     <div
       role="radiogroup"
       aria-label="Tema"
-      className={cn('inline-flex rounded-control', className)}
+      className={cn('inline-flex rounded-control border border-line-control p-0.5', className)}
     >
       {OPTIONS.map(({ value, label, Icon }) => (
         <button
@@ -48,15 +48,14 @@ export function ThemeToggle({ className }: { className?: string }) {
           type="button"
           role="radio"
           aria-checked={choice === value}
-          aria-label={label}
-          title={label}
           onClick={() => select(value)}
           className={cn(
-            'grid size-control place-items-center rounded-control transition-colors duration-150',
-            choice === value ? 'bg-accent-soft text-accent-text' : 'text-ink-faint hover:text-ink',
+            'inline-flex h-11 items-center gap-1.5 rounded-[calc(var(--radius-control)-2px)] px-3 text-small font-semibold transition-colors duration-150',
+            choice === value ? 'bg-accent-soft text-accent-text' : 'text-ink-muted hover:text-ink',
           )}
         >
-          <Icon className="size-[1.125rem]" aria-hidden="true" />
+          <Icon className="size-4" aria-hidden="true" />
+          {label}
         </button>
       ))}
     </div>

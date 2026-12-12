@@ -1,7 +1,9 @@
 /* Layer 1 · Scales: control size and motion. */
 :root {
-  /* One control is 44 px tall: the minimum touch target for buttons, inputs and steppers. */
+  /* One control is 44 px tall: the minimum touch target for buttons, selects and steppers. */
   --ref-line: 2.75rem;
+  /* A text field is a step taller (48 px): typing wants room, and the search leads a screen. */
+  --ref-field: 3rem;
 
   --ref-duration-quick: 120ms;
   --ref-duration-base: 200ms;

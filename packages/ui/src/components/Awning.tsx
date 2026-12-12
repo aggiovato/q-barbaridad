@@ -35,3 +35,16 @@ export function Awning({ className, stripe = 56 }: { className?: string; stripe?
     </svg>
   );
 }
+
+/**
+ * The awning as a header's edge: shallower stripes on phones (32 px), wider from 640 px (48 px),
+ * hanging from the bottom of the element it sits in (which must be `relative`).
+ */
+export function AwningEdge() {
+  return (
+    <>
+      <Awning className="absolute top-full sm:hidden" stripe={32} />
+      <Awning className="absolute top-full hidden sm:block" stripe={48} />
+    </>
+  );
+}

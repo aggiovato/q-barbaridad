@@ -9,7 +9,7 @@ import { cn } from '../lib/cn';
  * `buttonClass` gives the same look to links (`<Link className={buttonClass(...)}>`).
  */
 export type ButtonVariant = 'primary' | 'promo' | 'outline' | 'ghost' | 'chrome' | 'danger';
-export type ButtonSize = 'md' | 'lg';
+export type ButtonSize = 'md' | 'lg' | 'bar';
 
 const VARIANTS: Record<ButtonVariant, string> = {
   primary: 'bg-accent text-on-accent hover:bg-accent-hover',
@@ -26,6 +26,8 @@ const VARIANTS: Record<ButtonVariant, string> = {
 const SIZES: Record<ButtonSize, string> = {
   md: 'h-control px-5 text-body',
   lg: 'h-13 px-7 text-lead',
+  /** A control in a screen's top bar, as tall as the search beside it, its icon and short label. */
+  bar: 'h-field shrink-0 px-3.5 text-body',
 };
 
 export function buttonClass(variant: ButtonVariant = 'primary', size: ButtonSize = 'md'): string {
