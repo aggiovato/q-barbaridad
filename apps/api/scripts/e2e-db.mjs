@@ -50,6 +50,9 @@ const wrangler = (...args) =>
     stdio: ['ignore', 'ignore', 'inherit'],
   });
 
+// A fresh checkout has no .wrangler yet: everything below writes into it.
+mkdirSync(local('../.wrangler'), { recursive: true });
+
 const now = Date.now();
 const statements = catalogStatements(now);
 if (erp) {
@@ -69,7 +72,6 @@ if (erp) {
 }
 
 rmSync(state, { recursive: true, force: true });
-mkdirSync(local('../.wrangler'), { recursive: true });
 writeFileSync(sql, statements.join('\n'));
 wrangler('migrations', 'apply', 'DB');
 wrangler('execute', 'DB', '--file', sql);
