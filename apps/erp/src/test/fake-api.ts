@@ -55,6 +55,7 @@ export const PRODUCT = {
   lastCost: 19500,
   price: 26000,
   offerPrice: null,
+  offer: { active: false, percent: null },
   onHand: 40000,
   reserved: 0,
   imageUrl: null,

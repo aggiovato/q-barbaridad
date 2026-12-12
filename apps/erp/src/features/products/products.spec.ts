@@ -114,7 +114,7 @@ describe('the product form', () => {
 
   it('reads what was typed into a product, money and stock included', () => {
     const check = checkDraft(
-      draft({ offerPrice: '240', openingStock: '3,5', unit: 'lb' }),
+      draft({ offerActive: true, offerPercent: '10', openingStock: '3,5', unit: 'lb' }),
       context(),
     );
     expect(check).toEqual({
@@ -123,7 +123,8 @@ describe('the product form', () => {
         slug: 'arroz-largo',
         cost: cents(19500),
         price: cents(26000),
-        offerPrice: cents(24000),
+        offer: { active: true, percent: 10 },
+        offerPrice: cents(23400),
         openingStock: qty(3500),
         sku: null,
         description: null,
@@ -131,18 +132,24 @@ describe('the product form', () => {
     });
   });
 
-  it('says what to fix: a taken slug or code, an offer above the price, a split unit', () => {
+  it('says what to fix: a taken slug or code, an offer percent out of range, a split unit', () => {
     expect(
       errorsOf(
         checkDraft(
-          draft({ slug: 'arroz', sku: 'CAF-250', offerPrice: '300', openingStock: '1,5' }),
+          draft({
+            slug: 'arroz',
+            sku: 'CAF-250',
+            offerActive: true,
+            offerPercent: '95',
+            openingStock: '1,5',
+          }),
           context(),
         ),
       ),
     ).toEqual({
       slug: 'Otro producto ya usa este enlace. Prueba con «arroz-2».',
       sku: 'Este código ya es de «Café molido».',
-      offerPrice: 'La oferta tiene que ser menor que el precio.',
+      offerPercent: 'Escribe cuánto descuenta, un número entero del 1 al 90.',
       openingStock: 'Por unidad se cuentan enteros: escribe un número sin decimales.',
     });
     expect(errorsOf(checkDraft(draft({ slug: 'Arroz Largo', price: '' }), context()))).toEqual({
@@ -159,11 +166,14 @@ describe('the product form', () => {
   });
 
   it('asks to confirm, never refuses, a price under the minimum or an offer under the cost', () => {
-    const check = checkDraft(draft({ price: '260', offerPrice: '180' }), context());
+    const check = checkDraft(
+      draft({ price: '260', offerActive: true, offerPercent: '31' }),
+      context(),
+    );
     if (!check.ok) throw new Error('a low margin is not an error');
     expect(priceWarnings(check.values, cents(19500), basisPoints(3000))).toEqual([
       'El precio deja 25\u00a0% de margen, menos del mínimo de la tienda (30\u00a0%).',
-      'La oferta (180 CUP) está por debajo del costo.',
+      'La oferta (179 CUP) está por debajo del costo.',
     ]);
     expect(priceWarnings(check.values, cents(10000), basisPoints(0))).toEqual([]);
     expect(priceWarnings(check.values, undefined, basisPoints(3000))).toEqual([]);

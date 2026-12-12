@@ -17,7 +17,7 @@ const FIELD_ORDER: DraftField[] = [
   'description',
   'cost',
   'price',
-  'offerPrice',
+  'offerPercent',
   'openingStock',
 ];
 
@@ -114,7 +114,10 @@ export function useProductDraft(catalogue: Catalogue, product: ProductRow | unde
     }
     // Only prices this save sets are questioned: an edit to the name never asks about margins.
     const pricesChanged =
-      creating || draft.price !== initial.price || draft.offerPrice !== initial.offerPrice;
+      creating ||
+      draft.price !== initial.price ||
+      draft.offerActive !== initial.offerActive ||
+      draft.offerPercent !== initial.offerPercent;
     const warnings = pricesChanged
       ? priceWarnings(checked.values, cost, catalogue.minMarginBp)
       : [];

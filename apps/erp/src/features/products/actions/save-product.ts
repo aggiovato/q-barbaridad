@@ -26,7 +26,7 @@ export function createProduct(values: ProductValues): Promise<string> {
         description: values.description,
         cost: values.cost,
         price: values.price,
-        offerPrice: values.offerPrice,
+        offer: values.offer,
         openingStock: values.openingStock,
         online: values.online,
         artKey: values.artKey,
@@ -47,6 +47,7 @@ export function createProduct(values: ProductValues): Promise<string> {
       lastCost: values.cost,
       price: values.price,
       offerPrice: values.offerPrice,
+      offer: values.offer,
       onHand: values.openingStock,
       reserved: qty(0),
       imageUrl: null,
@@ -67,7 +68,12 @@ export function editProduct(productId: string, values: ProductValues): Promise<b
     const changes = editChanges(product, values);
     if (Object.keys(changes).length === 0) return false;
     await recordCommand('product.edit', { productId, ...changes });
-    await db.products.update(productId, changes);
+    // The offer price follows the price and the offer, as the server works it out.
+    const offerChanged = 'price' in changes || 'offer' in changes;
+    await db.products.update(productId, {
+      ...changes,
+      ...(offerChanged && { offerPrice: values.offerPrice }),
+    });
     return true;
   });
 }

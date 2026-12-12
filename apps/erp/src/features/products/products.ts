@@ -1,6 +1,9 @@
 import {
+  activeOfferPrice,
   cents,
   freeSlug,
+  isOfferPercent,
+  offerPriceFor,
   isSlug,
   margin,
   parseMoney,
@@ -10,6 +13,7 @@ import {
   slugify,
   type BasisPoints,
   type Cents,
+  type Offer,
 } from '@qb/domain';
 import type { ProductRow } from '../../db/db.types';
 import { stockNote } from '../../lib/stock';
@@ -103,7 +107,8 @@ export const emptyDraft = (): ProductDraft => ({
   description: '',
   cost: '',
   price: '',
-  offerPrice: '',
+  offerActive: false,
+  offerPercent: '',
   openingStock: '',
   online: true,
   artKey: null,
@@ -119,11 +124,23 @@ export const draftFrom = (product: ProductRow): ProductDraft => ({
   description: product.description ?? '',
   cost: product.lastCost === undefined ? '' : formatAmountInput(product.lastCost),
   price: formatAmountInput(product.price),
-  offerPrice: product.offerPrice === null ? '' : formatAmountInput(product.offerPrice),
+  offerActive: product.offer.active,
+  offerPercent: product.offer.percent === null ? '' : String(product.offer.percent),
   openingStock: '',
   online: product.online,
   artKey: product.artKey,
 });
+
+/**
+ * The price the typed offer leaves, as the server will work it out; none while the offer is off
+ * or its price or percent is not a valid one yet.
+ */
+export function draftOfferPrice(draft: ProductDraft): Cents | undefined {
+  const price = parseMoney(draft.price);
+  const percent = Number(draft.offerPercent.trim());
+  if (!draft.offerActive || !price || !/^\d+$/.test(draft.offerPercent.trim())) return undefined;
+  return isOfferPercent(percent) ? offerPriceFor(price, percent) : undefined;
+}
 
 /** The slug a new product gets while the person has not changed it: the free form of its name. */
 export const suggestedSlug = (name: string, slugs: ReadonlyMap<string, string>) =>
@@ -241,17 +258,16 @@ export function checkDraft(draft: ProductDraft, context: DraftContext): DraftChe
     errors.price = 'Escribe el precio de venta, por ejemplo 260.';
   }
 
-  let offerPrice: Cents | null = null;
-  if (draft.offerPrice.trim()) {
-    const offer = parseMoney(draft.offerPrice);
-    if (offer === undefined || offer === 0) {
-      errors.offerPrice = 'Escribe el precio de oferta, o déjalo vacío si no hay oferta.';
-    } else if (price !== undefined && offer >= price) {
-      errors.offerPrice = 'La oferta tiene que ser menor que el precio.';
-    } else {
-      offerPrice = offer;
-    }
+  // Switched off, a percent that is not valid is simply not kept; switched on, it must be.
+  const typed = draft.offerPercent.trim();
+  const offerPercent = /^\d+$/.test(typed) && isOfferPercent(Number(typed)) ? Number(typed) : null;
+  if (draft.offerActive && offerPercent === null) {
+    errors.offerPercent = 'Escribe cuánto descuenta, un número entero del 1 al 90.';
   }
+  const offer: Offer = {
+    active: draft.offerActive && offerPercent !== null,
+    percent: offerPercent,
+  };
 
   let openingStock = qty(0);
   if (creating && draft.openingStock.trim()) {
@@ -277,7 +293,8 @@ export function checkDraft(draft: ProductDraft, context: DraftContext): DraftChe
       description: description || null,
       cost: cost ?? cents(0),
       price: price ?? cents(0),
-      offerPrice,
+      offer,
+      offerPrice: activeOfferPrice(price ?? cents(0), offer),
       openingStock,
       online: draft.online,
       artKey: draft.artKey,
@@ -287,7 +304,10 @@ export function checkDraft(draft: ProductDraft, context: DraftContext): DraftChe
 
 /** The fields an edit may change, as the device keeps them. */
 type EditField =
-  'name' | 'categoryId' | 'sku' | 'description' | 'price' | 'offerPrice' | 'online' | 'artKey';
+  'name' | 'categoryId' | 'sku' | 'description' | 'price' | 'offer' | 'online' | 'artKey';
+
+const same = (a: unknown, b: unknown) =>
+  typeof a === 'object' && a !== null ? JSON.stringify(a) === JSON.stringify(b) : a === b;
 
 /** The fields an edit changed: only those travel, so a later edit elsewhere keeps its own. */
 export function editChanges(product: ProductRow, values: ProductValues) {
@@ -297,13 +317,13 @@ export function editChanges(product: ProductRow, values: ProductValues) {
     sku: values.sku,
     description: values.description,
     price: values.price,
-    offerPrice: values.offerPrice,
+    offer: values.offer,
     online: values.online,
     artKey: values.artKey,
   };
   const changes: Partial<Pick<ProductRow, EditField>> = {};
   for (const field of Object.keys(next) as EditField[]) {
-    if (next[field] !== product[field]) Object.assign(changes, { [field]: next[field] });
+    if (!same(next[field], product[field])) Object.assign(changes, { [field]: next[field] });
   }
   return changes;
 }

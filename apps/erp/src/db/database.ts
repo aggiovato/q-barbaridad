@@ -1,4 +1,5 @@
 import { Dexie, type EntityTable, type Table } from 'dexie';
+import { percentOf } from '@qb/domain';
 import type {
   CashDayRow,
   CategoryRow,
@@ -49,6 +50,22 @@ db.version(1).stores({
 db.version(2)
   .stores({})
   .upgrade((tx) => tx.table('meta').delete('cursor'));
+
+// Offers became a percent. The rows on the device get the percent their offer price stands for
+// at once (offline is normal, so the next pull may be days away), then a full pull brings the
+// server's own.
+db.version(3)
+  .stores({})
+  .upgrade(async (tx) => {
+    await tx
+      .table('products')
+      .toCollection()
+      .modify((row: ProductRow) => {
+        const percent = row.offerPrice === null ? null : percentOf(row.price, row.offerPrice);
+        row.offer = { active: percent !== null, percent };
+      });
+    await tx.table('meta').delete('cursor');
+  });
 
 /** The shop's tables: what a pull fills and signing out empties. */
 export const shopTables = () => [

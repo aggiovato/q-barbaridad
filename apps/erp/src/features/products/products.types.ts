@@ -1,4 +1,4 @@
-import type { Cents, Qty, SaleUnit } from '@qb/domain';
+import type { Cents, Offer, Qty, SaleUnit } from '@qb/domain';
 
 /** Which products the list shows by lifecycle; `current` is active and paused (not retired). */
 export const STATE_FILTERS = ['current', 'active', 'paused', 'retired', 'all'] as const;
@@ -28,7 +28,9 @@ export interface ProductDraft {
   description: string;
   cost: string;
   price: string;
-  offerPrice: string;
+  /** Whether the offer is on; switching it off keeps the percent for next time. */
+  offerActive: boolean;
+  offerPercent: string;
   openingStock: string;
   online: boolean;
   artKey: string | null;
@@ -58,6 +60,8 @@ export interface ProductValues {
   description: string | null;
   cost: Cents;
   price: Cents;
+  offer: Offer;
+  /** What the offer leaves the price at while it is on (`activeOfferPrice`). */
   offerPrice: Cents | null;
   openingStock: Qty;
   online: boolean;
