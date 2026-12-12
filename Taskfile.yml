@@ -69,6 +69,9 @@ tasks:
   unit:
     desc: Unit tests (Vitest) across the workspace
     cmds: [pnpm test]
+  coverage:
+    desc: 'Unit tests with coverage: a summary here, the full report in coverage/index.html'
+    cmds: [pnpm exec vitest run --coverage]
   unit:watch:
     desc: Unit tests in watch mode
     cmds: [pnpm exec vitest]
@@ -81,6 +84,10 @@ tasks:
     cmds:
       - task: build
       - pnpm test:e2e -- {{.CLI_ARGS}}
+  e2e:erp:
+    desc: "Playwright on the ERP's production build against the API on a fresh e2e database, desktop and Pixel 7"
+    cmds:
+      - pnpm test:e2e:erp -- {{.CLI_ARGS}}
   e2e:ui:
     desc: Build, then Playwright UI mode to run and replay each flow
     cmds:
@@ -102,6 +109,7 @@ tasks:
       - task: lint
       - task: unit
       - task: e2e
+      - task: e2e:erp
   ci:
     desc: Clean install and full verification
     cmds:
