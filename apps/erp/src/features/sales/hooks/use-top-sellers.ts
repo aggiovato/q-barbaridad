@@ -1,7 +1,7 @@
 import { useLiveQuery } from 'dexie-react-hooks';
 import { db, readMeta } from '../../../db/database';
 import { TOP_SELLERS } from '../sales.constants';
-import { stockNote } from '../selling';
+import { stockNote } from '../../../lib/stock';
 
 /**
  * The quick-sale grid: the best sellers the server ranked for today (the same on every device,

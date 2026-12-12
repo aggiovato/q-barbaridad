@@ -3,9 +3,10 @@ import { db, writeMeta } from '../../db/database';
 
 /**
  * Writes a pull into the local copy, each row whole, and moves the cursor, in one transaction.
- * A snapshot replaces the shop's tables. Today's best sellers, when they come, replace the last. If something was recorded meanwhile (the outbox is not
- * empty), nothing is written: the server's rows would hide the change until it is sent, so the
- * caller pushes and pulls again. Returns whether it applied.
+ * A snapshot replaces the shop's tables; today's best sellers, when they come, replace the last.
+ * If something was recorded meanwhile (the outbox is not empty), nothing is written: the
+ * server's rows would hide the change until it is sent, so the caller pushes and pulls again.
+ * Returns whether it applied.
  */
 export function applyPull(pull: PullResponse, snapshot: boolean): Promise<boolean> {
   const tables = [db.categories, db.products, db.users, db.orders, db.sales, db.cashDays];

@@ -1,6 +1,5 @@
 import {
   cents,
-  formatMoney,
   freeSlug,
   isSlug,
   margin,
@@ -14,7 +13,8 @@ import {
 } from '@qb/domain';
 import type { ProductRow } from '../../db/db.types';
 import { stockNote } from '../../lib/stock';
-import { fold } from '../../lib/text';
+import { formatAmountInput, formatPrice } from '../../lib/money';
+import { queryWords, searchText, sellingPrice } from '../../lib/product';
 import {
   PLACE_FILTERS,
   STATE_FILTERS,
@@ -60,10 +60,10 @@ export const isLow = (product: ProductRow) => stockNote(product) !== undefined;
  */
 export function productMargin(product: ProductRow, minimum: BasisPoints) {
   if (product.lastCost === undefined) return undefined;
-  const { onPrice, belowCost } = margin(product.lastCost, product.offerPrice ?? product.price);
+  const price = sellingPrice(product);
+  const { onPrice } = margin(product.lastCost, price);
   if (onPrice === undefined) return undefined;
-  const tone: MarginTone = belowCost ? 'loss' : minimum > 0 && onPrice < minimum ? 'low' : 'ok';
-  return { onPrice, tone };
+  return { onPrice, tone: marginTone(product.lastCost, price, minimum) };
 }
 
 /**
@@ -71,7 +71,7 @@ export function productMargin(product: ProductRow, minimum: BasisPoints) {
  * barcode or the slug, accents and case ignored.
  */
 export function filterProducts(products: readonly ProductRow[], filters: ProductFilters) {
-  const words = fold(filters.query).split(/\s+/).filter(Boolean);
+  const words = queryWords(filters.query);
   return products
     .filter(({ lifecycle }) =>
       filters.state === 'all'
@@ -84,16 +84,13 @@ export function filterProducts(products: readonly ProductRow[], filters: Product
     .filter((product) => !filters.low || isLow(product))
     .filter((product) => {
       if (words.length === 0) return true;
-      const text = `${fold(product.name)} ${fold(product.sku ?? '')} ${product.slug}`;
-      return words.every((word) => text.includes(word));
+      const { name, code } = searchText(product);
+      return words.every((word) => name.includes(word) || code.includes(word));
     })
     .sort((a, b) => a.name.localeCompare(b.name, 'es'));
 }
 
 /* ---- the form ---- */
-
-/** Pesos as the form shows them: «195», «195,50». */
-const pesos = (amount: Cents) => formatMoney(amount, { compact: true, withCode: false });
 
 export const emptyDraft = (): ProductDraft => ({
   name: '',
@@ -120,9 +117,9 @@ export const draftFrom = (product: ProductRow): ProductDraft => ({
   unit: product.unit,
   sku: product.sku ?? '',
   description: product.description ?? '',
-  cost: product.lastCost === undefined ? '' : pesos(product.lastCost),
-  price: pesos(product.price),
-  offerPrice: product.offerPrice === null ? '' : pesos(product.offerPrice),
+  cost: product.lastCost === undefined ? '' : formatAmountInput(product.lastCost),
+  price: formatAmountInput(product.price),
+  offerPrice: product.offerPrice === null ? '' : formatAmountInput(product.offerPrice),
   openingStock: '',
   online: product.online,
   artKey: product.artKey,
@@ -132,28 +129,36 @@ export const draftFrom = (product: ProductRow): ProductDraft => ({
 export const suggestedSlug = (name: string, slugs: ReadonlyMap<string, string>) =>
   name.trim() ? freeSlug(slugify(name), new Set(slugs.keys())) : '';
 
+/** A no-break space: a figure and its unit never part at the end of a line. */
+const NBSP = '\u00a0';
+
 /** «25 %» from basis points, the way the shop reads a margin. */
 export const percent = (bp: BasisPoints) =>
-  `${new Intl.NumberFormat('es', { maximumFractionDigits: 1 }).format(bp / 100)} %`;
+  `${new Intl.NumberFormat('es', { maximumFractionDigits: 1 }).format(bp / 100)}${NBSP}%`;
 
 export type MarginTone = 'ok' | 'low' | 'loss';
+
+/**
+ * How a price stands against its cost: a loss below the cost, low under the shop's minimum
+ * margin (advice, never a refusal), otherwise fine.
+ */
+export function marginTone(cost: Cents, price: Cents, minimum: BasisPoints): MarginTone {
+  const { onPrice, belowCost } = margin(cost, price);
+  if (belowCost) return 'loss';
+  return minimum > 0 && (onPrice ?? 0) < minimum ? 'low' : 'ok';
+}
 
 /**
  * What a price leaves over the cost, as the form shows it beside the price: the margin on the
  * price and per unit, and whether it is under the shop's minimum or below the cost.
  */
 export function marginNote(cost: Cents, price: Cents, minimum: BasisPoints) {
-  const { unit, onPrice, belowCost } = margin(cost, price);
-  const tone: MarginTone = belowCost
-    ? 'loss'
-    : minimum > 0 && (onPrice ?? 0) < minimum
-      ? 'low'
-      : 'ok';
+  const { unit, onPrice } = margin(cost, price);
   const text =
     onPrice === undefined
       ? undefined
-      : `${percent(onPrice)} de margen · ${formatMoney(unit, { compact: true })} por unidad`;
-  return { tone, text };
+      : `${percent(onPrice)} de margen · ${formatPrice(unit).replace(' ', NBSP)}${NBSP}por unidad`;
+  return { tone: marginTone(cost, price, minimum), text };
 }
 
 /**
@@ -169,12 +174,11 @@ export function priceWarnings(
   if (cost === undefined) return [];
   const warnings: string[] = [];
   const check = (what: string, amount: Cents) => {
-    const { onPrice, belowCost } = margin(cost, amount);
-    if (belowCost)
-      warnings.push(
-        `${what} (${formatMoney(amount, { compact: true })}) está por debajo del coste.`,
-      );
-    else if (minimum > 0 && (onPrice ?? 0) < minimum) {
+    const tone = marginTone(cost, amount, minimum);
+    const { onPrice } = margin(cost, amount);
+    if (tone === 'loss')
+      warnings.push(`${what} (${formatPrice(amount)}) está por debajo del costo.`);
+    else if (tone === 'low') {
       warnings.push(
         `${what} deja ${onPrice === undefined ? 'menos' : percent(onPrice)} de margen, menos del mínimo de la tienda (${percent(minimum)}).`,
       );

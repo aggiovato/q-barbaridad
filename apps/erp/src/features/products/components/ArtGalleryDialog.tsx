@@ -63,13 +63,7 @@ export function ArtGalleryDialog({
 
   const current = ART_GALLERY[tab] ?? ART_GALLERY[0];
   return (
-    <Dialog
-      open={open}
-      onClose={onClose}
-      title="Elegir ilustración"
-      variant="sheet"
-      className="sm:max-w-2xl"
-    >
+    <Dialog open={open} onClose={onClose} title="Elegir ilustración" className="sm:max-w-2xl">
       <div className="flex min-h-0 flex-1 flex-col">
         <div
           role="tablist"

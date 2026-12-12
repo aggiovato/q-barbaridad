@@ -2,7 +2,7 @@
  * The ERP's only door to the network: JSON over fetch with the session cookie. Features call it
  * from their `api/` folder, never from components (offline is the normal case).
  */
-export const API_URL: string =
+const API_URL: string =
   import.meta.env.VITE_API_URL ??
   (import.meta.env.DEV ? 'http://localhost:8787' : 'https://qb-api.aggiovato.dev');
 

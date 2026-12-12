@@ -1,7 +1,8 @@
 import type { ReactNode } from 'react';
 import type { LucideIcon } from 'lucide-react';
 import { EmptyState } from '@qb/ui/components';
-import { PageHeader } from '../../components/PageHeader';
+import { IconDisc } from '../../components/IconDisc';
+import { ScreenBar } from '../../components/ScreenBar';
 
 export interface ComingSoonProps {
   title: string;
@@ -16,16 +17,8 @@ export interface ComingSoonProps {
 export function ComingSoon({ title, lead, Icon, children }: ComingSoonProps) {
   return (
     <>
-      <PageHeader title={title}>{lead}</PageHeader>
-      <EmptyState
-        level="h2"
-        title="En preparación"
-        art={
-          <span className="mx-auto grid size-20 place-items-center rounded-full bg-well">
-            <Icon aria-hidden="true" className="size-9 text-accent-text" strokeWidth={1.75} />
-          </span>
-        }
-      >
+      <ScreenBar title={title} description={lead} />
+      <EmptyState level="h2" title="En preparación" art={<IconDisc Icon={Icon} />}>
         {children}
       </EmptyState>
     </>

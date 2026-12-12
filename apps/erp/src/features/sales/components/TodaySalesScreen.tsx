@@ -1,13 +1,14 @@
 import { useState } from 'react';
-import { ArrowLeft } from 'lucide-react';
+import { ReceiptText } from 'lucide-react';
 import { Link } from 'react-router';
-import { Badge, Button, buttonClass, cn, panelClass, plural } from '@qb/ui/components';
-import { PageHeader } from '../../../components/PageHeader';
+import { Badge, Button, buttonClass, cn, EmptyState, panelClass } from '@qb/ui/components';
+import { IconDisc } from '../../../components/IconDisc';
+import { ScreenBar } from '../../../components/ScreenBar';
+import { UnsentBadge } from '../../sync';
 import { formatPrice } from '../../../lib/money';
+import { formatTime } from '../../../lib/time';
 import { useTodaySales, type TodaySale } from '../hooks/use-today-sales';
 import { VoidSaleDialog } from './VoidSaleDialog';
-
-const time = new Intl.DateTimeFormat('es', { hour: '2-digit', minute: '2-digit' });
 
 /** «Arroz, Jabón de baño y 1 más». */
 function summary(sale: TodaySale) {
@@ -23,63 +24,66 @@ export function TodaySalesScreen() {
   const sales = today?.sales ?? [];
   return (
     <>
-      <PageHeader
-        title="Ventas de hoy"
-        aside={
-          <Link to="/vender" className={buttonClass('outline')}>
-            <ArrowLeft aria-hidden="true" className="size-4" />
-            Volver a vender
-          </Link>
-        }
-      >
-        {today
-          ? `${plural(today.count, 'venta', 'ventas')} · ${formatPrice(today.total)}`
-          : 'Cargando…'}
-      </PageHeader>
-      {today && sales.length === 0 ? (
-        <p className={cn(panelClass('lg'), 'text-center text-ink-muted')}>
-          Aún no hay ventas hoy en este dispositivo.
-        </p>
+      <ScreenBar title="Ventas de hoy" back={{ to: '/vender', label: 'Vender' }} />
+      {/* Nothing until the day is read, so an empty list never flashes. */}
+      {!today ? null : sales.length === 0 ? (
+        <EmptyState
+          level="h2"
+          title="Aún no hay ventas hoy"
+          art={<IconDisc Icon={ReceiptText} />}
+          action={
+            <Link to="/vender" className={buttonClass('primary')}>
+              Vender
+            </Link>
+          }
+        >
+          Las ventas de este dispositivo aparecen aquí en cuanto se cobran.
+        </EmptyState>
       ) : (
-        <ul className={cn(panelClass('none'), 'divide-y divide-line')}>
-          {sales.map((sale) => (
-            <li key={sale.id} className="flex flex-wrap items-center gap-x-4 gap-y-2 px-5 py-4">
-              <span className="w-12 shrink-0 font-semibold text-ink-muted tabular-nums">
-                {time.format(sale.soldAt)}
-              </span>
-              <p className="min-w-0 flex-1 basis-48">
-                <span
-                  className={cn('block truncate text-ink-strong', sale.voided && 'line-through')}
-                >
-                  {summary(sale)}
+        <>
+          <p aria-live="polite" className="mb-3 font-semibold tabular-nums">
+            {today.summary}
+          </p>
+          <ul className={cn(panelClass('none'), 'divide-y divide-line')}>
+            {sales.map((sale) => (
+              <li key={sale.id} className="flex flex-wrap items-center gap-x-4 gap-y-2 px-5 py-4">
+                <span className="w-12 shrink-0 font-semibold text-ink-muted tabular-nums">
+                  {formatTime(sale.soldAt)}
                 </span>
-                {sale.voided && (
-                  <span className="block text-caption text-ink-muted">
-                    Anulada: {sale.voided.reason}
+                <p className="min-w-0 flex-1 basis-48">
+                  <span
+                    className={cn('block truncate text-ink-strong', sale.voided && 'line-through')}
+                  >
+                    {summary(sale)}
                   </span>
-                )}
-              </p>
-              <span className="ml-auto flex items-center gap-2">
-                {sale.voided && <Badge tone="danger">Anulada</Badge>}
-                {!sale.voided && sale.unsent && <Badge tone="neutral">Sin enviar</Badge>}
-                <span
-                  className={cn(
-                    'w-24 text-right font-bold tabular-nums',
-                    sale.voided ? 'text-ink-muted line-through' : 'text-ink-strong',
+                  {sale.voided && (
+                    <span className="block text-caption text-ink-muted">
+                      Anulada: {sale.voided.reason}
+                    </span>
                   )}
-                >
-                  {formatPrice(sale.total)}
+                </p>
+                <span className="ml-auto flex items-center gap-2">
+                  {sale.voided && <Badge tone="danger">Anulada</Badge>}
+                  {!sale.voided && sale.unsent && <UnsentBadge />}
+                  <span
+                    className={cn(
+                      'w-24 text-right font-bold tabular-nums',
+                      sale.voided ? 'text-ink-muted line-through' : 'text-ink-strong',
+                    )}
+                  >
+                    {formatPrice(sale.total)}
+                  </span>
+                  {!sale.voided && (
+                    <Button variant="ghost" onClick={() => setVoiding(sale)}>
+                      Anular
+                      <span className="sr-only"> la venta de las {formatTime(sale.soldAt)}</span>
+                    </Button>
+                  )}
                 </span>
-                {!sale.voided && (
-                  <Button variant="ghost" onClick={() => setVoiding(sale)}>
-                    Anular
-                    <span className="sr-only"> la venta de las {time.format(sale.soldAt)}</span>
-                  </Button>
-                )}
-              </span>
-            </li>
-          ))}
-        </ul>
+              </li>
+            ))}
+          </ul>
+        </>
       )}
       <VoidSaleDialog sale={voiding} onClose={() => setVoiding(undefined)} />
     </>

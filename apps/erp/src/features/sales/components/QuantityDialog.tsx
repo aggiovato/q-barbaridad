@@ -1,11 +1,11 @@
 import { useState, type FormEvent } from 'react';
 import { formatQty, isSellableQty, lineAmount, parseQty, qty, type Qty } from '@qb/domain';
-import { Button, TextField, cn } from '@qb/ui/components';
+import { Button, ChoiceChip, TextField } from '@qb/ui/components';
 import { Dialog } from '../../../components/Dialog';
 import type { ProductRow } from '../../../db/db.types';
 import { formatPrice } from '../../../lib/money';
 import { LOOSE_PRESETS } from '../sales.constants';
-import { sellingPrice } from '../selling';
+import { sellingPrice } from '../../../lib/product';
 
 export interface QuantityDialogProps {
   /** The loose product being weighed; none closes the dialog. */
@@ -68,6 +68,9 @@ function QuantityForm({
       </p>
       <TextField
         label={`Cantidad (${product.unit})`}
+        // Weighing starts by typing the amount: the dialog focuses it on opening.
+        data-autofocus
+        onFocus={(event) => event.target.select()}
         inputMode="decimal"
         autoComplete="off"
         value={text}
@@ -77,20 +80,13 @@ function QuantityForm({
       />
       <div role="group" aria-label="Cantidades rápidas" className="flex flex-wrap gap-2">
         {LOOSE_PRESETS.map((preset) => (
-          <button
+          <ChoiceChip
             key={preset}
-            type="button"
+            pressed={amount === preset}
             onClick={() => setText(asText(preset))}
-            aria-pressed={amount === preset}
-            className={cn(
-              'h-control rounded-full border px-4 font-semibold tabular-nums transition-colors',
-              amount === preset
-                ? 'border-accent bg-accent text-on-accent'
-                : 'border-line-control bg-surface text-ink-strong hover:border-accent',
-            )}
           >
             {asText(preset)} {product.unit}
-          </button>
+          </ChoiceChip>
         ))}
       </div>
       <p className="flex items-baseline justify-between rounded-card bg-well px-4 py-3">

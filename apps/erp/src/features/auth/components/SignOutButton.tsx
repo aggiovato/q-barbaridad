@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { LogOut } from 'lucide-react';
 import { Button, plural } from '@qb/ui/components';
+import { Callout } from '../../../components/Callout';
 import { signOut } from '../actions/sign-out';
 
 /**
@@ -30,13 +31,10 @@ export function SignOutButton() {
         Cerrar sesión
       </Button>
       {blocked !== undefined && (
-        <p
-          role="alert"
-          className="rounded-control bg-warning-soft px-3 py-2 text-small text-warning"
-        >
+        <Callout tone="warning" role="alert">
           Hay {plural(blocked, 'cambio', 'cambios')} sin enviar. Sincroniza con conexión antes de
           cerrar sesión: al cerrarla se borran los datos de este dispositivo.
-        </p>
+        </Callout>
       )}
     </div>
   );

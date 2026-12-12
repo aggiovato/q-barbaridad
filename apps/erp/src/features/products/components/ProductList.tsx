@@ -1,11 +1,13 @@
 import { Link } from 'react-router';
-import { CloudAlert, CloudUpload } from 'lucide-react';
-import { formatQty, qty, type BasisPoints } from '@qb/domain';
+import { CloudAlert } from 'lucide-react';
+import { formatQty, type BasisPoints } from '@qb/domain';
 import { Badge, cn, panelClass, ProductArt, productArt } from '@qb/ui/components';
 import type { CategoryRow, ProductRow } from '../../../db/db.types';
 import { formatPrice } from '../../../lib/money';
-import { availableOf, stockNote, stockText } from '../../../lib/stock';
+import { availableText, RECOUNT_TEXT, stockNote } from '../../../lib/stock';
+import { UnsentBadge } from '../../sync';
 import { percent, productMargin } from '../products';
+import { MARGIN_INK } from './margin-ink';
 
 export interface ProductListProps {
   products: readonly ProductRow[];
@@ -55,8 +57,6 @@ function Price({ product }: { product: ProductRow }) {
   );
 }
 
-const MARGIN_INK = { ok: 'text-ink-muted', low: 'text-warning', loss: 'text-danger' } as const;
-
 /** The margin the price leaves over the last cost, in warning ink under the shop's minimum. */
 function Margin({ product, minimum }: { product: ProductRow; minimum: BasisPoints }) {
   const value = productMargin(product, minimum);
@@ -88,7 +88,7 @@ function Stock({ product }: { product: ProductRow }) {
           note === 'low' && 'font-semibold text-warning',
         )}
       >
-        {stockText(product) ?? formatQty(qty(availableOf(product)), product.unit)}
+        {availableText(product)}
       </span>
       {product.reserved > 0 && (
         <span className="text-caption whitespace-nowrap text-ink-muted tabular-nums">
@@ -97,10 +97,8 @@ function Stock({ product }: { product: ProductRow }) {
       )}
       {product.onHand < 0 && (
         <Badge tone="danger">
-          <span title="Se vendió más de lo registrado: cuenta lo que hay en el estante.">
-            Recontar
-          </span>
-          <span className="sr-only">: se vendió más de lo registrado</span>
+          <span title={RECOUNT_TEXT}>Recontar</span>
+          <span className="sr-only">. {RECOUNT_TEXT}</span>
         </Badge>
       )}
     </span>
@@ -128,12 +126,7 @@ function States({
           No se guardó
         </Badge>
       ) : (
-        pending && (
-          <Badge tone="accent">
-            <CloudUpload aria-hidden="true" className="size-3.5" />
-            Por enviar
-          </Badge>
-        )
+        pending && <UnsentBadge />
       )}
     </span>
   );
@@ -151,11 +144,12 @@ function Name({ product, editable }: { product: ProductRow; editable: boolean })
     </span>
   );
   if (!editable) return name;
-  // The link covers the whole row (its ::after), so the row is one large target with one name.
+  // The link covers the whole row (its ::after), so the row is one large target with one name;
+  // the row draws its focus ring (has-[a:focus-visible]).
   return (
     <Link
       to={`/productos/${product.id}`}
-      className="rounded-sm after:absolute after:inset-0 after:rounded-[inherit] hover:underline focus-visible:focus-ring"
+      className="rounded-sm outline-none after:absolute after:inset-0 hover:underline"
     >
       {name}
     </Link>
@@ -196,7 +190,8 @@ export function ProductList({
               key={product.id}
               className={cn(
                 'relative flex items-start gap-3 px-4 py-3',
-                editable && 'transition-colors hover:bg-canvas',
+                editable &&
+                  'transition-colors hover:bg-canvas has-[a:focus-visible]:focus-ring has-[a:focus-visible]:z-10',
               )}
             >
               <Art product={product} category={category} />
@@ -224,10 +219,14 @@ export function ProductList({
 
       <div className={cn(panelClass('none'), 'max-md:hidden')}>
         <table className="w-full text-left">
-          <thead className="border-b border-line text-small text-ink-muted">
+          {/* The column labels stick under the screen bar, so the figures keep their names. */}
+          <thead className="sticky top-(--screen-bar-h,0px) z-[5] text-small text-ink-muted [&_th]:border-b [&_th]:border-line [&_th]:bg-surface">
             <tr>
-              <th scope="col" className="py-3 pl-5 font-semibold">
+              <th scope="col" className="rounded-tl-panel py-3 pl-5 font-semibold">
                 Producto
+              </th>
+              <th scope="col" className="w-40 px-4 py-3 font-semibold max-xl:hidden">
+                Categoría
               </th>
               <th scope="col" className="w-32 px-4 py-3 text-right font-semibold">
                 Precio
@@ -237,7 +236,7 @@ export function ProductList({
                   Margen
                 </th>
               )}
-              <th scope="col" className="w-36 py-3 pr-5 text-right font-semibold">
+              <th scope="col" className="w-36 rounded-tr-panel py-3 pr-5 text-right font-semibold">
                 Disponible
               </th>
             </tr>
@@ -250,7 +249,8 @@ export function ProductList({
                   key={product.id}
                   className={cn(
                     'relative align-middle',
-                    editable && 'transition-colors hover:bg-canvas',
+                    editable &&
+                      'transition-colors hover:bg-canvas has-[a:focus-visible]:focus-ring has-[a:focus-visible]:z-10',
                   )}
                 >
                   <td className="py-3 pl-5">
@@ -261,11 +261,20 @@ export function ProductList({
                           <Name product={product} editable={editable} />
                           {states(product)}
                         </span>
-                        <span className="truncate text-small text-ink-muted">
+                        {/* From 1280 px the category has its own column; the barcode stays here. */}
+                        <span className="truncate text-small text-ink-muted xl:hidden">
                           {detail(product, category)}
                         </span>
+                        {product.sku && (
+                          <span className="truncate text-small text-ink-muted max-xl:hidden">
+                            {product.sku}
+                          </span>
+                        )}
                       </span>
                     </span>
+                  </td>
+                  <td className="px-4 py-3 text-ink-muted max-xl:hidden">
+                    {category?.name ?? 'Sin categoría'}
                   </td>
                   <td className="px-4 py-3 text-right">
                     <Price product={product} />

@@ -1,10 +1,11 @@
-import { formatQty, qty } from '@qb/domain';
+import { formatQty, qty, QTY_SCALE, units } from '@qb/domain';
 import { RemoveButton, Stepper, cn } from '@qb/ui/components';
 import { formatPrice } from '../../../lib/money';
 import { removeFromTicket, setTicketQty } from '../actions/ticket';
-import { notify } from '../sales-store';
+import { notifyTicket } from '../actions/ticket';
 import type { TicketItem } from '../hooks/use-ticket';
-import { availableOf, isLoose, leftText } from '../selling';
+import { availableOf, leftText } from '../../../lib/stock';
+import { isLoose } from '../selling';
 
 export interface TicketLineRowProps {
   item: TicketItem;
@@ -14,15 +15,15 @@ export interface TicketLineRowProps {
 
 /**
  * A line of the sale: name, price each, the quantity control (a stepper for packs, the weighed
- * amount for loose goods; 44 px, as every touch target) and the line's amount. Says in words when it takes more than is left,
- * and when it may no longer be sold.
+ * amount for loose goods; 44 px, as every touch target) and the line's amount. Says in words
+ * when it takes more than is left, and when it may no longer be sold.
  */
 export function TicketLineRow({ item, onWeigh }: TicketLineRowProps) {
   const { product } = item;
   const loose = isLoose(product);
   // A line taken off (the bin, or «−» at one) can come back from the notice.
-  const removed = (before: Parameters<typeof notify>[1]) =>
-    notify(`Quitaste ${product.name} de la venta`, before);
+  const removed = (before: Parameters<typeof notifyTicket>[1]) =>
+    notifyTicket(`Quitaste ${product.name} de la venta`, before);
   return (
     <li className="grid gap-2 border-b border-line py-3 last:border-b-0">
       <div className="flex items-start justify-between gap-3">
@@ -53,12 +54,12 @@ export function TicketLineRow({ item, onWeigh }: TicketLineRowProps) {
           </button>
         ) : (
           <Stepper
-            value={item.qty / 1000}
+            value={item.qty / QTY_SCALE}
             max={999}
             label={product.name}
             from="la venta"
             onChange={async (next) => {
-              const before = await setTicketQty(product.id, qty(next * 1000));
+              const before = await setTicketQty(product.id, units(next));
               if (next <= 0) removed(before);
             }}
           />

@@ -1,8 +1,8 @@
-import { available, formatQty, qty, type Qty } from '@qb/domain';
+import { available, formatQty, qty, units, type Qty } from '@qb/domain';
 import type { ProductRow } from '../db/db.types';
 
 /** Below this many units available a product counts as running low (thousandths of the unit). */
-export const LOW_STOCK = 5_000;
+const LOW_STOCK = 5_000;
 
 /** How much of a product is free to sell (on hand less what online orders hold). */
 export const availableOf = (product: ProductRow) => available(product.onHand, product.reserved);
@@ -16,7 +16,7 @@ export function stockNote(product: ProductRow): 'out' | 'low' | undefined {
 
 /** «Queda 1 u», «Quedan 3 u», «Quedan 1,5 lb»: how much is left, in agreement with the amount. */
 export const leftText = (left: Qty, unit: ProductRow['unit']) =>
-  `${left === qty(1000) ? 'Queda' : 'Quedan'} ${formatQty(left, unit)}`;
+  `${left === units(1) ? 'Queda' : 'Quedan'} ${formatQty(left, unit)}`;
 
 /** A tile's stock words: «Agotado», «Queda 1 u», or none when there is plenty. */
 export function stockText(product: ProductRow): string | undefined {
@@ -25,3 +25,10 @@ export function stockText(product: ProductRow): string | undefined {
   if (note === 'low') return leftText(qty(availableOf(product)), product.unit);
   return undefined;
 }
+
+/** What can still be sold, in words when it is short («Quedan 3 u», «Agotado»), else the figure. */
+export const availableText = (product: ProductRow) =>
+  stockText(product) ?? formatQty(qty(availableOf(product)), product.unit);
+
+/** Why a product says «Recontar»: its stock fell below zero. */
+export const RECOUNT_TEXT = 'Se vendió más de lo registrado: cuenta lo que hay en el estante.';
