@@ -17,6 +17,7 @@ import type {
   BusinessDay,
   Cents,
   Lifecycle,
+  Offer,
   OrderFulfilment,
   OrderStatus,
   Qty,
@@ -34,7 +35,7 @@ export const EDITABLE_FIELDS = [
   'sku',
   'description',
   'price',
-  'offerPrice',
+  'offer',
   'online',
   'artKey',
 ] as const;
@@ -58,7 +59,9 @@ export interface ProductState {
   averageCost: Cents;
   lastCost: Cents;
   price: Cents;
+  /** Projection of `offer` on `price` (`activeOfferPrice`): what the customer pays now. */
   offerPrice: Cents | null;
+  offer: Offer;
   /** The stored projection, moved by this push's own facts; only costing reads it. */
   onHand: Qty;
   reserved: Qty;

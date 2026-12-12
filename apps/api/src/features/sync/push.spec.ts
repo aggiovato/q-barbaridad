@@ -237,7 +237,7 @@ describe('products', () => {
         sku: null,
         description: null,
         price: 5000,
-        offerPrice: null,
+        offer: { active: false, percent: null },
         online: true,
         unit: 'u',
         openingStock: 3000,
@@ -260,6 +260,41 @@ describe('products', () => {
       { id: a, slug: 'cafe-molido', s: 3000 },
       { id: b, slug: 'cafe-molido-2', s: 3000 },
     ]);
+  });
+
+  const offerOf = (id: string) =>
+    one(
+      'SELECT price_cents AS price, offer_price_cents AS offerPrice, offer_percent AS percent, offer_active AS active FROM products WHERE id = ?',
+      id,
+    );
+
+  it('prices an offer from its percent, to the nearest peso, and follows the price', async () => {
+    const id = newId();
+    await results(owner, [
+      create(id, 'Café', { price: 13500, offer: { active: true, percent: 10 } }),
+    ]);
+    expect(await offerOf(id)).toEqual({ price: 13500, offerPrice: 12200, percent: 10, active: 1 });
+    await results(owner, [command('product.edit', { productId: id, price: 20000 }, T + 1)]);
+    expect(await offerOf(id)).toMatchObject({ offerPrice: 18000, percent: 10 });
+  });
+
+  it('keeps the percent while the offer is off', async () => {
+    const id = newId();
+    await results(owner, [create(id, 'Café', { offer: { active: true, percent: 20 } })]);
+    await results(owner, [
+      command('product.edit', { productId: id, offer: { active: false, percent: 20 } }, T + 1),
+    ]);
+    expect(await offerOf(id)).toEqual({ price: 5000, offerPrice: null, percent: 20, active: 0 });
+  });
+
+  it('reads an offer price from a device before percents as its percent', async () => {
+    const id = newId();
+    const older = create(id, 'Café', { offerPrice: 4500 });
+    delete (older.payload as { offer?: unknown }).offer;
+    await results(owner, [older]);
+    expect(await offerOf(id)).toEqual({ price: 5000, offerPrice: 4500, percent: 10, active: 1 });
+    await results(owner, [command('product.edit', { productId: id, offerPrice: null }, T + 1)]);
+    expect(await offerOf(id)).toEqual({ price: 5000, offerPrice: null, percent: 10, active: 0 });
   });
 
   it('refuses a SKU another product has', async () => {

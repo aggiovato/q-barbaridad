@@ -14,7 +14,9 @@ function actionsFor(command: Command): Action[] {
     case 'product.create':
       return ['product.edit', 'product.price'];
     case 'product.edit':
-      return 'price' in command.payload || 'offerPrice' in command.payload
+      return 'price' in command.payload ||
+        'offer' in command.payload ||
+        'offerPrice' in command.payload
         ? ['product.edit', 'product.price']
         : ['product.edit'];
     case 'cash.movement':

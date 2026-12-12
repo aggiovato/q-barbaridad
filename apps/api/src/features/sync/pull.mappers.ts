@@ -31,6 +31,7 @@ export function toPulledChanges(records: PulledRecords, view: PullView): PulledC
       ...(view.costs && { averageCost: row.averageCostCents, lastCost: row.lastCostCents }),
       price: row.priceCents,
       offerPrice: row.offerPriceCents,
+      offer: { active: row.offerActive, percent: row.offerPercent },
       onHand: row.stockOnHandMilli,
       reserved: row.reservedMilli,
       // Photos arrive with R2; until then products show their illustration.

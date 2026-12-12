@@ -18,10 +18,21 @@ export async function seedProducts(api: Api) {
     api.db
       .prepare(
         `INSERT INTO products (id, name, slug, unit, lifecycle, average_cost_cents, last_cost_cents, price_cents,
-           offer_price_cents, stock_on_hand_milli, created_at, updated_at)
-         VALUES (?, ?, ?, ?, ?, 100, 100, ?, ?, ?, 0, 0)`,
+           offer_price_cents, offer_percent, offer_active, stock_on_hand_milli, created_at, updated_at)
+         VALUES (?, ?, ?, ?, ?, 100, 100, ?, ?, ?, ?, ?, 0, 0)`,
       )
-      .bind(id, name, name.toLowerCase(), unit, lifecycle, price, offer, stock);
+      .bind(
+        id,
+        name,
+        name.toLowerCase(),
+        unit,
+        lifecycle,
+        price,
+        offer,
+        offer === null ? null : Math.round((1 - offer / price) * 100),
+        offer === null ? 0 : 1,
+        stock,
+      );
   // The stock as a fact too, as the ERP records it: a sync rebuilds stock from its facts.
   const opening = (id: string, stock: number) =>
     api.db

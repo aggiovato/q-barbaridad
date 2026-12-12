@@ -45,7 +45,7 @@ export const catalogStatements = (now) => {
     const cost = product.costPesos * 100;
     const stockMilli = product.stock * 1000;
     out.push(
-      `INSERT INTO products (id, name, slug, category_id, unit, description, art_key, average_cost_cents, last_cost_cents, price_cents, offer_price_cents, stock_on_hand_milli, created_at, updated_at) VALUES ${row(
+      `INSERT INTO products (id, name, slug, category_id, unit, description, art_key, average_cost_cents, last_cost_cents, price_cents, offer_price_cents, offer_percent, offer_active, stock_on_hand_milli, created_at, updated_at) VALUES ${row(
         [
           productId,
           product.name,
@@ -58,11 +58,16 @@ export const catalogStatements = (now) => {
           cost,
           product.pricePesos * 100,
           product.offerPricePesos === null ? null : product.offerPricePesos * 100,
+          // The percent the demo's offer price stands for, as migration 0004 reads it.
+          product.offerPricePesos === null
+            ? null
+            : Math.round((1 - product.offerPricePesos / product.pricePesos) * 100),
+          product.offerPricePesos === null ? 0 : 1,
           stockMilli,
           now,
           now,
         ],
-      )} ON CONFLICT(id) DO UPDATE SET name = excluded.name, category_id = excluded.category_id, description = excluded.description, art_key = excluded.art_key, price_cents = excluded.price_cents, offer_price_cents = excluded.offer_price_cents, updated_at = excluded.updated_at;`,
+      )} ON CONFLICT(id) DO UPDATE SET name = excluded.name, category_id = excluded.category_id, description = excluded.description, art_key = excluded.art_key, price_cents = excluded.price_cents, offer_price_cents = excluded.offer_price_cents, offer_percent = excluded.offer_percent, offer_active = excluded.offer_active, updated_at = excluded.updated_at;`,
     );
     // The opening stock as a fact, written once: the projection above matches it.
     if (stockMilli > 0) {
