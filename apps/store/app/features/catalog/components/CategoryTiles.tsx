@@ -3,7 +3,7 @@ import { LayoutGrid } from 'lucide-react';
 import { Link } from 'react-router';
 import { ProductArt } from '@qb/ui/components';
 import { countProducts } from '../../../lib/plural';
-import { CATEGORIES, PRODUCTS } from '../data/catalog';
+import { useShopNav } from '../data/shop-nav';
 
 /**
  * Category entry tiles for the home page. Six tiles (five categories plus the whole catalog) so
@@ -11,13 +11,14 @@ import { CATEGORIES, PRODUCTS } from '../data/catalog';
  */
 export function CategoryTiles() {
   const id = useId();
+  const nav = useShopNav();
   return (
     <section aria-labelledby={id} className="@container">
       <h2 id={id} className="mb-3 text-title font-bold">
         Compra por categoría
       </h2>
       <ul className="grid grid-cols-2 gap-3 @xl:grid-cols-3 @6xl:grid-cols-6">
-        {CATEGORIES.map((category) => (
+        {nav.categories.map((category) => (
           <li key={category.slug}>
             <Link
               to={`/catalogo/${category.slug}`}
@@ -43,7 +44,7 @@ export function CategoryTiles() {
             <LayoutGrid className="size-7" aria-hidden="true" />
             <span>
               <span className="block text-lead font-bold">Todo el catálogo</span>
-              <span className="text-small tabular-nums">{countProducts(PRODUCTS.length)}</span>
+              <span className="text-small tabular-nums">{countProducts(nav.total)}</span>
             </span>
           </Link>
         </li>

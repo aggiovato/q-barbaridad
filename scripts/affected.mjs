@@ -6,7 +6,7 @@
  *
  *   apps/store, e2e/, playwright.config.ts → store
  *   apps/erp, e2e/erp/, playwright.erp.config.ts → erp
- *   apps/api                               → api, and erp (its e2e run the API)
+ *   apps/api                               → api, store and erp (both e2e run the API)
  *   packages/* (ui, domain…)               → every app, which import them
  *   documentation (*.md, .claude/, .impeccable/, docs/) → neither
  *   anything else (lockfile, root configs, scripts/, .github/) → all
@@ -50,8 +50,9 @@ function affected(files) {
     )
       result.store = true;
     else if (file.startsWith('apps/api/')) {
-      // The ERP's e2e run the API's code against its database.
+      // The store reads the API through its binding, and both apps' e2e run the API's code.
       result.api = true;
+      result.store = true;
       result.erp = true;
     } else return ALL;
   }

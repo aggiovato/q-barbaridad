@@ -12,6 +12,7 @@ import {
   rescueFor,
   type SortKey,
 } from '../features/catalog';
+import { loadCatalog } from '../features/catalog/index.server';
 import { AddToOrder } from '../features/order';
 import { pageTitle } from '../lib/page-title';
 import { countProducts } from '../lib/plural';
@@ -25,18 +26,25 @@ const SORTS: Array<{ value: SortKey; label: string }> = [
 
 const isSort = (value: string | null): value is SortKey => SORTS.some((s) => s.value === value);
 
-export function loader({ params, request }: Route.LoaderArgs) {
+export async function loader({ params, request, context }: Route.LoaderArgs) {
+  const catalog = await loadCatalog(context);
   const url = new URL(request.url);
   // The header search sends the category as a query parameter; the path wins when both exist.
   const slug = params.categoria ?? url.searchParams.get('categoria') ?? undefined;
-  const category = slug ? getCategory(slug) : undefined;
+  const category = slug ? getCategory(catalog, slug) : undefined;
   if (slug && !category) throw data('Categoría no encontrada', { status: 404 });
   const q = url.searchParams.get('q')?.trim() ?? '';
   const orden = url.searchParams.get('orden');
   const sort = isSort(orden) ? orden : 'relevancia';
   const onlyAvailable = url.searchParams.get('disponibles') === '1';
   const onlyOffers = url.searchParams.get('ofertas') === '1';
-  const products = findProducts({ category: category?.slug, q, sort, onlyAvailable, onlyOffers });
+  const products = findProducts(catalog, {
+    category: category?.slug,
+    q,
+    sort,
+    onlyAvailable,
+    onlyOffers,
+  });
   return {
     category: category ?? null,
     q,
@@ -44,8 +52,10 @@ export function loader({ params, request }: Route.LoaderArgs) {
     onlyAvailable,
     onlyOffers,
     products,
-    rescue: products.length ? null : rescueFor(category?.slug, q, onlyAvailable || onlyOffers),
-    popular: products.length ? [] : popular().slice(0, 4),
+    rescue: products.length
+      ? null
+      : rescueFor(catalog, category?.slug, q, onlyAvailable || onlyOffers),
+    popular: products.length ? [] : popular(catalog).slice(0, 4),
   };
 }
 

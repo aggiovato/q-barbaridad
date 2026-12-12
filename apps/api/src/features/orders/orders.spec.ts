@@ -1,4 +1,4 @@
-import { PlacedOrder, StoreProduct } from '@qb/contracts';
+import { PlacedOrder, StoreCatalog } from '@qb/contracts';
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { services } from '../../services';
 import { RETIRED, RICE, seedProducts, SOAP } from '../../test/fixtures';
@@ -54,8 +54,8 @@ describe('placing an order', () => {
     expect(await reserved(RICE)).toBe(1500);
     expect(await reserved(SOAP)).toBe(1000);
     // The soap is now held: the store shows it as unavailable.
-    const list = StoreProduct.array().parse(await (await api.call('/store/products')).json());
-    expect(list[1]?.available).toBe(false);
+    const { products } = StoreCatalog.parse(await (await api.call('/store/catalog')).json());
+    expect(products.find((product) => product.id === SOAP)?.available).toBe(false);
   });
 
   it('returns the same order when the browser sends it again', async () => {

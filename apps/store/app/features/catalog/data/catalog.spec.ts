@@ -1,30 +1,25 @@
+import { qty } from '@qb/domain';
 import { describe, expect, it } from 'vitest';
+import { catalog, DEMO, product } from '../../../test/catalog';
 import {
-  CATEGORIES,
-  PRODUCTS,
   countByCategory,
   findProducts,
-  getProduct,
   offerPercent,
   offers,
   popular,
   related,
   rescueFor,
+  toProduct,
   type Product,
 } from './catalog';
 
-const slugs = (products: Product[]) => products.map((product) => product.slug);
-const product = (slug: string) => {
-  const found = getProduct(slug);
-  if (!found) throw new Error(`no product ${slug}`);
-  return found;
-};
+const slugs = (products: Product[]) => products.map((each) => each.slug);
 
-describe('the demo catalog', () => {
+describe('the catalogue from the API', () => {
   it('has unique slugs, known categories and whole cents', () => {
-    expect(new Set(slugs(PRODUCTS)).size).toBe(PRODUCTS.length);
-    const categories = new Set(CATEGORIES.map((category) => category.slug));
-    for (const item of PRODUCTS) {
+    expect(new Set(slugs(catalog.products)).size).toBe(catalog.products.length);
+    const categories = new Set(catalog.categories.map((category) => category.slug));
+    for (const item of catalog.products) {
       expect(categories.has(item.category), item.slug).toBe(true);
       expect(Number.isInteger(item.price), item.slug).toBe(true);
       if (item.listPrice !== undefined)
@@ -33,56 +28,61 @@ describe('the demo catalog', () => {
   });
 
   it('counts the products of each category', () => {
-    const total = CATEGORIES.reduce((sum, category) => sum + countByCategory(category.slug), 0);
-    expect(total).toBe(PRODUCTS.length);
-    expect(countByCategory('nada')).toBe(0);
+    const total = catalog.categories.reduce(
+      (sum, category) => sum + countByCategory(catalog, category.slug),
+      0,
+    );
+    expect(total).toBe(catalog.products.length);
+    expect(countByCategory(catalog, 'nada')).toBe(0);
   });
 });
 
 describe('findProducts', () => {
   it('returns everything with no query, sold out last', () => {
-    const found = findProducts({});
-    expect(found).toHaveLength(PRODUCTS.length);
+    const found = findProducts(catalog, {});
+    expect(found).toHaveLength(catalog.products.length);
     const firstSoldOut = found.findIndex((item) => item.stock === 0);
     expect(found.slice(firstSoldOut).every((item) => item.stock === 0)).toBe(true);
   });
 
   it('puts popular products first among those in stock', () => {
-    const inStock = findProducts({}).filter((item) => item.stock > 0);
+    const inStock = findProducts(catalog, {}).filter((item) => item.stock > 0);
     const firstPlain = inStock.findIndex((item) => !item.popular);
     expect(inStock.slice(firstPlain).some((item) => item.popular)).toBe(false);
   });
 
   it('narrows to a category', () => {
-    const found = findProducts({ category: 'papeleria' });
-    expect(found.length).toBe(countByCategory('papeleria'));
+    const found = findProducts(catalog, { category: 'papeleria' });
+    expect(found.length).toBe(countByCategory(catalog, 'papeleria'));
     expect(found.every((item) => item.category === 'papeleria')).toBe(true);
   });
 
   it('searches name and description, ignoring accents, case and spaces', () => {
-    expect(slugs(findProducts({ q: 'jabon' }))).toEqual(['jabon-de-bano']);
-    expect(slugs(findProducts({ q: '  JABÓN ' }))).toEqual(['jabon-de-bano']);
-    expect(slugs(findProducts({ q: 'grafito' }))).toEqual(['lapiz-hb']);
-    expect(findProducts({ q: 'zzz' })).toEqual([]);
+    expect(slugs(findProducts(catalog, { q: 'jabon' }))).toEqual(['jabon-de-bano']);
+    expect(slugs(findProducts(catalog, { q: '  JABÓN ' }))).toEqual(['jabon-de-bano']);
+    expect(slugs(findProducts(catalog, { q: 'grafito' }))).toEqual(['lapiz-hb']);
+    expect(findProducts(catalog, { q: 'zzz' })).toEqual([]);
   });
 
   it('keeps only products in stock, or only offers', () => {
-    expect(findProducts({ onlyAvailable: true }).every((item) => item.stock > 0)).toBe(true);
-    expect(slugs(findProducts({ onlyAvailable: true }))).not.toContain('leche-en-polvo');
-    const deals = findProducts({ onlyOffers: true });
+    expect(findProducts(catalog, { onlyAvailable: true }).every((item) => item.stock > 0)).toBe(
+      true,
+    );
+    expect(slugs(findProducts(catalog, { onlyAvailable: true }))).not.toContain('leche-en-polvo');
+    const deals = findProducts(catalog, { onlyOffers: true });
     expect(deals.length).toBeGreaterThan(0);
     expect(deals.every((item) => item.listPrice !== undefined)).toBe(true);
   });
 
   it('sorts by price both ways', () => {
-    const up = findProducts({ sort: 'precio-asc' }).map((item) => item.price);
+    const up = findProducts(catalog, { sort: 'precio-asc' }).map((item) => item.price);
     expect(up).toEqual([...up].sort((a, b) => a - b));
-    const down = findProducts({ sort: 'precio-desc' }).map((item) => item.price);
+    const down = findProducts(catalog, { sort: 'precio-desc' }).map((item) => item.price);
     expect(down).toEqual([...up].reverse());
   });
 
   it('combines every criterion', () => {
-    const found = findProducts({
+    const found = findProducts(catalog, {
       category: 'alimentos',
       onlyAvailable: true,
       onlyOffers: true,
@@ -92,9 +92,9 @@ describe('findProducts', () => {
   });
 
   it('does not reorder the catalog itself', () => {
-    const before = slugs(PRODUCTS);
-    findProducts({ sort: 'precio-desc' });
-    expect(slugs(PRODUCTS)).toEqual(before);
+    const before = slugs(catalog.products);
+    findProducts(catalog, { sort: 'precio-desc' });
+    expect(slugs(catalog.products)).toEqual(before);
   });
 });
 
@@ -105,37 +105,39 @@ describe('offers and shelves', () => {
   });
 
   it('offers and popular leave sold-out products out', () => {
-    expect(offers().every((item) => item.listPrice !== undefined && item.stock > 0)).toBe(true);
-    expect(popular().every((item) => item.popular && item.stock > 0)).toBe(true);
+    expect(offers(catalog).every((item) => item.listPrice !== undefined && item.stock > 0)).toBe(
+      true,
+    );
+    expect(popular(catalog).every((item) => item.popular && item.stock > 0)).toBe(true);
   });
 
   it('relates products of the same category, in stock, never the product itself', () => {
     const rice = product('arroz');
-    const others = related(rice);
+    const others = related(catalog, rice);
     expect(others.length).toBeLessThanOrEqual(4);
     expect(slugs(others)).not.toContain('arroz');
     expect(slugs(others)).not.toContain('leche-en-polvo');
     expect(others.every((item) => item.category === 'alimentos')).toBe(true);
-    expect(related(rice, 2)).toHaveLength(2);
+    expect(related(catalog, rice, 2)).toHaveLength(2);
   });
 });
 
 describe('rescueFor', () => {
   it('drops the filters first, keeping the category and the search', () => {
-    expect(rescueFor('alimentos', 'leche', true)).toEqual({
+    expect(rescueFor(catalog, 'alimentos', 'leche', true)).toEqual({
       kind: 'filters',
       to: '/catalogo/alimentos?q=leche',
       count: 1,
     });
-    expect(rescueFor(undefined, '', true)).toEqual({
+    expect(rescueFor(catalog, undefined, '', true)).toEqual({
       kind: 'filters',
       to: '/catalogo',
-      count: PRODUCTS.length,
+      count: catalog.products.length,
     });
   });
 
   it('then drops the category the search ran in', () => {
-    expect(rescueFor('alimentos', 'jabón', false)).toEqual({
+    expect(rescueFor(catalog, 'alimentos', 'jabón', false)).toEqual({
       kind: 'category',
       to: `/catalogo?q=${encodeURIComponent('jabón')}`,
       count: 1,
@@ -143,7 +145,35 @@ describe('rescueFor', () => {
   });
 
   it('is null when nothing would find anything', () => {
-    expect(rescueFor(undefined, 'zzz', false)).toBeNull();
-    expect(rescueFor('alimentos', 'zzz', true)).toBeNull();
+    expect(rescueFor(catalog, undefined, 'zzz', false)).toBeNull();
+    expect(rescueFor(catalog, 'alimentos', 'zzz', true)).toBeNull();
+  });
+});
+
+describe('a product from the API', () => {
+  const coffee = DEMO.products.find((each) => each.slug === 'cafe-molido');
+  if (!coffee) throw new Error('no coffee in the demo');
+
+  it('can be ordered up to what is left when little is, a basketful when there is plenty', () => {
+    expect(toProduct(coffee).stock).toBe(3);
+    expect(toProduct({ ...coffee, left: null }).stock).toBe(99);
+    expect(toProduct({ ...coffee, available: false, left: qty(0) }).stock).toBe(0);
+    // Half a pound left of a loose good still lets one be ordered.
+    expect(toProduct({ ...coffee, unit: 'lb', left: qty(500) }).stock).toBe(1);
+  });
+
+  it('says how loose goods sell, keeps the offer as list price, and draws its art', () => {
+    expect(product('arroz')).toMatchObject({ unit: 'por lb', category: 'alimentos', art: 'rice' });
+    expect(product('cafe-molido')).toMatchObject({ unit: '', price: 120000, listPrice: 135000 });
+    expect(toProduct({ ...coffee, artKey: null, category: null }).art).toBe('generic');
+  });
+
+  it('gives a category the ERP added its own art and no line', () => {
+    const fresh = catalog.categories.find((each) => each.slug === 'alimentos');
+    expect(fresh).toMatchObject({
+      blurb: 'Granos, aceite, café',
+      art: 'rice',
+      tile: 'cat-alimentos',
+    });
   });
 });

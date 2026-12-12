@@ -4,7 +4,8 @@ name: Store
 #   check → types (the store and the packages it imports) and the store's unit tests
 #   build → the production build; its build/ is what e2e tests and, later, what a deploy publishes
 #   e2e   → Playwright against that build, desktop and Pixel 7: flows, axe, overflow and the
-#           first-load budgets (e2e/budgets.spec.ts)
+#           first-load budgets (e2e/budgets.spec.ts). The build runs with the API beside it (an
+#           auxiliary worker) on a fresh local database holding the demo catalogue.
 on:
   workflow_call:
 
@@ -32,12 +33,14 @@ jobs:
       - uses: ./.github/actions/setup
       - run: pnpm --filter store build
       # The Cloudflare plugin also writes .wrangler/deploy/config.json, which points preview (and
-      # wrangler deploy) at build/server/wrangler.json: both travel, hidden folder included.
+      # wrangler deploy) at build/server/wrangler.json, and builds the API it runs beside the store
+      # in preview into dist/ (wrangler deploy ignores it): all travel, hidden folder included.
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: store-build
           path: |
             apps/store/build/
+            apps/store/dist/
             apps/store/.wrangler/deploy/
           include-hidden-files: true
           if-no-files-found: error

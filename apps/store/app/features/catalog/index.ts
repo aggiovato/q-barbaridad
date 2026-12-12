@@ -4,25 +4,27 @@
  * to the order) comes in through `ProductAction`.
  */
 export {
-  CATEGORIES,
   LOW_STOCK,
-  PRODUCTS,
+  PLENTY,
   countByCategory,
   findProducts,
   getCategory,
-  getProduct,
   isOffer,
   offerPercent,
   offers,
   popular,
   related,
   rescueFor,
+  toCatalog,
+  toProduct,
   type Rescue,
+  type Catalog,
   type Category,
   type Product,
   type ProductQuery,
   type SortKey,
 } from './data/catalog';
+export { EMPTY_NAV, shopNav, useShopNav, type ShopNav } from './data/shop-nav';
 export { CategoryMenu } from './components/CategoryMenu';
 export { CategoryTiles } from './components/CategoryTiles';
 export { NoResults } from './components/NoResults';

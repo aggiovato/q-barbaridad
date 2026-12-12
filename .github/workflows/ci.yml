@@ -10,8 +10,9 @@ name: CI
 #   api       → api.yml: types and endpoint tests against a local D1
 #   ci        → the one check branch protection requires: green when every job that ran passed
 #               (a skipped app counts as passed), red if any failed or was cancelled
-#   deploy    → only once CI is green and the store was checked: deploy-store.yml publishes the
-#               very build e2e tested, a pr-N preview for a PR and production for main
+#   deploy    → only once CI is green and the store was checked (and after deploy-api when that
+#               ran: the store reads the API through a service binding): deploy-store.yml
+#               publishes the very build e2e tested, a pr-N preview for a PR and production for main
 #   deploy-api → on main only, once CI is green and the API was checked: deploy-api.yml applies
 #               the D1 migrations, then deploys qb-api (no previews: they would share production's
 #               database)
@@ -114,9 +115,11 @@ jobs:
 
   deploy:
     name: Deploy the store
-    needs: [ci, store]
+    # After the API when that deploys too: the store reads it, so a new endpoint must be live first.
+    needs: [ci, store, deploy-api]
     if: >-
       !cancelled() && needs.ci.result == 'success' && needs.store.result == 'success' &&
+      (needs.deploy-api.result == 'success' || needs.deploy-api.result == 'skipped') &&
       (github.event_name == 'pull_request' || github.ref == 'refs/heads/main')
     permissions:
       contents: read

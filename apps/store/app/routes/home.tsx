@@ -1,7 +1,8 @@
 import { HowItWorks } from '../components/home/HowItWorks';
 import { PromoBanner } from '../components/home/PromoBanner';
 import { ShopColumns } from '../components/layout/ShopColumns';
-import { CategoryTiles, Shelf, isOffer, offers, popular } from '../features/catalog';
+import { CategoryTiles, Shelf, isOffer, offers, popular, type Product } from '../features/catalog';
+import { loadCatalog } from '../features/catalog/index.server';
 import { AddToOrder } from '../features/order';
 import type { Route } from './+types/home';
 
@@ -14,13 +15,20 @@ export const meta: Route.MetaFunction = () => [
   },
 ];
 
-export function loader() {
-  // Offers have their own shelf, so the popular one shows other products.
+export async function loader({ context }: Route.LoaderArgs) {
+  const catalog = await loadCatalog(context);
+  // Offers have their own shelf, so the second one shows other products: the best sellers, or,
+  // until the shop has sold enough to rank them, what is on the shelf.
+  const plain = (products: Product[]) => products.filter((product) => !isOffer(product));
+  const ranked = plain(popular(catalog));
   return {
-    offers: offers().slice(0, 7),
-    popular: popular()
-      .filter((product) => !isOffer(product))
-      .slice(0, 7),
+    offers: offers(catalog).slice(0, 7),
+    second: ranked.length
+      ? { title: 'Lo más pedido', products: ranked.slice(0, 7) }
+      : {
+          title: 'Del catálogo',
+          products: plain(catalog.products.filter((product) => product.stock > 0)).slice(0, 7),
+        },
   };
 }
 
@@ -35,8 +43,8 @@ export default function Home({ loaderData }: Route.ComponentProps) {
         moreTo="/catalogo?ofertas=1"
       />
       <Shelf
-        title="Lo más pedido"
-        products={loaderData.popular}
+        title={loaderData.second.title}
+        products={loaderData.second.products}
         action={AddToOrder}
         moreTo="/catalogo"
       />
