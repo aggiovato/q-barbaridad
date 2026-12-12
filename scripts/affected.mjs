@@ -5,8 +5,8 @@
  * with one git cannot diff against, everything runs.
  *
  *   apps/store, e2e/, playwright.config.ts → store
- *   apps/erp                               → erp
- *   apps/api                               → api
+ *   apps/erp, e2e/erp/, playwright.erp.config.ts → erp
+ *   apps/api                               → api, and erp (its e2e run the API)
  *   packages/* (ui, domain…)               → every app, which import them
  *   documentation (*.md, .claude/, .impeccable/, docs/) → neither
  *   anything else (lockfile, root configs, scripts/, .github/) → all
@@ -38,14 +38,22 @@ function affected(files) {
   for (const file of files) {
     if (isDocs(file)) continue;
     if (
+      file.startsWith('apps/erp/') ||
+      file.startsWith('e2e/erp/') ||
+      file === 'playwright.erp.config.ts'
+    )
+      result.erp = true;
+    else if (
       file.startsWith('apps/store/') ||
       file.startsWith('e2e/') ||
       file === 'playwright.config.ts'
     )
       result.store = true;
-    else if (file.startsWith('apps/erp/')) result.erp = true;
-    else if (file.startsWith('apps/api/')) result.api = true;
-    else return ALL;
+    else if (file.startsWith('apps/api/')) {
+      // The ERP's e2e run the API's code against its database.
+      result.api = true;
+      result.erp = true;
+    } else return ALL;
   }
   return result;
 }
