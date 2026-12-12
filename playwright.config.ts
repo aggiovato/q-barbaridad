@@ -3,6 +3,8 @@ import { defineConfig, devices } from '@playwright/test';
 // E2E against the store's production build served by Vite preview on the Workers runtime.
 export default defineConfig({
   testDir: 'e2e',
+  // The ERP's e2e have their own config (playwright.erp.config.ts) and servers.
+  testIgnore: 'erp/**',
   fullyParallel: true,
   // In CI a stray `test.only` fails the run, and one retry records the trace of a flaky failure.
   forbidOnly: !!process.env.CI,
