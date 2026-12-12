@@ -4,6 +4,8 @@ import {
   CASH_MOVEMENT_KINDS,
   LIFECYCLE_ACTIONS,
   LIFECYCLES,
+  OFFER_PERCENT_MAX,
+  OFFER_PERCENT_MIN,
   ORDER_EVENTS,
   ORDER_FULFILMENTS,
   ORDER_HOLDS,
@@ -73,6 +75,17 @@ export const CashMovementKind = z.enum(CASH_MOVEMENT_KINDS);
 export const PurchasePayment = z.enum(PURCHASE_PAYMENTS);
 
 /** Free text people type (reasons, notes), trimmed; required ones may not be blank. */
+/**
+ * A product's offer: on or off, and the whole percent it takes off (kept while off, so switching
+ * it back on is one tap). The server works out the offer price from it.
+ */
+export const Offer = z
+  .object({
+    active: z.boolean(),
+    percent: z.int().min(OFFER_PERCENT_MIN).max(OFFER_PERCENT_MAX).nullable(),
+  })
+  .refine((offer) => !offer.active || offer.percent !== null, 'an offer on needs its percent');
+
 export const Note = z.string().trim().max(500);
 export const Reason = Note.min(1, 'a reason is required');
 
