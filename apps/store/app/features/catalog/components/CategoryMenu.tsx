@@ -2,12 +2,7 @@ import { useId } from 'react';
 import { LayoutGrid } from 'lucide-react';
 import { NavLink } from 'react-router';
 import { ProductArt, cn, panelClass } from '@qb/ui/components';
-import { CATEGORIES, PRODUCTS, countByCategory } from '../data/catalog';
-
-const ITEMS = [
-  { slug: '', name: 'Todo el catálogo', art: null, count: PRODUCTS.length },
-  ...CATEGORIES.map((category) => ({ ...category, count: countByCategory(category.slug) })),
-];
+import { useShopNav } from '../data/shop-nav';
 
 const href = (slug: string) => (slug ? `/catalogo/${slug}` : '/catalogo');
 
@@ -21,6 +16,11 @@ export interface CategoryMenuProps {
  */
 export function CategoryMenu({ variant }: CategoryMenuProps) {
   const id = useId();
+  const nav = useShopNav();
+  const ITEMS = [
+    { slug: '', name: 'Todo el catálogo', art: null, count: nav.total },
+    ...nav.categories,
+  ];
   if (variant === 'chips') {
     return (
       <nav aria-label="Categorías" className="scroller -mx-4 px-4 py-1 sm:-mx-6 sm:px-6">

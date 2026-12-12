@@ -1,6 +1,7 @@
 import { z } from 'zod';
 import {
   Amount,
+  Counted,
   Id,
   Instant,
   Note,
@@ -14,20 +15,41 @@ import {
 
 /** What the public store reads and sends: the catalogue, placing an order and looking it up. */
 
+export const StoreCategory = z.object({ slug: z.string(), name: z.string() });
+
 export const StoreProduct = z.object({
   id: Id,
   slug: z.string(),
   name: z.string(),
-  category: z.string().nullable(),
+  category: StoreCategory.nullable(),
   unit: SaleUnit,
+  description: z.string().nullable(),
   price: Amount,
   /** The list price while an offer runs. */
   listPrice: Amount.nullable(),
   imageUrl: z.url().nullable(),
   artKey: z.string().nullable(),
-  /** Never the stock figure itself: the store only says whether it can be ordered. */
   available: z.boolean(),
+  /**
+   * How much is left (thousandths of the unit) only when little is, so the store can say
+   * «Quedan 3» and cap the basket; null while there is plenty. Never the full stock figure.
+   */
+  left: Counted.nullable(),
+  /** Among the shop's best sellers lately (the ranking the ERP's quick-sale grid uses). */
+  popular: z.boolean(),
 });
+
+/** Everything the store's pages are drawn from: the categories in order and what is on sale. */
+export const StoreCatalog = z.object({
+  categories: z.array(StoreCategory),
+  products: z.array(StoreProduct),
+});
+
+/**
+ * One product's page, on sale or not: a link shared before it was paused or retired still
+ * opens it, saying it is no longer available.
+ */
+export const StoreProductPage = z.object({ product: StoreProduct, onSale: z.boolean() });
 
 export const PlaceOrder = z
   .object({
@@ -99,7 +121,10 @@ export const OrderLookup = z.union([
   z.object({ code: z.string(), phoneLast4: z.string().regex(/^\d{4}$/) }),
 ]);
 
+export type StoreCategory = z.infer<typeof StoreCategory>;
 export type StoreProduct = z.infer<typeof StoreProduct>;
+export type StoreCatalog = z.infer<typeof StoreCatalog>;
+export type StoreProductPage = z.infer<typeof StoreProductPage>;
 export type PlaceOrder = z.infer<typeof PlaceOrder>;
 export type PlacedOrder = z.infer<typeof PlacedOrder>;
 export type OrderShort = z.infer<typeof OrderShort>;

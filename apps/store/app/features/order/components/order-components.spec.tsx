@@ -3,16 +3,15 @@ import { act, fireEvent, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter } from 'react-router';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { getProduct, type Product } from '../../catalog';
+import type { Product } from '../../catalog';
+import { product as demoProduct } from '../../../test/catalog';
 import { clearOrder, removeLine, setQuantity, useOrderLines } from '../order-store';
 import { AddToOrder } from './AddToOrder';
 import { OrderToast } from './OrderToast';
 import { StockBadge } from './StockBadge';
 
 const product = (slug: string): Product => {
-  const found = getProduct(slug);
-  if (!found) throw new Error(`no product ${slug}`);
-  return found;
+  return demoProduct(slug);
 };
 const rice = product('arroz'); // 40 in stock
 const coffee = product('cafe-molido'); // 3 in stock

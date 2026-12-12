@@ -1,8 +1,10 @@
 // @vitest-environment happy-dom
 import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { createRoutesStub, useLocation } from 'react-router';
+import { createRoutesStub, Outlet, useLocation } from 'react-router';
 import { afterEach, describe, expect, it, vi } from 'vitest';
+import { shopNav } from '../features/catalog';
+import { catalog } from '../test/catalog';
 import { SearchForm } from './layout/SearchForm';
 
 describe('SearchForm', () => {
@@ -17,16 +19,25 @@ describe('SearchForm', () => {
       addEventListener: () => {},
       removeEventListener: () => {},
     }));
+    // The menus read the categories from the root route's loader, as in the app.
     const Stub = createRoutesStub([
-      { path: '/', Component: SearchForm },
       {
-        path: '/catalogo',
-        Component: () => (
-          <>
-            <SearchForm />
-            <Results />
-          </>
-        ),
+        id: 'root',
+        path: '/',
+        loader: () => ({ nav: shopNav(catalog) }),
+        Component: Outlet,
+        children: [
+          { index: true, Component: SearchForm },
+          {
+            path: 'catalogo',
+            Component: () => (
+              <>
+                <SearchForm />
+                <Results />
+              </>
+            ),
+          },
+        ],
       },
     ]);
     return render(<Stub initialEntries={[url]} />);
@@ -55,9 +66,10 @@ describe('SearchForm', () => {
   // happy-dom neither drops a disabled fieldset's controls from FormData nor matches them as
   // :disabled (browsers do both), so the phone's search reaching the whole catalog is checked in
   // e2e, in Chromium.
-  it('disables the hidden scope on a phone, so a search covers the catalog', () => {
+  it('disables the hidden scope on a phone, so a search covers the catalog', async () => {
     renderAt('/catalogo?categoria=aseo', false);
-    expect(screen.getByRole('group').hasAttribute('disabled')).toBe(true);
+    // The root loader runs first: the form appears once the categories are in.
+    expect((await screen.findByRole('group')).hasAttribute('disabled')).toBe(true);
   });
 
   it('«/» jumps to the field, but not while typing in it', async () => {

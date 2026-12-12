@@ -13,8 +13,11 @@ export default defineConfig({
     { name: 'desktop', use: { ...devices['Desktop Chrome'] } },
     { name: 'mobile', use: { ...devices['Pixel 7'] } },
   ],
+  // The store's build with the API beside it (an auxiliary worker), on a fresh database holding
+  // the demo catalogue: every run sees the same shop.
   webServer: {
-    command: 'pnpm --filter store exec vite preview --port 4173 --strictPort',
+    command:
+      'pnpm --filter api db:e2e && QB_STATE=.wrangler/e2e-state pnpm --filter store exec vite preview --port 4173 --strictPort',
     url: 'http://localhost:4173',
     reuseExistingServer: !process.env.CI,
   },

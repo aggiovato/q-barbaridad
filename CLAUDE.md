@@ -30,7 +30,7 @@ number, WhatsApp contact). Web successor of the Android app Caja Clara
 | `task setup`                  | Install (+ hooks), local `PEPPER` in `.dev.vars`, local D1 migrated  |
 | `task dev`                    | Store, ERP and API together, lines prefixed; migrates the local D1   |
 | `task dev:seed`               | Demo catalogue, stock and two local ERP users in the local D1        |
-| `task dev:store`              | Store dev server, http://localhost:5173 (workerd runtime)            |
+| `task dev:store`              | Store on http://localhost:5173 (workerd), the API inside, local D1   |
 | `task dev:erp`                | ERP dev server, http://localhost:5174                                |
 | `task dev:api`                | API alone on http://localhost:8787 against the local D1              |
 | `task preview:store` / `:erp` | Production build served locally (4173 / 4174; the ERP with its SW)   |
@@ -56,6 +56,13 @@ https://qb-store.aggiovato.dev (custom domain in `apps/store/wrangler.jsonc`). S
 aggiovato.dev: Workers Routes Edit), `CLOUDFLARE_ACCOUNT_ID`. Hashed `/assets/*` are cached a year
 (`apps/store/public/_headers`). While the catalog is a
 demo the store is `noindex` (`INDEXABLE` in `apps/store/app/lib/shop.ts`).
+The store reads its catalogue from the API through a service binding (`API` → `qb-api`): Worker
+to Worker, answers kept a minute in the data centre's cache (`app/lib/api.server.ts`). Loaders
+read it through `features/catalog/index.server.ts`, so the contracts' zod never reaches the
+browser. In development and preview the Vite plugin runs the API beside the store (an auxiliary
+worker) on the API's local D1 (`QB_STATE` overrides it); e2e get a fresh one holding the demo
+catalogue (`pnpm --filter api db:e2e`). A change to `apps/api` runs the store's checks too, and
+production deploys the store after the API.
 The API (`qb-api`) deploys from `main` only (`deploy-api.yml`): pending D1 migrations first, then
 the Worker on https://qb-api.aggiovato.dev, then `/health` must answer. No PR previews, since a
 preview runs with production's bindings and database; PRs get a dry-run bundle instead. Because

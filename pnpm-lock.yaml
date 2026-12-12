@@ -331,6 +331,9 @@ importers:
 
   apps/store:
     dependencies:
+      '@qb/contracts':
+        specifier: workspace:*
+        version: link:../../packages/contracts
       '@qb/domain':
         specifier: workspace:*
         version: link:../../packages/domain
