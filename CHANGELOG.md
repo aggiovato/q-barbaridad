@@ -4,8 +4,19 @@ All notable changes are recorded here. Versions follow SemVer; releases are PRs 
 
 ## [Unreleased]
 
+### Fixed
+
+- ERP: «Productos» no longer scrolls sideways on phones (the screen bar's grid column grew to
+  the filter row's width); the page under an open dialog (the gallery, «Cobrar», any other) no
+  longer scrolls; the gallery's group tabs wrap instead of scrolling sideways.
+
 ### Changed
 
+- ERP product form: one order creating and editing, the illustration first and always in the
+  same place, prices and stock in one panel with the units inside narrow fields, the link and
+  description under «Tienda en línea», and most helper text gone: about a third less to scroll on a
+  phone (Pixel 7: 2.7 screens to 1.9 creating). The category art is the gallery's first tile. `TextField` takes a `suffix`, and
+  `Select` a `form` variant as tall as the text fields beside it.
 - Offers are a switch and a percent: «En oferta» plus «Descuento (%)», 1 to 90, whole. The
   offer price is worked out from the price (to the nearest whole peso: 10 % off 135 CUP is
   122 CUP) and follows it when the price changes; switching the offer off keeps the percent.
