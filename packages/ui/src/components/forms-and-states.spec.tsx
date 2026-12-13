@@ -26,6 +26,12 @@ describe('TextField', () => {
     );
   });
 
+  it('reads the unit inside the field with its label, and shows it only once', () => {
+    render(<TextField label="Precio" suffix="CUP" />);
+    expect(screen.getByRole('textbox', { name: 'Precio (CUP)' })).toBeTruthy();
+    expect(screen.getAllByText('CUP')).toHaveLength(1);
+  });
+
   it('is plain without hint or error', () => {
     render(<TextField label="Nombre" name="name" />);
     const input = screen.getByRole('textbox', { name: 'Nombre' });
