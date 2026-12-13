@@ -3,3 +3,10 @@
 # and never ask again, which saves a request per file on every visit over costly data.
 /assets/*
   Cache-Control: public, max-age=31536000, immutable
+
+# The service worker and the manifest are checked on every visit, so a deploy reaches installed
+# apps at once.
+/sw.js
+  Cache-Control: no-cache
+/manifest.webmanifest
+  Cache-Control: no-cache

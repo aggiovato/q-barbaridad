@@ -3,6 +3,7 @@ import { cloudflare } from '@cloudflare/vite-plugin';
 import tailwindcss from '@tailwindcss/vite';
 import { sharedArt } from '@qb/ui/vite';
 import { defineConfig } from 'vite';
+import { storePwa } from './pwa/plugin.ts';
 
 export default defineConfig({
   plugins: [
@@ -16,6 +17,7 @@ export default defineConfig({
     tailwindcss(),
     reactRouter(),
     sharedArt(),
+    storePwa(),
   ],
   resolve: {
     tsconfigPaths: true,
