@@ -20,6 +20,7 @@ import type { Route } from './+types/catalog';
 
 const SORTS: Array<{ value: SortKey; label: string }> = [
   { value: 'relevancia', label: 'Recomendados' },
+  { value: 'vendidos', label: 'Más vendidos' },
   { value: 'precio-asc', label: 'Precio: menor a mayor' },
   { value: 'precio-desc', label: 'Precio: mayor a menor' },
 ];
