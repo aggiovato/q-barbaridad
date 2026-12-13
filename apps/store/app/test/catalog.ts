@@ -32,6 +32,7 @@ export const DEMO = StoreCatalog.parse({
       available: true,
       left: null,
       popular: true,
+      rank: 1,
     },
     {
       id: id(2),
@@ -48,6 +49,7 @@ export const DEMO = StoreCatalog.parse({
       available: true,
       left: null,
       popular: true,
+      rank: 2,
     },
     {
       id: id(3),
@@ -64,6 +66,7 @@ export const DEMO = StoreCatalog.parse({
       available: true,
       left: 6000,
       popular: true,
+      rank: 3,
     },
     {
       id: id(4),
@@ -80,6 +83,7 @@ export const DEMO = StoreCatalog.parse({
       available: true,
       left: 3000,
       popular: true,
+      rank: 4,
     },
     {
       id: id(5),
@@ -96,6 +100,7 @@ export const DEMO = StoreCatalog.parse({
       available: true,
       left: null,
       popular: false,
+      rank: null,
     },
     {
       id: id(6),
@@ -112,6 +117,7 @@ export const DEMO = StoreCatalog.parse({
       available: false,
       left: 0,
       popular: false,
+      rank: null,
     },
     {
       id: id(7),
@@ -128,6 +134,7 @@ export const DEMO = StoreCatalog.parse({
       available: true,
       left: null,
       popular: true,
+      rank: 5,
     },
     {
       id: id(8),
@@ -144,6 +151,7 @@ export const DEMO = StoreCatalog.parse({
       available: true,
       left: null,
       popular: false,
+      rank: null,
     },
     {
       id: id(9),
@@ -160,6 +168,7 @@ export const DEMO = StoreCatalog.parse({
       available: true,
       left: null,
       popular: false,
+      rank: null,
     },
     {
       id: id(10),
@@ -176,6 +185,7 @@ export const DEMO = StoreCatalog.parse({
       available: false,
       left: 0,
       popular: false,
+      rank: null,
     },
     {
       id: id(11),
@@ -192,6 +202,7 @@ export const DEMO = StoreCatalog.parse({
       available: true,
       left: null,
       popular: true,
+      rank: 6,
     },
     {
       id: id(12),
@@ -208,6 +219,7 @@ export const DEMO = StoreCatalog.parse({
       available: true,
       left: null,
       popular: true,
+      rank: 7,
     },
     {
       id: id(13),
@@ -224,6 +236,7 @@ export const DEMO = StoreCatalog.parse({
       available: true,
       left: null,
       popular: false,
+      rank: null,
     },
     {
       id: id(14),
@@ -240,6 +253,7 @@ export const DEMO = StoreCatalog.parse({
       available: true,
       left: 4000,
       popular: false,
+      rank: null,
     },
     {
       id: id(15),
@@ -256,6 +270,7 @@ export const DEMO = StoreCatalog.parse({
       available: true,
       left: null,
       popular: false,
+      rank: null,
     },
   ],
 });

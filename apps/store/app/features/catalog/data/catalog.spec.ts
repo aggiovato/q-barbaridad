@@ -51,6 +51,17 @@ describe('findProducts', () => {
     expect(inStock.slice(firstPlain).some((item) => item.popular)).toBe(false);
   });
 
+  it('sorts the best sellers by their place, the rest after them as recommended', () => {
+    const found = findProducts(catalog, { sort: 'vendidos' }).filter((item) => item.stock > 0);
+    const ranks = found.flatMap((item) => (item.rank === undefined ? [] : [item.rank]));
+    expect(ranks).toEqual([...ranks].sort((a, b) => a - b));
+    const firstUnranked = found.findIndex((item) => item.rank === undefined);
+    expect(found.slice(firstUnranked).some((item) => item.rank !== undefined)).toBe(false);
+    // The home's «Lo más pedido» keeps the same order.
+    const best = popular(catalog).map((item) => item.rank);
+    expect(best).toEqual([...best].sort((a = 0, b = 0) => a - b));
+  });
+
   it('narrows to a category', () => {
     const found = findProducts(catalog, { category: 'papeleria' });
     expect(found.length).toBe(countByCategory(catalog, 'papeleria'));
@@ -180,5 +191,22 @@ describe('a product from the API', () => {
       art: 'rice',
       tile: 'cat-alimentos',
     });
+  });
+});
+
+describe('the shop’s highlight', () => {
+  it('leads to the offers, else the best sellers, else nowhere', async () => {
+    const { shopLead } = await import('./shop-nav');
+    expect(shopLead(catalog)).toBe('offers');
+    const noOffers = {
+      ...catalog,
+      products: catalog.products.map((item) => ({ ...item, listPrice: undefined })),
+    };
+    expect(shopLead(noOffers)).toBe('best-sellers');
+    const nothingSold = {
+      ...noOffers,
+      products: noOffers.products.map((item) => ({ ...item, popular: false })),
+    };
+    expect(shopLead(nothingSold)).toBe('none');
   });
 });

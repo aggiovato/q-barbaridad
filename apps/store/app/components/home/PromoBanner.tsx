@@ -1,6 +1,7 @@
 import { useId, type CSSProperties, type PointerEvent } from 'react';
 import { Link } from 'react-router';
 import { buttonClass, cn } from '@qb/ui/components';
+import type { ShopLead } from '../../features/catalog';
 
 /** Products that drop into the basket as the banner arrives (none of them is drawn in it). */
 const DROPS = [
@@ -28,13 +29,20 @@ function rest(event: PointerEvent<HTMLElement>) {
   event.currentTarget.style.setProperty('--py', '0');
 }
 
+/** The banner's first button by where the shop's highlight leads (`shopLead`). */
+const LEAD = {
+  offers: { to: '/catalogo?ofertas=1', label: 'Ver ofertas' },
+  'best-sellers': { to: '/catalogo?orden=vendidos', label: 'Más vendidos' },
+} as const;
+
 /**
  * The home banner: deep teal block, the logo's teal disc and Caja Clara's striped circles, with
  * the shop's basket of goods. The basket lands on the disc and catches three products dropping
  * in; the circles drift, and with a mouse the stage leans towards the pointer in depth. All of
- * it is decoration (`aria-hidden`); with reduced motion the basket simply fades in.
+ * it is decoration (`aria-hidden`); with reduced motion the basket simply fades in. Its first
+ * button never leads to an empty list: offers, else the best sellers, else only «Catálogo».
  */
-export function PromoBanner() {
+export function PromoBanner({ lead }: { lead: ShopLead }) {
   const id = useId();
   return (
     <section
@@ -66,10 +74,17 @@ export function PromoBanner() {
         <p className="mt-3 max-w-[32ch] text-on-chrome sm:text-lead">
           Reserva desde el móvil y recoge en la tienda con tu número de pedido.
         </p>
-        <div className="mt-5 grid grid-cols-2 gap-3 sm:mt-6 sm:flex sm:flex-wrap">
-          <Link to="/catalogo?ofertas=1" className={cn(buttonClass('promo'), 'sm:h-12 sm:px-6')}>
-            Ver ofertas
-          </Link>
+        <div
+          className={cn(
+            'mt-5 grid gap-3 sm:mt-6 sm:flex sm:flex-wrap',
+            lead !== 'none' && 'grid-cols-2',
+          )}
+        >
+          {lead !== 'none' && (
+            <Link to={LEAD[lead].to} className={cn(buttonClass('promo'), 'sm:h-12 sm:px-6')}>
+              {LEAD[lead].label}
+            </Link>
+          )}
           <Link to="/catalogo" className={cn(buttonClass('chrome'), 'sm:h-12 sm:px-6')}>
             Catálogo
           </Link>

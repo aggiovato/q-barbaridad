@@ -24,7 +24,15 @@ export {
   type ProductQuery,
   type SortKey,
 } from './data/catalog';
-export { EMPTY_NAV, shopNav, useShopNav, type ShopNav } from './data/shop-nav';
+export {
+  EMPTY_NAV,
+  LEAD_LINK,
+  shopLead,
+  shopNav,
+  useShopNav,
+  type ShopLead,
+  type ShopNav,
+} from './data/shop-nav';
 export { CategoryMenu } from './components/CategoryMenu';
 export { CategoryTiles } from './components/CategoryTiles';
 export { NoResults } from './components/NoResults';
