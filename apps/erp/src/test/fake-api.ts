@@ -22,7 +22,12 @@ export function fakeApi(handle: (request: FakeRequest) => FakeReply) {
       method: init?.method ?? 'GET',
       path: url.pathname,
       query: url.searchParams,
-      body: typeof init?.body === 'string' ? JSON.parse(init.body) : undefined,
+      body:
+        typeof init?.body === 'string'
+          ? JSON.parse(init.body)
+          : init?.body instanceof FormData
+            ? init.body
+            : undefined,
     };
     requests.push(request);
     const reply = handle(request);

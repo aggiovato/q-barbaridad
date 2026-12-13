@@ -202,7 +202,9 @@ marketplace) and the brand-poster hero.
 
 - Two inks with fixed jobs: teal acts and selects, orange sells and marks the order.
 - White rounded panels on a grey-green canvas, lifted by a soft teal-tinted shadow.
-- Flat illustrated packshots in mint wells, with an outline so white goods never melt into them.
+- Flat illustrated packshots in mint wells, with an outline so white goods never melt into them;
+  a product with its own photo shows it instead, square and filling the well («Imagen
+  ilustrativa» goes with the illustration).
 - One 44 px control height for buttons, selects, chips and steppers (`h-control`); text fields
   are a step taller, 48 px (`h-field`), as is a button beside a search in a screen's top bar.
 - Phone first: two-up grids, horizontal shelves, and a sticky bottom bar for the primary action.
@@ -518,7 +520,11 @@ on the mint well.
   precio?», naming each one, with «Revisar el precio» focused and «Guardar igualmente». The
   gallery is a sheet with one pill tab per group (the store's categories), wrapping onto a second
   line on narrow phones rather than scrolling sideways, and named illustrations on mint wells,
-  the category's own art first in every group («La de «Aseo»»); a tap picks and closes.
+  the category's own art first in every group («La de «Aseo»»); a tap picks and closes. For a
+  product it is «Imagen del producto»: above the groups, the photo (a 56 px thumbnail), «Hacer o
+  subir una foto» (primary; «Cambiar la foto» once there is one, outline) which opens the camera
+  on a phone, «Quitar la foto», and one muted line saying which shows. The photo fills the
+  form's well and the list's 48 px one; the illustration sits inside its well.
 - **Notices** are one toast for the app, mounted in the shell (`Notice`): inverted ink,
   «Deshacer» when the action can be taken back, held while pointer or focus is on it, floating
   above the tab bar and any bottom bar. While a dialog is open the dialog shows it at its top

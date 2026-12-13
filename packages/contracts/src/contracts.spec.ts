@@ -2,7 +2,8 @@ import { describe, expect, it } from 'vitest';
 import { BusinessDayCode, Id, Money, Quantity } from './primitives';
 import { OrderLookup, PlaceOrder } from './store';
 import { Command, PullResponse, PushRequest } from './sync';
-import { uuidv7 } from './uuid';
+import { photoKey, photoSrcSet, photoUrl } from './photos';
+import { uuidv7, uuidv7Time } from './uuid';
 
 const ID = '019afb3c-7d10-7a2b-9c3d-4e5f60718293';
 const OTHER = '019afb3c-7d10-7a2b-9c3d-4e5f60718294';
@@ -167,5 +168,39 @@ describe('uuidv7', () => {
     const later = uuidv7(1_796_838_227_340);
     expect(Id.safeParse(first).success).toBe(true);
     expect(first < later).toBe(true);
+  });
+});
+
+describe('photos', () => {
+  it('address both sizes of one photo, and say when it was made', () => {
+    const id = uuidv7(1_765_000_000_000);
+    expect(uuidv7Time(id)).toBe(1_765_000_000_000);
+    const url = photoUrl('https://api.test', photoKey('p1', id), 512);
+    expect(url).toBe(`https://api.test/images/products/p1/${id}-512`);
+    expect(photoSrcSet(url)).toBe(
+      `https://api.test/images/products/p1/${id}-256 256w, https://api.test/images/products/p1/${id}-512 512w`,
+    );
+  });
+});
+
+describe('the store catalogue', () => {
+  it('reads a product from an API one release behind, without the photo srcset', async () => {
+    const { StoreProduct } = await import('./store');
+    const older = {
+      id: uuidv7(),
+      slug: 'arroz',
+      name: 'Arroz',
+      category: null,
+      unit: 'lb',
+      description: null,
+      price: 26000,
+      listPrice: null,
+      imageUrl: null,
+      artKey: 'rice',
+      available: true,
+      left: null,
+      popular: false,
+    };
+    expect(StoreProduct.parse(older).imageSrcSet).toBeNull();
   });
 });

@@ -4,6 +4,7 @@ import type { CatalogService, CatalogServiceDependencies } from './catalog.servi
 
 export function createCatalogService({
   catalog,
+  publicUrl,
   clock,
 }: CatalogServiceDependencies): CatalogService {
   return {
@@ -14,7 +15,10 @@ export function createCatalogService({
         catalog.topSellers(rankingWindow(clock())),
       ]);
       const popular = new Set(top);
-      return { categories, products: rows.map((row) => toStoreProduct(row, popular.has(row.id))) };
+      return {
+        categories,
+        products: rows.map((row) => toStoreProduct(row, popular.has(row.id), publicUrl)),
+      };
     },
 
     async storeProduct(slug) {
@@ -22,7 +26,7 @@ export function createCatalogService({
       if (!row) return undefined;
       return {
         // One product's page needs no ranking: «popular» only orders the lists.
-        product: toStoreProduct(row, false),
+        product: toStoreProduct(row, false, publicUrl),
         onSale: row.lifecycle === 'active' && row.online,
       };
     },

@@ -1,4 +1,4 @@
-import { db, wipeLocalData } from '../../../db/database';
+import { unsentCount, wipeLocalData } from '../../../db/database';
 import { logOut } from '../api/auth.api';
 import { sessionEnded } from '../auth-store';
 import type { SignOutResult } from '../auth.types';
@@ -9,7 +9,7 @@ import type { SignOutResult } from '../auth.types';
  * to sync first. Offline, the device still signs out; the server's session lapses on its own.
  */
 export async function signOut(): Promise<SignOutResult> {
-  const pending = await db.outbox.count();
+  const pending = await unsentCount();
   if (pending > 0) return { ok: false, pending };
   await logOut().catch(() => undefined);
   await wipeLocalData();

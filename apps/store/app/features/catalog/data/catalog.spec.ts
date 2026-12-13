@@ -160,6 +160,11 @@ describe('a product from the API', () => {
     expect(toProduct({ ...coffee, available: false, left: qty(0) }).stock).toBe(0);
     // Half a pound left of a loose good still lets one be ordered.
     expect(toProduct({ ...coffee, unit: 'lb', left: qty(500) }).stock).toBe(1);
+    expect(toProduct(coffee).photo).toBeUndefined();
+    expect(
+      toProduct({ ...coffee, imageUrl: 'https://api.test/p-512', imageSrcSet: 'a 256w, b 512w' })
+        .photo,
+    ).toEqual({ src: 'https://api.test/p-512', srcSet: 'a 256w, b 512w' });
   });
 
   it('says how loose goods sell, keeps the offer as list price, and draws its art', () => {

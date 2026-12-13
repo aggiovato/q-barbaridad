@@ -65,6 +65,13 @@ browser. In development and preview the Vite plugin runs the API beside the stor
 worker) on the API's local D1 (`QB_STATE` overrides it); e2e get a fresh one holding the demo
 catalogue (`pnpm --filter api db:e2e`). A change to `apps/api` runs the store's checks too, and
 production deploys the store after the API.
+Product photos live in the R2 bucket `qb-images` (binding `IMAGES`, created once by the owner:
+`wrangler r2 bucket create qb-images`). The ERP makes each photo small on the device (256 and
+512 px squares, WebP or JPEG), keeps it in Dexie (`photos`) and sends it after the outbox
+(`PUT`/`DELETE /photos/products/:id/:photoId`, owner only, latest by its UUID v7 wins); the API
+serves `/images/*` for a year, with CORS so the ERP's service worker keeps them offline. Their
+addresses start at `PUBLIC_URL` (production's in `wrangler.jsonc`; `.dev.vars` and the e2e env
+set the local ones).
 The API (`qb-api`) deploys from `main` only (`deploy-api.yml`): pending D1 migrations first, then
 the Worker on https://qb-api.aggiovato.dev, then `/health` must answer. No PR previews, since a
 preview runs with production's bindings and database; PRs get a dry-run bundle instead. Because
@@ -114,7 +121,7 @@ squash-merge its PRs with a header-only message.
 apps/
   store/     React Router 8, framework mode, SSR on Workers: landing, catalog, cart, order
   erp/       React 19 + Vite + vite-plugin-pwa: offline-first back office (Dexie + outbox sync)
-  api/       Hono on Workers, D1 via Drizzle (R2 for product images to come)
+  api/       Hono on Workers, D1 via Drizzle, R2 for product photos
 packages/
   ui/        @qb/ui: design tokens (CSS), Tailwind theme, shared React components
   domain/    @qb/domain: pure business rules (Money, margin, stock movements, cash close)

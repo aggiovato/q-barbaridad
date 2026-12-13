@@ -10,6 +10,10 @@ export const ERROR_STATUS = {
   wrong_credentials: 401,
   /** The session belongs to another device than the one the request names. */
   wrong_device: 403,
+  /** The signed-in role may not do this (an assistant changing a photo). */
+  forbidden: 403,
+  /** A photo upload that is not two sizes of WebP or JPEG within their limits. */
+  invalid_photo: 400,
   order_not_found: 404,
   /** No product has the slug a store page asked for. */
   product_not_found: 404,

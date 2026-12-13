@@ -1,4 +1,4 @@
-import { useId, useRef, useState, type KeyboardEvent } from 'react';
+import { useId, useRef, useState, type KeyboardEvent, type ReactNode } from 'react';
 import { Check } from 'lucide-react';
 import { ART_GALLERY, cn, ProductArt, productArt, type ArtKey } from '@qb/ui/components';
 import { Dialog } from '../../../components/Dialog';
@@ -11,6 +11,8 @@ export interface ArtGalleryDialogProps {
   /** The category's slug and name: its art stands in when the product has none of its own. */
   category: { slug: string; name: string } | undefined;
   onPick: (artKey: string | null) => void;
+  /** Above the illustrations: the product's own photo, where it can have one. */
+  photo?: ReactNode;
 }
 
 /** The tab to open on: the one holding the current illustration, else the category's. */
@@ -67,6 +69,7 @@ export function ArtGalleryDialog({
   value,
   category,
   onPick,
+  photo,
 }: ArtGalleryDialogProps) {
   const id = useId();
   const [tab, setTab] = useState(() => startTab(value, category?.name));
@@ -98,8 +101,14 @@ export function ArtGalleryDialog({
 
   const current = ART_GALLERY[tab] ?? ART_GALLERY[0];
   return (
-    <Dialog open={open} onClose={onClose} title="Elegir ilustración" className="sm:max-w-2xl">
+    <Dialog
+      open={open}
+      onClose={onClose}
+      title={photo ? 'Imagen del producto' : 'Elegir ilustración'}
+      className="sm:max-w-2xl"
+    >
       <div className="flex min-h-0 flex-1 flex-col">
+        {photo}
         <div
           role="tablist"
           aria-label="Grupos de ilustraciones"

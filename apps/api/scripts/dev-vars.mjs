@@ -6,6 +6,7 @@
  *   and never lives here.
  * - ALLOWED_ORIGINS: the ERP's local origins (dev server and preview); production has none until
  *   the ERP is deployed.
+ * - PUBLIC_URL: where `wrangler dev` answers, the base of local photo addresses.
  */
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 
@@ -13,6 +14,7 @@ const file = new URL('../.dev.vars', import.meta.url);
 const DEFAULTS = {
   PEPPER: () => Buffer.from(crypto.getRandomValues(new Uint8Array(32))).toString('base64'),
   ALLOWED_ORIGINS: () => 'http://localhost:5174,http://localhost:4174',
+  PUBLIC_URL: () => 'http://localhost:8787',
 };
 
 const current = existsSync(file)

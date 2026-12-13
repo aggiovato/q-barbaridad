@@ -3,10 +3,13 @@ import { useNavigate } from 'react-router';
 import { parseMoney, type Cents } from '@qb/domain';
 import type { ProductRow } from '../../../db/db.types';
 import { notify } from '../../../lib/notice';
+import { queuePhoto, queuePhotoRemoval } from '../actions/photo';
 import { createProduct, editProduct } from '../actions/save-product';
+import type { PhotoSizes } from '../photo';
 import { checkDraft, draftFrom, emptyDraft, priceWarnings, suggestedSlug } from '../products';
 import type { DraftContext, DraftField, ProductDraft, ProductValues } from '../products.types';
 import type { Catalogue } from './use-catalogue';
+import { photoSource, usePendingPhotos } from './use-photos';
 
 /** The order errors are met in, so the first one gets the focus. */
 const FIELD_ORDER: DraftField[] = [
@@ -45,6 +48,13 @@ export function useProductDraft(catalogue: Catalogue, product: ProductRow | unde
   const [saved, setSaved] = useState(false);
   // A price under the cost or the shop's minimum waits here for the owner's confirmation.
   const [confirming, setConfirming] = useState<{ values: ProductValues; warnings: string[] }>();
+  // A new photo (its sizes) or its removal (null), saved with the rest; none while unchanged.
+  const [photoChange, setPhotoChange] = useState<{ sizes: PhotoSizes | null }>();
+  const pendingPhoto = usePendingPhotos().get(product?.id ?? '');
+  // What the form shows: the change made here, else what this device or the server has.
+  const photo = photoChange
+    ? photoSource(null, { productId: '', photoId: '', sizes: photoChange.sizes })
+    : photoSource(product?.imageUrl ?? null, pendingPhoto);
 
   const others = catalogue.products.filter(({ id }) => id !== product?.id);
   const context: DraftContext = {
@@ -56,9 +66,10 @@ export function useProductDraft(catalogue: Catalogue, product: ProductRow | unde
   };
   const dirty =
     !saved &&
-    (Object.keys(draft) as (keyof ProductDraft)[]).some(
-      (field) => field !== 'slugEdited' && draft[field] !== initial[field],
-    );
+    (photoChange !== undefined ||
+      (Object.keys(draft) as (keyof ProductDraft)[]).some(
+        (field) => field !== 'slugEdited' && draft[field] !== initial[field],
+      ));
 
   const set = <K extends keyof ProductDraft>(field: K, value: ProductDraft[K]) => {
     setDraft((current) => {
@@ -88,13 +99,14 @@ export function useProductDraft(catalogue: Catalogue, product: ProductRow | unde
   const save = async (values: ProductValues) => {
     setSaving(true);
     try {
-      if (creating) {
-        await createProduct(values);
-        notify(`Creaste «${values.name}»`);
-      } else {
-        await editProduct(product.id, values);
-        notify(`Guardaste «${values.name}»`);
+      const productId = creating ? await createProduct(values) : product.id;
+      if (!creating) await editProduct(productId, values);
+      if (photoChange) {
+        await (photoChange.sizes
+          ? queuePhoto(productId, photoChange.sizes)
+          : queuePhotoRemoval(productId));
       }
+      notify(creating ? `Creaste «${values.name}»` : `Guardaste «${values.name}»`);
       // Saved: leaving is no longer losing anything.
       setSaved(true);
       navigate('/productos');
@@ -144,6 +156,9 @@ export function useProductDraft(catalogue: Catalogue, product: ProductRow | unde
       if (pending) void save(pending.values);
     },
     cancelConfirm: () => setConfirming(undefined),
+    photo,
+    /** A new photo's sizes, or null to take it away; saved with the rest. */
+    changePhoto: (sizes: PhotoSizes | null) => setPhotoChange({ sizes }),
     slugs: context.slugs,
   };
 }

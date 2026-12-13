@@ -28,7 +28,21 @@ export default defineConfig({
         ],
       },
       // The packshot gallery works offline at its small size; the 512s load only when online.
-      workbox: { globPatterns: ['**/*.{js,css,html,svg,woff2}', 'art/*-256.webp'] },
+      workbox: {
+        globPatterns: ['**/*.{js,css,html,svg,woff2}', 'art/*-256.webp'],
+        // Product photos, once seen, stay for offline use: their address never changes content.
+        runtimeCaching: [
+          {
+            urlPattern: ({ url }) => url.pathname.startsWith('/images/products/'),
+            handler: 'CacheFirst',
+            options: {
+              cacheName: 'product-photos',
+              expiration: { maxEntries: 600, maxAgeSeconds: 60 * 60 * 24 * 365 },
+              cacheableResponse: { statuses: [200] },
+            },
+          },
+        ],
+      },
     }),
   ],
 });

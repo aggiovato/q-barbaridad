@@ -1,3 +1,4 @@
+import { photoUrl } from '@qb/contracts';
 import type { PulledChanges, PulledRecords, PullView } from './pull.types';
 import { closingFromSummary } from './till-summary';
 
@@ -5,7 +6,11 @@ import { closingFromSummary } from './till-summary';
  * Stored rows → what a device keeps, each the whole current row. Costs, the till and the users
  * reach only the roles that may see them.
  */
-export function toPulledChanges(records: PulledRecords, view: PullView): PulledChanges {
+export function toPulledChanges(
+  records: PulledRecords,
+  view: PullView,
+  publicUrl: string,
+): PulledChanges {
   const linesByOrder = Map.groupBy(records.orderLines, (line) => line.orderId);
   const linesBySale = Map.groupBy(records.saleLines, (line) => line.saleId);
   const voidBySale = new Map(records.saleVoids.map((row) => [row.saleId, row]));
@@ -34,8 +39,8 @@ export function toPulledChanges(records: PulledRecords, view: PullView): PulledC
       offer: { active: row.offerActive, percent: row.offerPercent },
       onHand: row.stockOnHandMilli,
       reserved: row.reservedMilli,
-      // Photos arrive with R2; until then products show their illustration.
-      imageUrl: null,
+      // Without a photo the ERP shows the product's illustration.
+      imageUrl: row.imageKey === null ? null : photoUrl(publicUrl, row.imageKey, 512),
       artKey: row.artKey,
       rev: row.rev,
     })),

@@ -1,4 +1,4 @@
-import { db, readMeta, wipeLocalData, writeMeta } from '../../../db/database';
+import { readMeta, unsentCount, wipeLocalData, writeMeta } from '../../../db/database';
 import { ApiError, OfflineError } from '../../../lib/api';
 import { deviceId, deviceLabel } from '../../../lib/device';
 import { logIn } from '../api/auth.api';
@@ -28,7 +28,7 @@ export async function signIn(username: string, password: string): Promise<SignIn
 
   const previous = await readMeta('session');
   if (previous && previous.id !== me.id) {
-    const pending = await db.outbox.count();
+    const pending = await unsentCount();
     if (pending > 0)
       return { ok: false, reason: 'pending_from_other', name: previous.displayName, pending };
     await wipeLocalData();

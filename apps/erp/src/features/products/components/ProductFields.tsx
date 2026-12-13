@@ -1,10 +1,11 @@
 import { ImageIcon } from 'lucide-react';
 import type { SaleUnit } from '@qb/domain';
-import { ProductArt, productArt, Select, TextField } from '@qb/ui/components';
+import { cn, Select, TextField } from '@qb/ui/components';
 import type { CategoryRow } from '../../../db/db.types';
 import { Panel } from '../../../components/Panel';
 import { fieldId, type ProductDraftState } from '../hooks/use-product-draft';
 import { UNIT_OPTIONS } from '../products.constants';
+import { ProductImage } from './ProductImage';
 
 export interface ProductFieldsProps {
   form: ProductDraftState;
@@ -30,9 +31,17 @@ export function ProductFields({ form, categories, onChooseArt }: ProductFieldsPr
           onClick={onChooseArt}
           className="group grid shrink-0 justify-items-center gap-1 rounded-card focus-visible:focus-ring"
         >
-          <span className="grid size-20 place-items-center rounded-card bg-well p-1.5 transition-shadow group-hover:shadow-[inset_0_0_0_2px_var(--color-line-control)] sm:size-24">
-            <ProductArt
-              art={productArt(draft.artKey, category?.slug)}
+          <span
+            className={cn(
+              'grid size-20 place-items-center overflow-hidden rounded-card bg-well transition-shadow group-hover:shadow-[inset_0_0_0_2px_var(--color-line-control)] sm:size-24',
+              // A photo fills the well; an illustration sits inside it.
+              !form.photo && 'p-1.5',
+            )}
+          >
+            <ProductImage
+              photo={form.photo}
+              artKey={draft.artKey}
+              categorySlug={category?.slug}
               sizes="96px"
               className="size-full"
             />
@@ -42,8 +51,10 @@ export function ProductFields({ form, categories, onChooseArt }: ProductFieldsPr
             Cambiar
             <span className="sr-only">
               {' '}
-              la ilustración
-              {draft.artKey ? '' : `, ahora la de ${category ? `«${category.name}»` : 'la tienda'}`}
+              la imagen
+              {form.photo || draft.artKey
+                ? ''
+                : `, ahora la de ${category ? `«${category.name}»` : 'la tienda'}`}
             </span>
           </span>
         </button>

@@ -8,6 +8,10 @@ import { createCatalogService } from './features/catalog/catalog.service.impl';
 import { createD1OrdersRepository } from './features/orders/orders.repository.d1';
 import type { OrdersService } from './features/orders/orders.service';
 import { createOrdersService } from './features/orders/orders.service.impl';
+import { createD1PhotosRepository } from './features/photos/photos.repository.d1';
+import type { PhotosService } from './features/photos/photos.service';
+import { createPhotosService } from './features/photos/photos.service.impl';
+import { createR2PhotoStorage } from './features/photos/photos.storage.r2';
 import { createD1PullRepository } from './features/sync/pull.repository.d1';
 import type { PullService } from './features/sync/pull.service';
 import { createPullService } from './features/sync/pull.service.impl';
@@ -25,6 +29,7 @@ export interface Services {
   orders: OrdersService;
   push: PushService;
   pull: PullService;
+  photos: PhotosService;
   limiter: RateLimiter;
 }
 
@@ -43,10 +48,24 @@ export function services(env: Bindings, clock: Clock = systemClock): Services {
       pepper: env.PEPPER,
       clock,
     }),
-    catalog: createCatalogService({ catalog: createD1CatalogRepository(db), clock }),
+    catalog: createCatalogService({
+      catalog: createD1CatalogRepository(db),
+      publicUrl: env.PUBLIC_URL,
+      clock,
+    }),
     orders: createOrdersService({ orders: createD1OrdersRepository(db), limiter, clock }),
     push: createPushService({ pushes: createD1PushRepository(db), clock }),
-    pull: createPullService({ pulls: createD1PullRepository(db), clock }),
+    pull: createPullService({
+      pulls: createD1PullRepository(db),
+      publicUrl: env.PUBLIC_URL,
+      clock,
+    }),
+    photos: createPhotosService({
+      photos: createD1PhotosRepository(db),
+      storage: createR2PhotoStorage(env.IMAGES),
+      publicUrl: env.PUBLIC_URL,
+      clock,
+    }),
     limiter,
   };
 }

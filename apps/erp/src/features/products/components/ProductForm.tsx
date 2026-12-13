@@ -9,6 +9,7 @@ import type { Catalogue } from '../hooks/use-catalogue';
 import { useProductDraft } from '../hooks/use-product-draft';
 import { refusalText } from '../products';
 import { ArtGalleryDialog } from './ArtGalleryDialog';
+import { PhotoPicker } from './PhotoPicker';
 import { PricePanel } from './PricePanel';
 import { ProductFields } from './ProductFields';
 import { OnlinePanel, RefusalNotice } from './SidePanels';
@@ -138,6 +139,15 @@ export function ProductForm({ catalogue, product, aside }: ProductFormProps) {
         value={form.draft.artKey}
         category={category}
         onPick={(artKey) => form.set('artKey', artKey)}
+        photo={
+          <PhotoPicker
+            photo={form.photo}
+            onChange={(sizes) => {
+              form.changePhoto(sizes);
+              setGallery(false);
+            }}
+          />
+        }
       />
     </form>
   );

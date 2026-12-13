@@ -1,12 +1,14 @@
 import { Link } from 'react-router';
 import { CloudAlert } from 'lucide-react';
 import { formatQty, type BasisPoints } from '@qb/domain';
-import { Badge, cn, panelClass, ProductArt, productArt } from '@qb/ui/components';
+import { Badge, cn, panelClass } from '@qb/ui/components';
 import type { CategoryRow, ProductRow } from '../../../db/db.types';
 import { formatPrice } from '../../../lib/money';
 import { availableText, RECOUNT_TEXT, stockNote } from '../../../lib/stock';
 import { UnsentBadge } from '../../sync';
+import { photoSource, usePendingPhotos, type PhotoSource } from '../hooks/use-photos';
 import { percent, productMargin } from '../products';
+import { ProductImage } from './ProductImage';
 import { MARGIN_INK } from './margin-ink';
 
 export interface ProductListProps {
@@ -24,11 +26,18 @@ interface RowProps {
   category: CategoryRow | undefined;
 }
 
-function Art({ product, category }: RowProps) {
+function Art({ product, category, photo }: RowProps & { photo: PhotoSource | undefined }) {
   return (
-    <span className="grid size-12 shrink-0 place-items-center rounded-card bg-well p-1">
-      <ProductArt
-        art={productArt(product.artKey, category?.slug)}
+    <span
+      className={cn(
+        'grid size-12 shrink-0 place-items-center overflow-hidden rounded-card bg-well',
+        !photo && 'p-1',
+      )}
+    >
+      <ProductImage
+        photo={photo}
+        artKey={product.artKey}
+        categorySlug={category?.slug}
         sizes="48px"
         shadow="edge"
         className="size-full"
@@ -173,6 +182,8 @@ export function ProductList({
   minMarginBp,
   editable,
 }: ProductListProps) {
+  const photos = usePendingPhotos();
+  const photoOf = (product: ProductRow) => photoSource(product.imageUrl, photos.get(product.id));
   const categoryOf = new Map(categories.map((category) => [category.id, category]));
   const categoryFor = (product: ProductRow) =>
     product.categoryId ? categoryOf.get(product.categoryId) : undefined;
@@ -194,7 +205,7 @@ export function ProductList({
                   'transition-colors hover:bg-canvas has-[a:focus-visible]:focus-ring has-[a:focus-visible]:z-10',
               )}
             >
-              <Art product={product} category={category} />
+              <Art product={product} category={category} photo={photoOf(product)} />
               <div className="grid min-w-0 flex-1 gap-1">
                 <Name product={product} editable={editable} />
                 <span className="truncate text-small text-ink-muted">
@@ -255,7 +266,7 @@ export function ProductList({
                 >
                   <td className="py-3 pl-5">
                     <span className="flex min-w-0 items-center gap-3">
-                      <Art product={product} category={category} />
+                      <Art product={product} category={category} photo={photoOf(product)} />
                       <span className="grid min-w-0 gap-0.5">
                         <span className="flex flex-wrap items-center gap-x-3 gap-y-1">
                           <Name product={product} editable={editable} />

@@ -1,12 +1,13 @@
 import { ViewTransition } from 'react';
 import { Store } from 'lucide-react';
 import { data, Link } from 'react-router';
-import { Badge, OfferTag, ProductArt, buttonClass, cn, panelClass } from '@qb/ui/components';
+import { Badge, OfferTag, buttonClass, cn, panelClass } from '@qb/ui/components';
 import { seoDescription, seoTitle, subtractCents } from '@qb/domain';
 import { Breadcrumbs } from '../components/layout/Breadcrumbs';
 import { ShopColumns } from '../components/layout/ShopColumns';
 import {
   Price,
+  ProductPicture,
   Shelf,
   getCategory,
   offerPercent,
@@ -100,19 +101,22 @@ export default function ProductPage({ loaderData }: Route.ComponentProps) {
           className="relative grid aspect-[16/10] place-items-center rounded-panel border-[0.625rem] border-surface bg-well shadow-card md:aspect-[5/4]"
         >
           <ViewTransition name={`art-${product.slug}`} share="art-morph" default="none">
-            <ProductArt
-              art={product.art}
+            <ProductPicture
+              product={product}
               priority
               sizes="(min-width: 768px) 400px, 60vw"
-              className={cn('h-[80%] w-auto', soldOut && 'opacity-45 grayscale')}
+              dim={soldOut}
+              artClassName="h-[80%] w-auto"
             />
           </ViewTransition>
           {percent !== null && (
             <OfferTag percent={percent} size="lg" className="animate-stamp absolute top-3 left-3" />
           )}
-          <p className="absolute right-4 bottom-3 text-caption text-ink-muted">
-            Imagen ilustrativa
-          </p>
+          {!product.photo && (
+            <p className="absolute right-4 bottom-3 text-caption text-ink-muted">
+              Imagen ilustrativa
+            </p>
+          )}
         </div>
         <div className={cn(panelClass('lg'), 'flex flex-col gap-5')}>
           <div>

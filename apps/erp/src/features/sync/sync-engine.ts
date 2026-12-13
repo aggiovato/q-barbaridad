@@ -1,6 +1,7 @@
 import { db, readMeta, writeMeta } from '../../db/database';
 import { ApiError, OfflineError } from '../../lib/api';
 import { deviceId } from '../../lib/device';
+import { sendPhoto } from './api/photos.api';
 import { pullChanges, pushCommands } from './api/sync.api';
 import { applyPull } from './apply-pull';
 import { PUSH_BATCH, SEND_DELAY_MS, SYNC_EVERY_MS } from './sync.constants';
@@ -43,6 +44,27 @@ async function pushOutbox(): Promise<boolean> {
   }
 }
 
+/**
+ * Sends the photos made here, after the commands (a new product reaches the server before its
+ * photo). One the server refuses for good (no such product, not the owner, not a photo) is
+ * dropped; a photo replaced meanwhile on this device stays for the next round.
+ */
+async function sendPhotos() {
+  for (const photo of await db.photos.toArray()) {
+    try {
+      await sendPhoto(photo);
+    } catch (error) {
+      const refused = error instanceof ApiError && [400, 403, 404].includes(error.status);
+      if (!refused) throw error;
+      console.warn('Photo refused', photo.productId, error.code);
+    }
+    await db.transaction('rw', db.photos, async () => {
+      const current = await db.photos.get(photo.productId);
+      if (current?.photoId === photo.photoId) await db.photos.delete(photo.productId);
+    });
+  }
+}
+
 /** Pulls every page; returns false if the outbox filled meanwhile and nothing was applied. */
 async function pullAll(snapshot: boolean): Promise<boolean> {
   let since = snapshot ? undefined : await readMeta('cursor');
@@ -59,6 +81,7 @@ async function syncOnce(): Promise<boolean> {
   setSyncState({ phase: SyncPhase.Syncing });
   try {
     const refused = await pushOutbox();
+    await sendPhotos();
     const firstSync = (await readMeta('cursor')) === undefined;
     if (!(await pullAll(refused || firstSync))) return false;
     const now = Date.now();
