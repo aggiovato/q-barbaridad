@@ -1,8 +1,10 @@
 # Changelog
 
-All notable changes are recorded here. Versions follow SemVer; releases are PRs (`task release:*`).
+The apps are released on their own: the store's changes go in `apps/store/CHANGELOG.md` and the
+ERP's in `apps/erp/CHANGELOG.md` (`task release:store` / `release:erp`). This file keeps the
+workspace's history before the first app releases.
 
-## [Unreleased]
+## Before the first app releases (December 2026)
 
 ### Fixed
 
