@@ -27,6 +27,15 @@ All notable changes are recorded here. Versions follow SemVer; releases are PRs 
 
 ### Added
 
+- Product photos. In the ERP the owner takes or uploads one from «Imagen del producto» (the
+  camera on a phone); it is made small on the device (256 and 512 px squares, WebP, JPEG from
+  older Safari), shows at once, offline included, and is sent after the outbox. The API keeps
+  them in R2 (`qb-images`, `PUT`/`DELETE /photos/products/:id/:photoId`, owner only; the latest
+  change by its UUID v7 wins whatever order they arrive in, and replaced photos are deleted) and
+  serves `/images/*` for a year with CORS; the ERP's service worker keeps the ones it has shown.
+  The ERP's list and form and the store's cards and product page show the photo instead of the
+  illustration, which stays as the fallback. `PUBLIC_URL` is the base of their addresses.
+
 - ERP tests: e2e at last (`task e2e:erp`, in CI): a sale made offline that reaches the server
   when the connection returns, adding a product, the assistant's read-only view, the
   unsaved-changes guard, and axe with no sideways scroll on every screen in both themes, on
