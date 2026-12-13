@@ -49,7 +49,13 @@ export function ScreenBar({ title, back, search, actions, below, description }: 
   return (
     <>
       <title>{pageTitle(title)}</title>
-      <div ref={bar} className="sticky top-0 z-10 -mx-2 mb-2 grid gap-2 bg-canvas px-2 py-3">
+      {/* One column that never outgrows the screen (minmax(0,1fr)): an implicit grid column is
+          `auto` and widens to its widest content's min-content, so a row of filters that does
+          not wrap (it scrolls sideways on phones) would widen the bar and the page with it. */}
+      <div
+        ref={bar}
+        className="sticky top-0 z-10 -mx-2 mb-2 grid grid-cols-[minmax(0,1fr)] gap-2 bg-canvas px-2 py-3"
+      >
         <div className="flex min-h-field items-center gap-2">
           {back && (
             <Link
