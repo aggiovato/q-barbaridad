@@ -415,6 +415,16 @@ announced and tied to the field.
 - **The order number** is a huge display figure in dark orange ink on an orange plate. It is stamped
   in on the deep teal panel, with copy and share beside it.
 
+### Offline and install
+
+Without a connection a warning-soft rounded strip opens the page, under the awning: «Sin
+conexión. Ves lo último que se cargó, con precios del 13 dic, 14:32; pueden haber cambiado.»
+«Confirmar reserva» is disabled then, with its own strip saying a connection is needed and the
+basket stays on the phone. The store installs as an app (`manifest.webmanifest`, the PWA icon),
+offered quietly in the footer under the brand line: an outline «Instalar la app» on chrome
+where the browser offers it, on an iPhone one line with the share icon («Compartir» →
+«Añadir a pantalla de inicio»); nothing once installed, never a banner.
+
 ### Toast
 
 The toast is a deep teal pill above the bottom bar. It says «X añadido» only when no basket is on

@@ -32,6 +32,12 @@ All notable changes are recorded here. Versions follow SemVer; releases are PRs 
 
 ### Added
 
+- The store installs as an app (PWA): a manifest with the shop's icon, and a service worker
+  built per deploy (`apps/store/pwa/`). Pages stay network first; when the connection fails, the
+  pages already seen open from the phone with «Sin conexión» and the time of their prices. Code,
+  styles and fonts are kept from the first visit (about 50 kB more than the page itself), art
+  and photos as they are seen. Reserving waits for a connection (the button says so; the basket
+  stays). «Instalar la app» in the footer where the browser offers it, how to on an iPhone.
 - Product photos. In the ERP the owner takes or uploads one from «Imagen del producto» (the
   camera on a phone); it is made small on the device (256 and 512 px squares, WebP, JPEG from
   older Safari), shows at once, offline included, and is sent after the outbox. The API keeps

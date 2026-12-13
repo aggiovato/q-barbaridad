@@ -1,6 +1,7 @@
 import { Link } from 'react-router';
 import { Logo } from '@qb/ui/components';
 import { LEAD_LINK, useShopNav } from '../../features/catalog';
+import { InstallApp } from '../../features/pwa';
 import { PENDING, SHOP, WHATSAPP } from '../../lib/shop';
 
 /** Footer: brand, store links and shop facts. Facts the owner has not supplied stay pending. */
@@ -15,6 +16,7 @@ export function SiteFooter() {
           <p className="mt-3 max-w-xs text-small">
             De todo, cerca de ti. Reserva desde el móvil y recoge en la tienda con tu número.
           </p>
+          <InstallApp className="mt-4" />
         </div>
         <nav aria-label="Tienda">
           <h2 className="text-caption font-bold tracking-[0.12em] text-on-chrome-strong uppercase">
