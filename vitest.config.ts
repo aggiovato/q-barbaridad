@@ -4,7 +4,11 @@ import { defineConfig } from 'vitest/config';
 // the DOM opts into happy-dom with a `// @vitest-environment happy-dom` first line.
 export default defineConfig({
   test: {
-    include: ['packages/*/src/**/*.spec.{ts,tsx}', 'apps/*/{app,src}/**/*.spec.{ts,tsx}'],
+    include: [
+      'packages/*/src/**/*.spec.{ts,tsx}',
+      'apps/*/{app,src}/**/*.spec.{ts,tsx}',
+      'scripts/**/*.spec.ts',
+    ],
     environment: 'node',
     setupFiles: ['./vitest.setup.ts'],
     // `task coverage`: what the unit tests exercise, per app and package (V8's own counters).

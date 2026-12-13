@@ -45,6 +45,12 @@ tasks:
   preview:erp:
     desc: Build the ERP and serve it with its service worker (offline install) on http://localhost:4174
     cmds: [pnpm --filter erp build, pnpm --filter erp preview --port 4174]
+  release:store:
+    desc: 'Release PR for the store: task release:store -- patch|minor|major (from an up-to-date main)'
+    cmds: ['node scripts/release.mjs store {{.CLI_ARGS}}']
+  release:erp:
+    desc: 'Release PR for the ERP: task release:erp -- patch|minor|major (from an up-to-date main)'
+    cmds: ['node scripts/release.mjs erp {{.CLI_ARGS}}']
   fmt:
     desc: Format with Prettier
     cmds: [pnpm format]
