@@ -156,3 +156,54 @@ jobs:
     with:
       message: main at ${{ github.sha }}
     secrets: inherit
+
+  # Releases: after an app's production deploy, a version merged by its release PR is tagged,
+  # published and sent to the portfolio, which updates that app's case study (portfolio/*.yml).
+  release-store:
+    name: Release the store
+    needs: deploy
+    if: >-
+      !cancelled() && needs.deploy.result == 'success' &&
+      github.event_name == 'push' && github.ref == 'refs/heads/main'
+    permissions:
+      contents: write
+    uses: ./.github/workflows/release.yml
+    with:
+      app: store
+    secrets: inherit
+
+  portfolio-store:
+    name: Tell the portfolio (store)
+    needs: release-store
+    if: needs.release-store.outputs.notify == 'true'
+    # The portfolio's own contract, at its main: it validates the facts again on its side.
+    uses: aggiovato/portfolio/.github/workflows/project-release.yml@main
+    with:
+      version: ${{ needs.release-store.outputs.version }}
+      manifest: portfolio/store.yml
+    secrets:
+      PORTFOLIO_TOKEN: ${{ secrets.PORTFOLIO_TOKEN }}
+
+  release-erp:
+    name: Release the ERP
+    needs: deploy-erp
+    if: >-
+      !cancelled() && needs.deploy-erp.result == 'success' &&
+      github.event_name == 'push' && github.ref == 'refs/heads/main'
+    permissions:
+      contents: write
+    uses: ./.github/workflows/release.yml
+    with:
+      app: erp
+    secrets: inherit
+
+  portfolio-erp:
+    name: Tell the portfolio (ERP)
+    needs: release-erp
+    if: needs.release-erp.outputs.notify == 'true'
+    uses: aggiovato/portfolio/.github/workflows/project-release.yml@main
+    with:
+      version: ${{ needs.release-erp.outputs.version }}
+      manifest: portfolio/erp.yml
+    secrets:
+      PORTFOLIO_TOKEN: ${{ secrets.PORTFOLIO_TOKEN }}

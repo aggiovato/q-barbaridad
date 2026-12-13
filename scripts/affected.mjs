@@ -29,7 +29,8 @@ function changedFiles() {
 
 const isDocs = (file) =>
   file.endsWith('.md') ||
-  /^(docs|\.claude|\.impeccable)\//.test(file) ||
+  // portfolio/: what the portfolio shows, read only when an app is released.
+  /^(docs|\.claude|\.impeccable|portfolio)\//.test(file) ||
   /\/\.impeccable\//.test(file);
 
 function affected(files) {

@@ -1,0 +1,71 @@
+name: Release an app
+
+# Called by ci.yml on main after an app's production deploy. When main holds a version of the app
+# not released yet (its release PR was just merged: apps/<app>/package.json), it tags the deployed
+# commit `<app>-vX.Y.Z` and publishes the GitHub release with the notes from the app's
+# CHANGELOG.md. Otherwise it does nothing. Its outputs tell ci.yml whether to tell the portfolio:
+# only for a new version, and only when PORTFOLIO_TOKEN is set (a fine-grained token for
+# aggiovato/portfolio, Contents: read and write; the owner sets it).
+on:
+  workflow_call:
+    inputs:
+      app:
+        description: store or erp
+        type: string
+        required: true
+    outputs:
+      released:
+        description: Whether a new version was released
+        value: ${{ jobs.release.outputs.released }}
+      version:
+        description: The app's version (vX.Y.Z)
+        value: ${{ jobs.release.outputs.version }}
+      notify:
+        description: Whether to tell the portfolio
+        value: ${{ jobs.release.outputs.notify }}
+    secrets:
+      PORTFOLIO_TOKEN:
+        required: false
+
+permissions:
+  contents: read
+
+jobs:
+  release:
+    name: Tag and publish
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    outputs:
+      released: ${{ steps.facts.outputs.release }}
+      version: v${{ steps.facts.outputs.version }}
+      notify: ${{ steps.facts.outputs.release == 'true' && steps.portfolio.outputs.token == 'true' }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          fetch-tags: true
+      - name: A version not released yet?
+        id: facts
+        env:
+          APP: ${{ inputs.app }}
+        run: node scripts/release-facts.mjs "$APP" "$RUNNER_TEMP/notes.md" | tee -a "$GITHUB_OUTPUT"
+      - name: Tag and publish the GitHub release
+        if: steps.facts.outputs.release == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          APP: ${{ inputs.app }}
+          TAG: ${{ steps.facts.outputs.tag }}
+          VERSION: ${{ steps.facts.outputs.version }}
+        run: |
+          case "$APP" in store) name='Tienda' ;; erp) name='ERP' ;; esac
+          gh release create "$TAG" --target "$GITHUB_SHA" --title "$name $VERSION" \
+            --notes-file "$RUNNER_TEMP/notes.md"
+      - name: Portfolio token
+        id: portfolio
+        env:
+          PORTFOLIO_TOKEN: ${{ secrets.PORTFOLIO_TOKEN }}
+        run: |
+          if [ -n "$PORTFOLIO_TOKEN" ]; then echo "token=true" >> "$GITHUB_OUTPUT"
+          else echo "::notice::No PORTFOLIO_TOKEN: the portfolio is not told about this release."; fi

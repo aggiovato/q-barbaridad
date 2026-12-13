@@ -43,6 +43,7 @@ number, WhatsApp contact). Web successor of the Android app Caja Clara
 | `task e2e:erp`                | Playwright on the ERP build + API on a fresh e2e D1, with axe        |
 | `task shots`                  | Impeccable screenshots (desktop, tablet, phone) of the running store |
 | `task check`                  | `fmt-check`, `lint`, `unit`, `e2e`, `e2e:erp` in CI order            |
+| `task release:store` / `:erp` | Release PR of that app: `-- patch\|minor\|major` (see Git)           |
 
 A change is not done until `task check` is green.
 
@@ -55,7 +56,9 @@ Delivery: once **CI** is green, `deploy-store.yml` publishes the tested store bu
 Workers (`qb-store`): a `pr-N` preview on workers.dev linked in each PR, production on `main` at
 https://qb-store.aggiovato.dev (custom domain in `apps/store/wrangler.jsonc`). Secrets:
 `CLOUDFLARE_API_TOKEN` (account: Workers Scripts Edit, D1 Edit, Account Settings Read; zone
-aggiovato.dev: Workers Routes Edit), `CLOUDFLARE_ACCOUNT_ID`. Hashed `/assets/*` are cached a year
+aggiovato.dev: Workers Routes Edit), `CLOUDFLARE_ACCOUNT_ID`, and `PORTFOLIO_TOKEN` (fine-grained,
+`aggiovato/portfolio` only, Contents read and write: releases update the portfolio; without it
+they skip that step with a notice). Hashed `/assets/*` are cached a year
 (`apps/store/public/_headers`). The store is an installable PWA, light: `pwa/plugin.ts` writes
 `manifest.webmanifest` and `sw.js` (from `pwa/service-worker.js`) into each build. Pages and
 their data are network first (the copy kept on the phone only when the network fails or takes
@@ -115,9 +118,16 @@ squash-merge its PRs with a header-only message.
   staged files (lint-staged).
 - PR descriptions record the commands run, real versions and measurements (widths and themes
   checked for UI). No attribution trailers in PRs either.
-- Releases are PRs: notable changes go under `## [Unreleased]` in `CHANGELOG.md` as they land; a
-  release turns that section into the version (SemVer) and merging the release PR is the release.
-  Never push a tag by hand. (Release scripts and CI/CD arrive with the first deploy.)
+- **Releases, one per app** (the store and the ERP; the API ships with them, unversioned). Each
+  has its SemVer in `apps/<app>/package.json` and its `apps/<app>/CHANGELOG.md`: notable changes
+  go under its `## [Unreleased]` as they land (under both when both change). `task release:store
+-- patch|minor|major` (or `release:erp`), from an up-to-date `main`, opens the release branch
+  (`release/<app>-vX.Y.Z`, `chore(release): <app> vX.Y.Z`): the version bumped and «Unreleased»
+  dated. Merging its PR is the release: after the app's production deploy, CI tags the commit
+  `<app>-vX.Y.Z`, publishes the GitHub release with those notes (`release.yml`) and tells the
+  portfolio (`aggiovato/portfolio`'s `project-release.yml`, with `portfolio/<app>.yml`), which
+  updates that app's case study. Never push a tag by hand. The root `CHANGELOG.md` holds the
+  history before the first app releases.
 - **Commit or push only when asked.**
 
 ## Architecture (fixed)
