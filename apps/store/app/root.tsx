@@ -3,6 +3,7 @@ import {
   isRouteErrorResponse,
   Link,
   useLocation,
+  useRouteLoaderData,
   Links,
   Meta,
   Outlet,
@@ -18,6 +19,7 @@ import { UtilityBar } from './components/layout/UtilityBar';
 import { EMPTY_NAV, shopNav } from './features/catalog';
 import { loadCatalog } from './features/catalog/index.server';
 import { MobileOrderBar, OrderToast } from './features/order';
+import { OfflineNotice, useServiceWorker } from './features/pwa';
 import type { Route } from './+types/root';
 import './app.css';
 
@@ -27,16 +29,18 @@ import './app.css';
  */
 export async function loader({ context }: Route.LoaderArgs) {
   try {
-    return { nav: shopNav(await loadCatalog(context)) };
+    // `at`: when these prices were read, said when a copy kept offline is shown.
+    return { nav: shopNav(await loadCatalog(context)), at: Date.now() };
   } catch (error) {
     console.error('The catalogue could not be read for the menus', error);
-    return { nav: EMPTY_NAV };
+    return { nav: EMPTY_NAV, at: Date.now() };
   }
 }
 
 export const links: Route.LinksFunction = () => [
   { rel: 'icon', href: '/favicon.svg', type: 'image/svg+xml' },
   { rel: 'apple-touch-icon', href: '/apple-touch-icon.png' },
+  { rel: 'manifest', href: '/manifest.webmanifest' },
 ];
 
 export function Layout({ children }: { children: React.ReactNode }) {
@@ -64,6 +68,8 @@ export function Layout({ children }: { children: React.ReactNode }) {
 /** The store chrome around every page, error pages included. */
 function Shell({ children }: { children: React.ReactNode }) {
   const { pathname } = useLocation();
+  const savedAt = useRouteLoaderData<typeof loader>('root')?.at;
+  useServiceWorker();
   return (
     <>
       <a
@@ -82,6 +88,8 @@ function Shell({ children }: { children: React.ReactNode }) {
       */}
       <ViewTransition key={pathname} default="none" enter="page-swap" exit="page-swap">
         <main id="contenido" className="flex-1 px-4 pt-12 sm:px-6 sm:pt-14 xl:px-8">
+          {/* Under the awning, as the page's first line: never covered by its scallops. */}
+          <OfflineNotice savedAt={savedAt} className="mb-6" />
           {children}
         </main>
       </ViewTransition>

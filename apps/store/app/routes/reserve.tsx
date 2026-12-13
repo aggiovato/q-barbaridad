@@ -13,6 +13,7 @@ import {
 } from '../features/order';
 import { isCubanMobile, normalizePhone } from '../lib/phone';
 import { pageTitle } from '../lib/page-title';
+import { useOnline } from '../features/pwa';
 import type { Route } from './+types/reserve';
 
 export const meta: Route.MetaFunction = () => [{ title: pageTitle('Reservar pedido') }];
@@ -26,6 +27,8 @@ const NEXT_STEPS = [
 ];
 
 export default function Reserve() {
+  // Reserving checks the shop's stock as it happens: it waits for a connection, nothing is queued.
+  const online = useOnline();
   const lines = useOrderLines();
   const { total } = useOrderSummary();
   const navigate = useNavigate();
@@ -93,7 +96,13 @@ export default function Reserve() {
             error={errors.phone}
           />
           <TextField label="Nota (opcional)" name="note" hint="Por ejemplo, a qué hora pasas." />
-          <Button type="submit" size="lg" disabled={placed} className="w-full sm:w-auto">
+          {!online && (
+            <p role="status" className="rounded-control bg-warning-soft px-4 py-3 text-small">
+              <strong className="font-semibold">Sin conexión.</strong> Para reservar hace falta
+              conexión. Tu cesta se queda guardada en este móvil.
+            </p>
+          )}
+          <Button type="submit" size="lg" disabled={placed || !online} className="w-full sm:w-auto">
             Confirmar reserva
           </Button>
         </form>
