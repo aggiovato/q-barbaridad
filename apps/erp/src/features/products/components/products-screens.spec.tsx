@@ -128,7 +128,7 @@ describe('creating a product', () => {
     expect(screen.getByText('cafe-molido-2')).toBeTruthy();
     // The link can be chosen while creating; a name typed after that no longer rewrites it.
     await userEvent.click(screen.getByRole('button', { name: 'Cambiar el enlace' }));
-    const link = await screen.findByLabelText('Enlace en la tienda en línea');
+    const link = await screen.findByLabelText('Enlace');
     expect(document.activeElement).toBe(link);
     await userEvent.clear(link);
     await userEvent.type(link, 'Cafe Cubano');
@@ -141,7 +141,7 @@ describe('creating a product', () => {
     await userEvent.click(screen.getByRole('option', { name: 'Alimentos' }));
     await userEvent.type(screen.getByLabelText('Costo (CUP)'), '900');
     await userEvent.type(screen.getByLabelText('Precio (CUP)'), '1.250');
-    await userEvent.type(screen.getByLabelText('Existencias iniciales (u)'), '8');
+    await userEvent.type(screen.getByLabelText('Hay ahora (u)'), '8');
     await userEvent.click(screen.getByRole('button', { name: /^Crear/ }));
 
     expect(await screen.findByText('En /productos')).toBeTruthy();
@@ -237,7 +237,7 @@ describe('editing a product', () => {
   it('shows the link fixed once the product exists', async () => {
     form(`/productos/${RICE.id}`);
     expect(
-      await screen.findByText('No cambia, para que los enlaces compartidos sigan funcionando.'),
+      await screen.findByText('El enlace no cambia, para que los compartidos sigan funcionando.'),
     ).toBeTruthy();
     expect(screen.queryByRole('button', { name: 'Cambiar el enlace' })).toBeNull();
   });
