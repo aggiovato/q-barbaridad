@@ -89,7 +89,10 @@ export function Dialog({
         </button>
       </header>
       {/* A column, so content that scrolls by itself (a sale's lines) can keep its footer pinned. */}
-      <div className="flex min-h-0 flex-1 flex-col overflow-y-auto">{children}</div>
+      {/* `overscroll-contain`: reaching the end of a long list never scrolls the page behind. */}
+      <div className="flex min-h-0 flex-1 flex-col overflow-y-auto overscroll-contain">
+        {children}
+      </div>
       {/* The page's notice is buried under the top layer: an open modal shows it itself. */}
       {open && <Notice placement="dialog" />}
     </dialog>
