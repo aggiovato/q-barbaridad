@@ -30,5 +30,6 @@ export { CategoryTiles } from './components/CategoryTiles';
 export { NoResults } from './components/NoResults';
 export { Price } from './components/Price';
 export { ProductCard, type ProductAction } from './components/ProductCard';
+export { ProductPicture } from './components/ProductPicture';
 export { ProductGrid } from './components/ProductGrid';
 export { Shelf } from './components/Shelf';

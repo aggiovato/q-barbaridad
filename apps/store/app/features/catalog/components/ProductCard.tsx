@@ -1,8 +1,9 @@
 import { ViewTransition, type ComponentType } from 'react';
 import { Link } from 'react-router';
-import { OfferTag, ProductArt, cn } from '@qb/ui/components';
+import { OfferTag } from '@qb/ui/components';
 import { LOW_STOCK, offerPercent, type Product } from '../data/catalog';
 import { Price } from './Price';
+import { ProductPicture } from './ProductPicture';
 
 /** Warms the product page's large art with the route prefetch, so the morph lands painted. */
 const warmed = new Set<string>();
@@ -35,12 +36,11 @@ export function ProductCard({ product, action: Action }: ProductCardProps) {
     <article className="group relative flex h-full flex-col rounded-card bg-surface p-2.5 shadow-card transition-shadow duration-200 hover:shadow-pop has-[a:focus-visible]:focus-ring">
       <div className="@container relative grid aspect-[4/3] place-items-center overflow-hidden rounded-[0.625rem] bg-well">
         <ViewTransition name={`art-${product.slug}`} share="art-morph" default="none">
-          <ProductArt
-            art={product.art}
-            className={cn(
-              'absolute inset-0 m-auto h-[86%] w-auto transition-transform duration-300 ease-out motion-safe:group-hover:scale-105',
-              soldOut && 'opacity-45 grayscale',
-            )}
+          <ProductPicture
+            product={product}
+            sizes="160px"
+            dim={soldOut}
+            artClassName="absolute inset-0 m-auto h-[86%] w-auto transition-transform duration-300 ease-out motion-safe:group-hover:scale-105"
           />
         </ViewTransition>
         {percent !== null && (

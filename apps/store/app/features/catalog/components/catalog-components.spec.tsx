@@ -6,6 +6,7 @@ import { cents } from '@qb/domain';
 import { describe, expect, it } from 'vitest';
 import { NoResults } from './NoResults';
 import { Price } from './Price';
+import { ProductPicture } from './ProductPicture';
 
 const inRouter = (ui: ReactNode) => render(<MemoryRouter>{ui}</MemoryRouter>);
 const link = (name: string | RegExp) => screen.getByRole('link', { name });
@@ -57,5 +58,24 @@ describe('NoResults', () => {
     expect(screen.getByText(/Prueba con/).textContent).toBe(
       'Prueba con arroz, jabón, café o libreta.',
     );
+  });
+});
+
+describe('ProductPicture', () => {
+  it('shows the photo, both sizes, when there is one, else the illustration', () => {
+    const { container, rerender } = render(
+      <ProductPicture
+        product={{
+          art: 'rice',
+          photo: { src: 'https://api.test/p-512', srcSet: 'a 256w, b 512w' },
+        }}
+        sizes="160px"
+      />,
+    );
+    const img = container.querySelector('img');
+    expect(img?.getAttribute('src')).toBe('https://api.test/p-512');
+    expect(img?.getAttribute('srcset')).toBe('a 256w, b 512w');
+    rerender(<ProductPicture product={{ art: 'rice' }} sizes="160px" />);
+    expect(container.querySelector('img')?.getAttribute('src')).toMatch(/\/art\/rice/);
   });
 });

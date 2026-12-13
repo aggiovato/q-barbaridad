@@ -31,6 +31,8 @@ export interface Product {
   /** How many can be ordered: what is left when little is, `PLENTY` otherwise, 0 when none. */
   stock: number;
   art: ArtKey;
+  /** Its photo, when it has one: shown instead of the illustration. */
+  photo?: { src: string; srcSet: string };
   popular?: boolean;
   description: string;
 }
@@ -78,6 +80,9 @@ export function toProduct(product: StoreProduct): Product {
     ...(product.listPrice !== null && { listPrice: product.listPrice }),
     stock,
     art: productArt(product.artKey, product.category?.slug),
+    ...(product.imageUrl !== null && {
+      photo: { src: product.imageUrl, srcSet: product.imageSrcSet ?? '' },
+    }),
     popular: product.popular,
     description: product.description ?? '',
   };
