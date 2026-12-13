@@ -8,6 +8,7 @@ import type {
   MetaValue,
   OrderRow,
   OutboxEntry,
+  PendingPhoto,
   ProductRow,
   RejectedCommand,
   SaleRow,
@@ -29,6 +30,7 @@ export const db = new Dexie('qb-erp') as Dexie & {
   sales: EntityTable<SaleRow, 'id'>;
   cashDays: EntityTable<CashDayRow, 'day'>;
   outbox: Table<OutboxEntry, number>;
+  photos: EntityTable<PendingPhoto, 'productId'>;
   rejected: EntityTable<RejectedCommand, 'id'>;
   meta: Table<MetaEntry, MetaKey>;
 };
@@ -67,6 +69,9 @@ db.version(3)
     await tx.table('meta').delete('cursor');
   });
 
+// Products gained photos: the ones made here wait in their own queue (blobs are no commands).
+db.version(4).stores({ photos: 'productId' });
+
 /** The shop's tables: what a pull fills and signing out empties. */
 export const shopTables = () => [
   db.categories,
@@ -88,8 +93,15 @@ export const writeMeta = <K extends MetaKey>(key: K, value: MetaValue<K>) =>
   // The pair is one of MetaEntry's by construction: the key picks the value's type.
   db.meta.put({ key, value } as MetaEntry);
 
-/** Empties the device's copy: the shop's data, the outbox, the cursor and the session. */
+/** What waits to reach the server: the outbox's commands and the photos made here. */
+export const unsentTables = () => [db.outbox, db.photos];
+
+/** How many changes wait to be sent; signing out or in as someone else would lose them. */
+export const unsentCount = async () =>
+  (await Promise.all(unsentTables().map((table) => table.count()))).reduce((a, b) => a + b, 0);
+
+/** Empties the device's copy: the shop's data, what waits to be sent, the cursor, the session. */
 export const wipeLocalData = () =>
-  db.transaction('rw', [...shopTables(), db.outbox], () =>
-    Promise.all([...shopTables(), db.outbox].map((table) => table.clear())),
+  db.transaction('rw', [...shopTables(), ...unsentTables()], () =>
+    Promise.all([...shopTables(), ...unsentTables()].map((table) => table.clear())),
   );

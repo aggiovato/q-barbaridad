@@ -23,6 +23,17 @@ export interface OutboxEntry {
   command: Command;
 }
 
+/**
+ * A product's new photo (both sizes, made on this device) or its removal (no sizes), waiting to
+ * reach the server. One per product: a later change replaces it before it is sent. Its id (UUID
+ * v7) says when it was made, so the server keeps the latest whatever order they arrive in.
+ */
+export interface PendingPhoto {
+  productId: string;
+  photoId: string;
+  sizes: { small: Blob; large: Blob } | null;
+}
+
 /** A command the server refused for good, kept so the owner sees what did not count and why. */
 export interface RejectedCommand {
   id: string;

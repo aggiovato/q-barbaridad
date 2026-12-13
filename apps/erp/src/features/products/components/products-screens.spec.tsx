@@ -3,7 +3,7 @@ import 'fake-indexeddb/auto';
 import { render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { uuidv7 } from '@qb/contracts';
-import { beforeEach, describe, expect, it } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { Notice } from '../../../components/Notice';
 import { db } from '../../../db/database';
 import { id } from '../../../test/fake-api';
@@ -11,6 +11,17 @@ import { product, renderAt, seed, SETTINGS } from '../../../test/fixtures';
 import { recordCommand } from '../../sync';
 import { ProductFormScreen } from './ProductFormScreen';
 import { ProductsScreen } from './ProductsScreen';
+
+// happy-dom draws no canvas: the photo is «made small» by a stand-in; Playwright runs the real one.
+vi.mock('../photo', () => ({
+  photoSizes: vi.fn(async (file: Blob) => {
+    if (file.type === 'image/heic') throw new Error('not readable');
+    return {
+      small: new Blob(['s'], { type: 'image/webp' }),
+      large: new Blob(['l'], { type: 'image/webp' }),
+    };
+  }),
+}));
 
 const RICE = product({
   id: id(101),
@@ -247,5 +258,47 @@ describe('editing a product', () => {
     expect(
       await screen.findByRole('heading', { name: 'No encontramos este producto' }),
     ).toBeTruthy();
+  });
+});
+
+describe('a product’s photo', () => {
+  const photo = (type = 'image/jpeg') => new File(['x'], 'foto.jpg', { type });
+
+  it('is taken in the image dialog, shown at once and queued with the save', async () => {
+    form(`/productos/${RICE.id}`);
+    await userEvent.click(await screen.findByRole('button', { name: /^Cambiar la imagen/ }));
+    expect(screen.getByRole('heading', { name: 'Imagen del producto' })).toBeTruthy();
+    await userEvent.upload(screen.getByLabelText('Hacer o subir una foto'), photo());
+    // The dialog closes and the form shows the photo, not yet saved.
+    await waitFor(() =>
+      expect(screen.queryByRole('heading', { name: 'Imagen del producto' })).toBeNull(),
+    );
+    expect(screen.getByText('Cambios sin guardar')).toBeTruthy();
+    expect(await db.photos.count()).toBe(0);
+
+    await userEvent.click(screen.getByRole('button', { name: /^Guardar/ }));
+    expect(await screen.findByText('En /productos')).toBeTruthy();
+    const [queued] = await db.photos.toArray();
+    expect(queued).toMatchObject({ productId: RICE.id });
+    expect(queued?.sizes).not.toBeNull();
+  });
+
+  it('can be taken away, back to the illustration', async () => {
+    await db.products.update(RICE.id, { imageUrl: 'https://api.test/images/products/a/b-512' });
+    form(`/productos/${RICE.id}`);
+    await userEvent.click(await screen.findByRole('button', { name: /^Cambiar la imagen/ }));
+    expect(screen.getByRole('img', { name: 'La foto actual' })).toBeTruthy();
+    await userEvent.click(screen.getByRole('button', { name: 'Quitar la foto' }));
+    await userEvent.click(screen.getByRole('button', { name: /^Guardar/ }));
+    expect(await screen.findByText('En /productos')).toBeTruthy();
+    expect((await db.photos.toArray())[0]).toMatchObject({ productId: RICE.id, sizes: null });
+  });
+
+  it('says so when a file cannot be read, and keeps the dialog open', async () => {
+    form(`/productos/${RICE.id}`);
+    await userEvent.click(await screen.findByRole('button', { name: /^Cambiar la imagen/ }));
+    await userEvent.upload(screen.getByLabelText('Hacer o subir una foto'), photo('image/heic'));
+    expect(await screen.findByText(/No pudimos leer esa foto/)).toBeTruthy();
+    expect(screen.getByText('Sin cambios')).toBeTruthy();
   });
 });

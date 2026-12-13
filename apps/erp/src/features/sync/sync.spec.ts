@@ -141,4 +141,48 @@ describe('sync', () => {
     ).rejects.toThrow();
     expect(await db.outbox.count()).toBe(0);
   });
+
+  it('sends the photos made here after the commands, then forgets them', async () => {
+    const api = fakeApi(
+      server((request) =>
+        request.path.startsWith('/photos/')
+          ? { status: 200, json: { applied: true, imageUrl: null } }
+          : undefined,
+      ),
+    );
+    await recordCommand('sale.register', sale(1));
+    const small = new Blob(['s'], { type: 'image/webp' });
+    const large = new Blob(['l'], { type: 'image/webp' });
+    await db.photos.put({ productId: PRODUCT.id, photoId: id(800), sizes: { small, large } });
+    await db.photos.put({ productId: id(101), photoId: id(801), sizes: null });
+    await syncNow();
+    expect(api.paths()).toEqual([
+      'POST /sync/push',
+      `PUT /photos/products/${PRODUCT.id}/${id(800)}`,
+      `DELETE /photos/products/${id(101)}/${id(801)}`,
+      'GET /sync/pull',
+    ]);
+    const sent = api.requests[1]?.body as FormData;
+    // Both sizes travel as the form's fields (fake-indexeddb does not keep a Blob a Blob, so
+    // their bytes are a browser's matter: the ERP e2e sends a real photo).
+    expect([...sent.keys()]).toEqual(['256', '512']);
+    expect(await db.photos.count()).toBe(0);
+  });
+
+  it('drops a photo the server refuses for good, and keeps one when offline', async () => {
+    fakeApi(
+      server((request) =>
+        request.method === 'DELETE' ? { status: 403, json: { code: 'forbidden' } } : undefined,
+      ),
+    );
+    await db.photos.put({ productId: PRODUCT.id, photoId: id(802), sizes: null });
+    await syncNow();
+    expect(await db.photos.count()).toBe(0);
+
+    fakeApi(() => 'offline');
+    await db.photos.put({ productId: PRODUCT.id, photoId: id(803), sizes: null });
+    await syncNow();
+    expect(await db.photos.count()).toBe(1);
+    expect(getSyncState().phase).toBe('offline');
+  });
 });

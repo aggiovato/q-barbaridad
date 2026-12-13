@@ -44,7 +44,11 @@ export async function apiFetch(
     response = await fetch(`${API_URL}${path}`, {
       ...init,
       ...(json !== undefined && { method: init.method ?? 'POST', body: JSON.stringify(json) }),
-      headers: { 'Content-Type': 'application/json', ...init.headers },
+      // JSON says so; a form (a photo) lets the browser write its own boundary.
+      headers: {
+        ...(json !== undefined && { 'Content-Type': 'application/json' }),
+        ...init.headers,
+      },
       credentials: 'include',
     });
   } catch (error) {
