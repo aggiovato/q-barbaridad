@@ -6,7 +6,7 @@ import type { StoreProductRecord } from './catalog.types';
 /** A product as the store sees it: never the stock figure, only what is left when little is. */
 export function toStoreProduct(
   row: StoreProductRecord,
-  popular: boolean,
+  rank: number | null,
   publicUrl: string,
 ): StoreProduct {
   const imageUrl = row.imageKey === null ? null : photoUrl(publicUrl, row.imageKey, 512);
@@ -29,6 +29,7 @@ export function toStoreProduct(
     artKey: row.artKey,
     available: free > 0,
     left: free <= LOW_STOCK_MILLI ? free : null,
-    popular,
+    popular: rank !== null,
+    rank,
   };
 }
