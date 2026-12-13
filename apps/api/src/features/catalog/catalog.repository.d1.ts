@@ -18,6 +18,7 @@ export function createD1CatalogRepository(db: Database): CatalogRepository {
         priceCents: products.priceCents,
         offerPriceCents: products.offerPriceCents,
         artKey: products.artKey,
+        imageKey: products.imageKey,
         stockOnHandMilli: products.stockOnHandMilli,
         reservedMilli: products.reservedMilli,
         lifecycle: products.lifecycle,

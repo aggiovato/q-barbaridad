@@ -16,5 +16,7 @@ export interface CatalogService {
 
 export interface CatalogServiceDependencies {
   catalog: CatalogRepository;
+  /** The API's public origin, the base of each photo's address. */
+  publicUrl: string;
   clock: Clock;
 }

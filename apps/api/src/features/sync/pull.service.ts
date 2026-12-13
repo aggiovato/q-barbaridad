@@ -17,5 +17,7 @@ export interface PullService {
 
 export interface PullServiceDependencies {
   pulls: PullRepository;
+  /** The API's public origin, the base of each photo's address. */
+  publicUrl: string;
   clock: Clock;
 }

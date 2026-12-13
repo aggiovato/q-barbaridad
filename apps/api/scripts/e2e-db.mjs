@@ -67,7 +67,7 @@ if (erp) {
   }
   writeFileSync(
     local('../.wrangler/e2e.env'),
-    `PEPPER=${E2E_PEPPER}\nALLOWED_ORIGINS=${E2E_ERP_ORIGIN}\n`,
+    `PEPPER=${E2E_PEPPER}\nALLOWED_ORIGINS=${E2E_ERP_ORIGIN}\nPUBLIC_URL=http://localhost:8788\n`,
   );
 }
 

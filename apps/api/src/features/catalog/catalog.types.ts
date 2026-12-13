@@ -12,6 +12,8 @@ export interface StoreProductRecord {
   priceCents: number;
   offerPriceCents: number | null;
   artKey: string | null;
+  /** The photo's key in storage; none while the product shows its illustration. */
+  imageKey: string | null;
   stockOnHandMilli: number;
   reservedMilli: number;
   lifecycle: Lifecycle;

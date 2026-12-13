@@ -50,6 +50,7 @@ export async function startApi() {
     ...proxy.env,
     PEPPER: 'test-pepper',
     ALLOWED_ORIGINS: 'http://localhost:5174',
+    PUBLIC_URL: 'https://api.test',
   };
   const statements = readdirSync(migrations)
     .filter((name) => name.endsWith('.sql'))

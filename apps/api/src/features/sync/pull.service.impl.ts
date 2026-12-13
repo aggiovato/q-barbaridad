@@ -39,7 +39,11 @@ function changedIds(entries: ChangeLogPage['entries'], view: PullView): ChangedI
   };
 }
 
-export function createPullService({ pulls, clock }: PullServiceDependencies): PullService {
+export function createPullService({
+  pulls,
+  publicUrl,
+  clock,
+}: PullServiceDependencies): PullService {
   /** Today's best sellers, unless the device already holds them. */
   async function topSellers(now: number, ranked: number | undefined): Promise<Partial<PullReply>> {
     const today = businessDay(now);
@@ -67,7 +71,7 @@ export function createPullService({ pulls, clock }: PullServiceDependencies): Pu
         return {
           cursor,
           more: false,
-          changes: toPulledChanges(records, view),
+          changes: toPulledChanges(records, view, publicUrl),
           ...(await topSellers(now, ranked)),
         };
       }
@@ -77,7 +81,7 @@ export function createPullService({ pulls, clock }: PullServiceDependencies): Pu
       return {
         cursor: page.entries.at(-1)?.seq ?? since,
         more: page.more,
-        changes: toPulledChanges(records, view),
+        changes: toPulledChanges(records, view, publicUrl),
         ...(await topSellers(now, ranked)),
       };
     },
