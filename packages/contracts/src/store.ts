@@ -27,7 +27,10 @@ export const StoreProduct = z.object({
   price: Amount,
   /** The list price while an offer runs. */
   listPrice: Amount.nullable(),
+  /** The photo (large), or none: the store draws the illustration then. */
   imageUrl: z.url().nullable(),
+  /** Both sizes of the photo for `srcset`, made by the API so the store needs no rule for it. */
+  imageSrcSet: z.string().nullable(),
   artKey: z.string().nullable(),
   available: z.boolean(),
   /**
