@@ -56,7 +56,12 @@ Workers (`qb-store`): a `pr-N` preview on workers.dev linked in each PR, product
 https://qb-store.aggiovato.dev (custom domain in `apps/store/wrangler.jsonc`). Secrets:
 `CLOUDFLARE_API_TOKEN` (account: Workers Scripts Edit, D1 Edit, Account Settings Read; zone
 aggiovato.dev: Workers Routes Edit), `CLOUDFLARE_ACCOUNT_ID`. Hashed `/assets/*` are cached a year
-(`apps/store/public/_headers`). While the catalog is a
+(`apps/store/public/_headers`). The store is an installable PWA, light: `pwa/plugin.ts` writes
+`manifest.webmanifest` and `sw.js` (from `pwa/service-worker.js`) into each build. Pages and
+their data are network first (the copy kept on the phone only when the network fails or takes
+over 6 s, with a «Sin conexión» notice dated by the root loader's `at`); code, styles and fonts
+are kept from the first visit, art and photos as they are seen. Reserving needs a connection:
+nothing is queued. While the catalog is a
 demo the store is `noindex` (`INDEXABLE` in `apps/store/app/lib/shop.ts`).
 The store reads its catalogue from the API through a service binding (`API` → `qb-api`): Worker
 to Worker, answers kept a minute in the data centre's cache (`app/lib/api.server.ts`). Loaders
