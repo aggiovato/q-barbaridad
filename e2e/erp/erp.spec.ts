@@ -44,7 +44,7 @@ test('the owner adds a product, which is sent and listed', async ({ page }, info
   await choose(page, /^Categoría/, 'Alimentos');
   await page.getByLabel('Costo (CUP)').fill('100');
   await page.getByLabel('Precio (CUP)').fill('150');
-  await page.getByLabel(/^Existencias iniciales/).fill('12');
+  await page.getByLabel(/^Hay ahora/).fill('12');
   await page.getByRole('button', { name: /^Crear/ }).click();
 
   await expect(page).toHaveURL(/\/productos$/);
@@ -94,8 +94,10 @@ for (const colorScheme of ['light', 'dark'] as const) {
       await page.goto(path);
       await expect(page.locator('h1')).toHaveCount(1);
       await page.waitForLoadState('networkidle');
+      // At most the window's width: the scrollbar's gutter stays reserved (dialogs lock the
+      // scroll), so on desktop the page can be a scrollbar narrower than the window.
       const overflow = await page.evaluate(() => document.documentElement.scrollWidth - innerWidth);
-      expect(overflow, path).toBe(0);
+      expect(overflow, path).toBeLessThanOrEqual(0);
       const results = await new AxeBuilder({ page })
         .withTags(['wcag2a', 'wcag2aa', 'wcag22aa'])
         .analyze();

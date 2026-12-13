@@ -34,7 +34,8 @@ Adapted from super3t. Three layers, so a change of look is a token edit, never a
 - **One control** `--control` (44 px): buttons, selects, chips and steppers share it; it is
   also the minimum touch target. **Text fields** (`TextField`, `SearchField`, `TextArea`'s
   width) are a step taller, `--field` (48 px, `h-field`), and so is a button that sits beside a
-  search in a screen's top bar (`buttonClass(…, 'bar')`). Nothing else picks its own height.
+  search in a screen's top bar (`buttonClass(…, 'bar')`), and a `Select` in a row of text
+  fields (`variant="form"`). Nothing else picks its own height.
 - Two inks: **teal** (`accent`) acts and selects, **orange** (`promo`) sells and marks the order
   (offers, the order button, the order number, low stock). On `chrome` use the `on-chrome*` and
   `promo-on-chrome` roles. Packshot art is WebP in `packages/ui/art/`, served by both apps through `@qb/ui/vite` (`ProductArt`), not drawn with tokens. States (`success`, `danger`, `warning`, `info`) belong mostly to the ERP.

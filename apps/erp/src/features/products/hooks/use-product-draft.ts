@@ -11,14 +11,14 @@ import type { Catalogue } from './use-catalogue';
 /** The order errors are met in, so the first one gets the focus. */
 const FIELD_ORDER: DraftField[] = [
   'name',
-  'slug',
   'categoryId',
   'sku',
-  'description',
   'cost',
   'price',
-  'offerPercent',
   'openingStock',
+  'offerPercent',
+  'slug',
+  'description',
 ];
 
 /** The id each field's control carries, to focus it from an error. */

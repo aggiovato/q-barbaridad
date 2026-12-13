@@ -496,30 +496,37 @@ on the mint well.
   what online orders hold under it and «Recontar» below zero. A list on phones, a table from
   768 px with tight numeric columns whose labels stick under the screen bar
   (`--screen-bar-h`); for the owner the whole row opens the product (and draws its focus ring),
-  for the assistant the list only informs. The product's own screen leads with the numbers when editing:
-  «Precio» (the last cost as a plain fact, «costo» as Cuba says it; price and offer with the
-  margin worked out as typed, each figure kept whole on its line)
-  and, beside it, «Existencias» (available, on the shelf, reserved); then «Producto» (name, the
-  store link as one muted line, fixed with a lock once created, «Cambiar» while creating;
-  category chosen on purpose, with a red edge when missing; unit, barcode, description), «Imagen» (the art at 96 px and
-  «Cambiar ilustración»), «Tienda en línea» («Se vende en línea», and a folded «Cómo puede
-  verse en buscadores») and «Estado» (pause, resume, retire with a danger confirmation whose
-  «Cancelar» takes the focus, reactivate; they apply at once and their notice offers
-  «Deshacer»). The save bar is the screen's bottom bar: «Sin cambios», «Cambios sin guardar» or
+  for the assistant the list only informs. The product's own screen has one order creating and editing, in two columns from 1024 px
+  and one below: «Producto» (its illustration first, always in the same place, on an 80–96 px
+  mint well that is itself the way to the gallery, «Cambiar» under it; beside it the name; then
+  category, unit and barcode in one row of 48 px fields), «Precio y existencias» (cost, or the
+  last cost as a plain fact, «costo» as Cuba says it; price; opening stock while creating, then
+  the stock as facts under a hairline: available, on the shelf, in orders; the units inside the
+  fields, «CUP», «%», «lb»; the margin worked out as typed under each price; the offer on the
+  same grid: «En oferta» and, while on, «Descuento» in whole percent and «Queda en …» with its
+  margin), then the side column: «Tienda en línea» (the «Se vende» switch in its header, the
+  store link as one muted line fixed with a lock once created, «Cambiar» while creating, the
+  description, a folded «Cómo puede verse en buscadores») and «Estado» (pause, resume, retire
+  with a danger confirmation whose «Cancelar» takes the focus, reactivate; they apply at once
+  and their notice offers «Deshacer»). Labels are one or two words; hints only where a mistake
+  is likely. The save bar is the screen's bottom bar: «Sin cambios», «Cambios sin guardar» or
   «Revisa N datos», then «Volver» and «Guardar cambios» («Guardar» on phones), disabled while
   nothing changed. Leaving with changes unsaved (a tab, «Volver», the browser) asks «¿Descartar
   los cambios?», «Seguir editando» focused. Errors name the fix and the first takes the focus; a
   save confirms with a notice on the list. A price or offer
   under the cost or the shop's minimum margin is not an error: saving asks «¿Guardar con este
   precio?», naming each one, with «Revisar el precio» focused and «Guardar igualmente». The
-  gallery is a sheet with one tab per group (the store's categories) and named illustrations on mint wells; a
-  tap picks and closes, and «Usar la de la categoría» goes back to the category's art.
+  gallery is a sheet with one pill tab per group (the store's categories), wrapping onto a second
+  line on narrow phones rather than scrolling sideways, and named illustrations on mint wells,
+  the category's own art first in every group («La de «Aseo»»); a tap picks and closes.
 - **Notices** are one toast for the app, mounted in the shell (`Notice`): inverted ink,
   «Deshacer» when the action can be taken back, held while pointer or focus is on it, floating
   above the tab bar and any bottom bar. While a dialog is open the dialog shows it at its top
   (a modal buries the page's), so undo works inside the sale sheet too.
 - **Dialogs** are the native `<dialog>` on a 20 px panel with a hairline header (title, an
   optional aside, the close button); on phones a sheet rises from the bottom, for every dialog.
+  While one is open the page under it stays still, and its own scroll never runs on into the
+  page.
   Each opens on its first field or, for a question, on the safe answer (`data-autofocus`).
   Questions before a consequential act are one `ConfirmDialog` («Cancelar» focused, the act
   named, `danger` for retire and discard). Quick choices are `ChoiceChip` pills (44 px, teal with

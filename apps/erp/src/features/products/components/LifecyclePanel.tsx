@@ -19,17 +19,17 @@ const STATE: Record<
   active: {
     badge: 'Activo',
     tone: 'success',
-    text: 'Se vende en el mostrador y, si está visible, en línea.',
+    text: 'Se vende en el mostrador y, si está visible, en línea. Cambiarlo se aplica al momento.',
   },
   paused: {
     badge: 'Pausado',
     tone: 'warning',
-    text: 'No se ofrece por ahora, ni en el mostrador ni en línea. Reanúdalo cuando vuelva.',
+    text: 'No se ofrece por ahora, ni en el mostrador ni en línea.',
   },
   retired: {
     badge: 'Retirado',
     tone: 'neutral',
-    text: 'Ya no forma parte del catálogo. Sus ventas se conservan y puedes reactivarlo.',
+    text: 'Ya no forma parte del catálogo. Sus ventas se conservan.',
   },
 };
 
@@ -60,7 +60,7 @@ export function LifecyclePanel({ productId, name, lifecycle }: LifecyclePanelPro
 
   return (
     <Panel title="Estado" aside={<Badge tone={state.tone}>{state.badge}</Badge>}>
-      <p className="text-small text-ink-muted">{state.text} Estos cambios se aplican al momento.</p>
+      <p className="text-small text-ink-muted">{state.text}</p>
       <div className="flex flex-wrap gap-2">
         {lifecycle === 'active' && (
           <Button variant="outline" onClick={() => void act('pause')}>

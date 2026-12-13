@@ -9,21 +9,22 @@ import type { Catalogue } from '../hooks/use-catalogue';
 import { useProductDraft } from '../hooks/use-product-draft';
 import { refusalText } from '../products';
 import { ArtGalleryDialog } from './ArtGalleryDialog';
-import { OpeningStockPanel, PricePanel } from './PricePanel';
+import { PricePanel } from './PricePanel';
 import { ProductFields } from './ProductFields';
-import { ArtPanel, OnlinePanel, RefusalNotice, StockFacts } from './SidePanels';
+import { OnlinePanel, RefusalNotice } from './SidePanels';
 
 export interface ProductFormProps {
   catalogue: Catalogue;
   /** The product to edit; none to create one. */
   product?: ProductRow;
-  /** Under the side panels: what acts at once, outside the save (its lifecycle). */
+  /** Last in the side column: what acts at once, outside the save (its lifecycle). */
   aside?: ReactNode;
 }
 
 /**
- * Creates or edits a product. Editing, the owner's numbers lead (price, then what is on the
- * shelf beside it). The save bar says whether there is anything to save or what to fix; leaving
+ * Creates or edits a product, in one order both ways: who it is (its illustration first, always
+ * in the same place), what it is worth and how much there is, then how it shows online and, for
+ * a product that exists, its state. Two columns from 1024 px, one below. The save bar says whether there is anything to save or what to fix; leaving
  * with changes unsaved asks first. Saving works offline: the product is on this device at once
  * and a notice confirms it. State and save live in `useProductDraft`; this only lays it out.
  */
@@ -45,9 +46,6 @@ export function ProductForm({ catalogue, product, aside }: ProductFormProps) {
     if (dirty) event.preventDefault();
   });
 
-  const fields = <ProductFields form={form} categories={catalogue.categories} />;
-  const price = <PricePanel form={form} minimum={catalogue.minMarginBp} />;
-
   return (
     <form
       noValidate
@@ -55,7 +53,7 @@ export function ProductForm({ catalogue, product, aside }: ProductFormProps) {
         event.preventDefault();
         void form.submit();
       }}
-      className="grid gap-6"
+      className="grid gap-4 sm:gap-6"
     >
       {refusal && product && (
         <RefusalNotice
@@ -64,23 +62,19 @@ export function ProductForm({ catalogue, product, aside }: ProductFormProps) {
         />
       )}
 
-      <div className="grid min-w-0 items-start gap-6 lg:grid-cols-[minmax(0,1fr)_18rem] xl:grid-cols-[minmax(0,1fr)_22rem]">
-        <div className="grid min-w-0 gap-6">
-          {/* Editing, the numbers lead: the price is what changes most often. */}
-          {creating ? fields : price}
-          {creating ? price : fields}
-          {creating && <OpeningStockPanel form={form} />}
-        </div>
-        <div className="grid min-w-0 gap-6">
-          {product && <StockFacts product={product} />}
-          <ArtPanel
+      <div className="grid min-w-0 items-start gap-4 sm:gap-6 lg:grid-cols-[minmax(0,1fr)_20rem] xl:grid-cols-[minmax(0,1fr)_24rem]">
+        <div className="grid min-w-0 gap-4 sm:gap-6">
+          <ProductFields
             form={form}
-            category={category}
-            onChoose={() => {
+            categories={catalogue.categories}
+            onChooseArt={() => {
               setGalleryOpenings((count) => count + 1);
               setGallery(true);
             }}
           />
+          <PricePanel form={form} minimum={catalogue.minMarginBp} product={product} />
+        </div>
+        <div className="grid min-w-0 gap-4 sm:gap-6">
           <OnlinePanel form={form} shopName={catalogue.shopName} />
           {aside}
         </div>

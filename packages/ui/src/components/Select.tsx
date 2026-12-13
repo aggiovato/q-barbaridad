@@ -19,7 +19,7 @@ import { cn } from '../lib/cn';
  * - Keyboard: ↓/↑/Enter/Space/Alt+↓ open; in the list ↑/↓ move, Home/End jump, PageUp/PageDown
  *   move 10, typing jumps to a match, Enter/Space/Alt+↑ pick, Tab picks and moves on, Esc closes.
  *
- * `variant="field"` is a bordered 44 px control; `variant="bare"` sits inside another frame
+ * `variant="field"` is a bordered 44 px control (`"form"`, 48 px, in a row of text fields); `variant="bare"` sits inside another frame
  * (the search bar), which draws the divider.
  */
 export interface SelectOption<T extends string = string> {
@@ -41,7 +41,11 @@ export interface SelectProps<T extends string = string> {
   hideLabel?: boolean;
   /** Muted prefix shown before the value inside the trigger, e.g. «En:». */
   prefix?: string;
-  variant?: 'field' | 'bare';
+  /**
+   * `field` is a control (44 px), beside chips and buttons; `form` sits in a row of text fields
+   * and takes their height (48 px); `bare` fills the cell it is given.
+   */
+  variant?: 'field' | 'form' | 'bare';
   className?: string;
 }
 
@@ -141,8 +145,12 @@ export function Select<T extends string = string>({
         <div
           className={cn(
             'relative flex items-center bg-surface',
-            variant === 'field'
-              ? cn('h-control rounded-control border has-[select:focus-visible]:focus-ring', edge)
+            variant !== 'bare'
+              ? cn(
+                  variant === 'form' ? 'h-field' : 'h-control',
+                  'rounded-control border has-[select:focus-visible]:focus-ring',
+                  edge,
+                )
               : 'h-full min-h-control',
           )}
         >
@@ -161,7 +169,7 @@ export function Select<T extends string = string>({
             className={cn(
               'h-full w-full min-w-0 appearance-none bg-transparent pr-9 font-semibold text-ink-strong',
               prefix ? 'pl-1.5' : 'pl-3',
-              variant === 'field' && 'focus-visible:shadow-none focus-visible:outline-none',
+              variant !== 'bare' && 'focus-visible:shadow-none focus-visible:outline-none',
             )}
           >
             {options.map((option) => (
@@ -284,10 +292,14 @@ export function Select<T extends string = string>({
         onKeyDown={onKeyDown}
         className={cn(
           'flex w-full items-center gap-2 bg-surface pr-3 pl-3 text-left font-semibold text-ink-strong transition-colors',
-          variant === 'field'
-            ? cn('h-control rounded-control border hover:border-accent', edge)
+          variant !== 'bare'
+            ? cn(
+                variant === 'form' ? 'h-field' : 'h-control',
+                'rounded-control border hover:border-accent',
+                edge,
+              )
             : 'h-full min-h-control hover:bg-canvas focus-visible:outline-offset-[-4px] focus-visible:shadow-none',
-          open && variant === 'field' && 'border-accent',
+          open && variant !== 'bare' && 'border-accent',
         )}
       >
         {prefix && <span className="font-normal text-ink-muted">{prefix}</span>}

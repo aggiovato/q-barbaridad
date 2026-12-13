@@ -3,7 +3,6 @@ import { PackageX } from 'lucide-react';
 import { EmptyState } from '@qb/ui/components';
 import { IconDisc } from '../../../components/IconDisc';
 import { ScreenBar } from '../../../components/ScreenBar';
-import { SAVED_HERE } from '../../../lib/copy';
 import { useCatalogue } from '../hooks/use-catalogue';
 import { LifecyclePanel } from './LifecyclePanel';
 import { ProductForm } from './ProductForm';
@@ -24,7 +23,7 @@ export function ProductFormScreen({ editable }: ProductFormScreenProps) {
   if (id === undefined) {
     return (
       <>
-        <ScreenBar title="Nuevo producto" back={BACK} description={SAVED_HERE} />
+        <ScreenBar title="Nuevo producto" back={BACK} />
         {catalogue && <ProductForm catalogue={catalogue} />}
       </>
     );
@@ -50,7 +49,7 @@ export function ProductFormScreen({ editable }: ProductFormScreenProps) {
   }
   return (
     <>
-      <ScreenBar title={product.name} back={BACK} description={SAVED_HERE} />
+      <ScreenBar title={product.name} back={BACK} />
       {/* Keyed by product: moving to another product starts its form afresh. */}
       <ProductForm
         key={product.id}

@@ -27,7 +27,9 @@ export function TextArea({ label, hint, error, className, ...area }: TextAreaPro
         aria-invalid={error ? true : undefined}
         aria-describedby={described || undefined}
         className={cn(
-          'mt-1.5 block min-h-28 w-full rounded-control border bg-surface px-4 py-3 text-body text-ink-strong focus:border-accent',
+          'mt-1.5 block w-full rounded-control border bg-surface px-4 py-3 text-body text-ink-strong focus:border-accent',
+          // Without `rows`, room for a few lines; with it, exactly what was asked for.
+          area.rows === undefined && 'min-h-28',
           error ? 'border-danger' : 'border-line-control',
         )}
         {...area}

@@ -1,97 +1,83 @@
-import { CloudAlert } from 'lucide-react';
-import { formatQty } from '@qb/domain';
-import { Button, ChipCheckbox, cn, ProductArt, productArt } from '@qb/ui/components';
-import type { CategoryRow, ProductRow } from '../../../db/db.types';
+import { CloudAlert, Lock } from 'lucide-react';
+import { Button, ChipCheckbox, TextArea, TextField } from '@qb/ui/components';
 import { Callout } from '../../../components/Callout';
 import { Panel } from '../../../components/Panel';
-import { availableText, RECOUNT_TEXT, stockNote } from '../../../lib/stock';
-import type { ProductDraftState } from '../hooks/use-product-draft';
+import { fieldId, type ProductDraftState } from '../hooks/use-product-draft';
+import { STORE_HOST } from '../products.constants';
 import { draftOfferPrice } from '../products';
 import { SearchPreview } from './SearchPreview';
 
-/** «Existencias» of a product that exists: what can be sold, what is on the shelf, what is held. */
-export function StockFacts({ product }: { product: ProductRow }) {
-  const note = stockNote(product);
-  return (
-    <Panel title="Existencias">
-      <dl className="grid grid-cols-2 gap-4">
-        <div>
-          <dt className="font-semibold text-ink-strong">Disponible</dt>
-          <dd
-            className={cn(
-              'mt-1 text-lead font-semibold tabular-nums',
-              note === 'out' && 'text-danger',
-              note === 'low' && 'text-warning',
-            )}
-          >
-            {availableText(product)}
-          </dd>
-        </div>
-        <div>
-          <dt className="font-semibold text-ink-strong">En el estante</dt>
-          <dd className="mt-1 text-lead font-semibold tabular-nums">
-            {formatQty(product.onHand, product.unit)}
-          </dd>
-        </div>
-        {product.reserved > 0 && (
-          <div>
-            <dt className="font-semibold text-ink-strong">Reservadas</dt>
-            <dd className="mt-1 text-lead font-semibold tabular-nums">
-              {formatQty(product.reserved, product.unit)}
-            </dd>
-            <dd className="text-small text-ink-muted">En pedidos en línea abiertos.</dd>
-          </div>
-        )}
-      </dl>
-      {product.onHand < 0 && <Callout tone="danger">{RECOUNT_TEXT}</Callout>}
-    </Panel>
-  );
-}
-
-/** «Imagen»: the art the store shows, and the way to the gallery. */
-export function ArtPanel({
-  form,
-  category,
-  onChoose,
-}: {
-  form: ProductDraftState;
-  category: CategoryRow | undefined;
-  onChoose: () => void;
-}) {
-  const { artKey } = form.draft;
-  return (
-    <Panel title="Imagen">
-      <div className="flex flex-wrap items-center gap-4">
-        <span className="grid size-24 shrink-0 place-items-center rounded-card bg-well p-1.5">
-          <ProductArt art={productArt(artKey, category?.slug)} sizes="96px" className="size-full" />
-        </span>
-        <div className="grid min-w-0 flex-1 basis-40 gap-2">
-          <p className="text-small text-ink-muted">
-            {artKey
-              ? 'La ilustración elegida, la misma que se ve en línea.'
-              : `Sin ilustración propia: se ve la de ${category ? `«${category.name}»` : 'la tienda'}.`}
-          </p>
-          <Button variant="outline" onClick={onChoose}>
-            {artKey ? 'Cambiar ilustración' : 'Elegir ilustración'}
-          </Button>
-        </div>
-      </div>
-    </Panel>
-  );
-}
-
-/** «Tienda en línea»: whether it sells online, and how its page could look in a search. */
+/**
+ * «Tienda en línea»: whether it sells online (the switch in the header), its link (suggested
+ * from the name and changeable only while creating, then fixed with a lock so shared links keep
+ * working), the description customers read, and how it could look in a search.
+ */
 export function OnlinePanel({ form, shopName }: { form: ProductDraftState; shopName: string }) {
-  const { draft, set } = form;
+  const { draft, set, errors, creating } = form;
   return (
-    <Panel title="Tienda en línea">
-      <ChipCheckbox
-        label="Se vende en línea"
-        checked={draft.online}
-        onChange={(event) => set('online', event.target.checked)}
-        className="justify-self-start"
+    <Panel
+      title="Tienda en línea"
+      aside={
+        <ChipCheckbox
+          label="Se vende"
+          aria-label="Se vende en línea"
+          checked={draft.online}
+          onChange={(event) => set('online', event.target.checked)}
+        />
+      }
+    >
+      {!draft.online && (
+        <p className="text-small text-ink-muted">Solo en el mostrador: no aparece en línea.</p>
+      )}
+      {creating && form.editingSlug ? (
+        <TextField
+          id={fieldId('slug')}
+          label="Enlace"
+          hint={`${STORE_HOST}/producto/${draft.slug || '…'} · No cambia después.`}
+          autoComplete="off"
+          autoCapitalize="none"
+          spellCheck={false}
+          maxLength={60}
+          value={draft.slug}
+          error={errors.slug}
+          onChange={(event) => {
+            set('slugEdited', true);
+            set('slug', event.target.value.toLowerCase());
+          }}
+        />
+      ) : (
+        <p className="flex flex-wrap items-center gap-x-2 text-small text-ink-muted">
+          {!creating && <Lock aria-hidden="true" className="size-3.5 shrink-0" />}
+          <span className="min-w-0 break-all">
+            {STORE_HOST}/producto/
+            <strong className="font-semibold text-ink">{draft.slug || '…'}</strong>
+          </span>
+          {creating ? (
+            <button
+              type="button"
+              onClick={form.editSlug}
+              className="-my-3 inline-flex h-control items-center rounded-control px-2 font-semibold text-accent-text hover:underline focus-visible:focus-ring"
+            >
+              Cambiar<span className="sr-only"> el enlace</span>
+            </button>
+          ) : (
+            <span className="sr-only">
+              El enlace no cambia, para que los compartidos sigan funcionando.
+            </span>
+          )}
+        </p>
+      )}
+      <TextArea
+        id={fieldId('description')}
+        label="Descripción"
+        placeholder="Opcional. Una frase que lean los clientes."
+        rows={3}
+        maxLength={500}
+        value={draft.description}
+        error={errors.description}
+        onChange={(event) => set('description', event.target.value)}
       />
-      {draft.online ? (
+      {draft.online && (
         <SearchPreview
           name={draft.name.trim()}
           slug={draft.slug}
@@ -100,10 +86,6 @@ export function OnlinePanel({ form, shopName }: { form: ProductDraftState; shopN
           price={draft.price}
           shopName={shopName}
         />
-      ) : (
-        <p className="text-small text-ink-muted">
-          Solo se vende en el mostrador: no aparece en línea ni en buscadores.
-        </p>
       )}
     </Panel>
   );

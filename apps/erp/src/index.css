@@ -23,3 +23,16 @@
     --above-tab-bar: 0px;
   }
 }
+
+/*
+ * While a modal is open the page under it stays still: `showModal()` traps focus but not the
+ * scroll, so a wheel or a swipe over the backdrop moved the screen behind. The gutter stays
+ * reserved, so the page does not shift sideways on desktop when its scrollbar goes.
+ */
+html {
+  scrollbar-gutter: stable;
+}
+
+html:has(dialog:modal) {
+  overflow: hidden;
+}
