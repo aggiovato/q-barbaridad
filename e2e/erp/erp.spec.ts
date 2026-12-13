@@ -1,6 +1,6 @@
 import { AxeBuilder } from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
-import { choose, DEMO_PRODUCT, onPhone, signIn } from './helpers';
+import { choose, DEMO_PRODUCT, onPhone, photoFile, signIn } from './helpers';
 
 /** Rings up one «Lápiz HB» and charges it exactly. */
 async function sellOnePencil(page: Page) {
@@ -52,6 +52,35 @@ test('the owner adds a product, which is sent and listed', async ({ page }, info
   await page.getByRole('searchbox', { name: 'Buscar productos' }).fill(name);
   await expect(page.getByRole('link', { name }).first()).toBeVisible();
   await expect(page.getByText('Por enviar', { exact: true })).toHaveCount(0, { timeout: 20_000 });
+});
+
+test('the owner gives a product a photo, made small here and served back by the API', async ({
+  page,
+}) => {
+  await signIn(page, 'owner');
+  await page.goto(`/productos/${DEMO_PRODUCT}`);
+  await page.getByRole('button', { name: /^Cambiar la imagen/ }).click();
+  // The other project may have given it one already: then the control says so.
+  await page.getByLabel(/^(Hacer o subir una foto|Cambiar la foto)$/).setInputFiles(photoFile());
+  await expect(page.getByRole('heading', { name: 'Imagen del producto' })).toHaveCount(0);
+  await page.getByRole('button', { name: /^Guardar/ }).click();
+  await expect(page).toHaveURL(/\/productos$/);
+  await expect(page.getByText('Por enviar', { exact: true })).toHaveCount(0, { timeout: 20_000 });
+
+  // After the sync the row's photo is the server's, both sizes, and it loads.
+  const photo = page.locator('img[srcset*="/images/products/"]:visible').first();
+  await expect(photo).toHaveAttribute(
+    'src',
+    /^http:\/\/localhost:8788\/images\/products\/.+-512$/,
+    {
+      timeout: 20_000,
+    },
+  );
+  // Lazy: it loads once in view.
+  await photo.scrollIntoViewIfNeeded();
+  await expect
+    .poll(() => photo.evaluate((img: HTMLImageElement) => (img.complete ? img.naturalWidth : 0)))
+    .toBeGreaterThan(0);
 });
 
 test('the assistant reads the catalogue but cannot change it', async ({ page }) => {
