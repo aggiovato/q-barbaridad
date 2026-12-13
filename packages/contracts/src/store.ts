@@ -43,6 +43,11 @@ export const StoreProduct = z.object({
   left: Counted.nullable(),
   /** Among the shop's best sellers lately (the ranking the ERP's quick-sale grid uses). */
   popular: z.boolean(),
+  /**
+   * Its place among them, 1 for the best seller; null outside the list. Absent from an API one
+   * release behind (a store preview reads production's).
+   */
+  rank: z.int().positive().nullable().default(null),
 });
 
 /** Everything the store's pages are drawn from: the categories in order and what is on sale. */
