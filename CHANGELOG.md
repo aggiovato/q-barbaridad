@@ -14,6 +14,11 @@ workspace's history before the first app releases.
 
 ### Changed
 
+- Store: with nothing on offer, the highlight leads to the best sellers instead: the home
+  banner's first button and the header's and footer's link say «Más vendidos» (and are gone
+  when nothing has sold yet), and the empty «Ofertas de la semana» shelf is gone. The
+  API sends each best seller's place (`rank`, null outside the top 12), so the catalogue gains
+  the «Más vendidos» order (`?orden=vendidos`) and «Lo más pedido» shows them best first.
 - ERP product form: one order creating and editing, the illustration first and always in the
   same place, prices and stock in one panel with the units inside narrow fields, the link and
   description under «Tienda en línea», and most helper text gone: about a third less to scroll on a

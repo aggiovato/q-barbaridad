@@ -34,6 +34,8 @@ export interface Product {
   /** Its photo, when it has one: shown instead of the illustration. */
   photo?: { src: string; srcSet: string };
   popular?: boolean;
+  /** Its place among the best sellers, 1 first; absent outside them. */
+  rank?: number;
   description: string;
 }
 
@@ -84,6 +86,7 @@ export function toProduct(product: StoreProduct): Product {
       photo: { src: product.imageUrl, srcSet: product.imageSrcSet ?? '' },
     }),
     popular: product.popular,
+    ...(product.rank !== null && { rank: product.rank }),
     description: product.description ?? '',
   };
 }
@@ -98,7 +101,7 @@ export function toCatalog({ categories, products }: StoreCatalog): Catalog {
   };
 }
 
-export type SortKey = 'relevancia' | 'precio-asc' | 'precio-desc';
+export type SortKey = 'relevancia' | 'vendidos' | 'precio-asc' | 'precio-desc';
 
 export interface ProductQuery {
   category?: string;
@@ -142,6 +145,11 @@ export function findProducts(
   const inStockFirst = (a: Product, b: Product) => Number(b.stock > 0) - Number(a.stock > 0);
   const sorters: Record<SortKey, (a: Product, b: Product) => number> = {
     relevancia: (a, b) => inStockFirst(a, b) || Number(!!b.popular) - Number(!!a.popular),
+    // The best sellers by their place, then the rest as recommended.
+    vendidos: (a, b) =>
+      inStockFirst(a, b) ||
+      (a.rank ?? Infinity) - (b.rank ?? Infinity) ||
+      Number(!!b.popular) - Number(!!a.popular),
     'precio-asc': (a, b) => a.price - b.price,
     'precio-desc': (a, b) => b.price - a.price,
   };
@@ -184,9 +192,11 @@ export function rescueFor(
 export const offers = ({ products }: Catalog) =>
   products.filter((product) => isOffer(product) && product.stock > 0);
 
-/** The best sellers the API ranked; none until the shop has sold for a while. */
+/** The best sellers the API ranked, best first; none until the shop has sold for a while. */
 export const popular = ({ products }: Catalog) =>
-  products.filter((product) => product.popular && product.stock > 0);
+  products
+    .filter((product) => product.popular && product.stock > 0)
+    .sort((a, b) => (a.rank ?? Infinity) - (b.rank ?? Infinity));
 
 export function related({ products }: Catalog, product: Product, limit = 4) {
   return products

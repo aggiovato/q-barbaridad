@@ -14,10 +14,11 @@ export function createCatalogService({
         catalog.listOnlineProducts(),
         catalog.topSellers(rankingWindow(clock())),
       ]);
-      const popular = new Set(top);
+      // Best sellers by their place in the ranking, 1 first.
+      const rankOf = new Map(top.map((id, index) => [id, index + 1]));
       return {
         categories,
-        products: rows.map((row) => toStoreProduct(row, popular.has(row.id), publicUrl)),
+        products: rows.map((row) => toStoreProduct(row, rankOf.get(row.id) ?? null, publicUrl)),
       };
     },
 
@@ -26,7 +27,7 @@ export function createCatalogService({
       if (!row) return undefined;
       return {
         // One product's page needs no ranking: «popular» only orders the lists.
-        product: toStoreProduct(row, false, publicUrl),
+        product: toStoreProduct(row, null, publicUrl),
         onSale: row.lifecycle === 'active' && row.online,
       };
     },

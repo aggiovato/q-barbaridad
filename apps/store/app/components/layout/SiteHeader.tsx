@@ -1,10 +1,11 @@
 import { Link, useLocation, useSearchParams } from 'react-router';
 import { AwningEdge, Logo, cn } from '@qb/ui/components';
+import { LEAD_LINK, useShopNav } from '../../features/catalog';
 import { OrderButton } from '../../features/order';
 import { SearchForm } from './SearchForm';
 
 /**
- * Store header: logo, search, offers and the order button, then the logo's awning as the
+ * Store header: logo, search, the highlight (offers, else best sellers) and the order button, then the logo's awning as the
  * storefront edge. From 1280 px it sits on the same three columns as the page below (categories ·
  * content · order), so the search lines up with the products and the order button with «Tu
  * cesta». On phones the search drops to its own row.
@@ -13,10 +14,14 @@ export function SiteHeader() {
   const { pathname } = useLocation();
   const [params] = useSearchParams();
   const inCatalog = pathname.startsWith('/catalogo');
-  const offersActive = inCatalog && params.get('ofertas') === '1';
+  // The highlight (offers, else best sellers) only while it leads somewhere.
+  const { lead } = useShopNav();
+  const leadActive =
+    inCatalog &&
+    (lead === 'offers' ? params.get('ofertas') === '1' : params.get('orden') === 'vendidos');
   const links = [
-    { to: '/catalogo?ofertas=1', label: 'Ofertas', active: offersActive },
-    { to: '/catalogo', label: 'Catálogo', active: inCatalog && !offersActive },
+    ...(lead === 'none' ? [] : [{ ...LEAD_LINK[lead], active: leadActive }]),
+    { to: '/catalogo', label: 'Catálogo', active: inCatalog && !leadActive },
   ];
   return (
     <header className="relative z-20 bg-surface">

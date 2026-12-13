@@ -62,28 +62,27 @@ describe('store catalogue', () => {
     expect((await catalogue()).products[0]).toMatchObject({ available: false, left: 0 });
   });
 
-  it('marks the best sellers before today as popular', async () => {
+  it('marks the best sellers before today as popular, with their place', async () => {
     const staff = await signIn(api, 'staff');
     const twoDaysAgo = Date.now() - 2 * 86_400_000;
+    const sale = (productId: string) => ({
+      id: newId(),
+      type: 'sale.register',
+      at: twoDaysAgo,
+      payload: { saleId: newId(), lines: [{ productId, qty: 1000, unitPrice: 10000 }] },
+    });
+    // Rice in two sales, soap in one: rice leads.
     const response = await api.call('/sync/push', {
-      json: {
-        deviceId: STAFF.device,
-        commands: [
-          {
-            id: newId(),
-            type: 'sale.register',
-            at: twoDaysAgo,
-            payload: { saleId: newId(), lines: [{ productId: SOAP, qty: 1000, unitPrice: 10000 }] },
-          },
-        ],
-      },
+      json: { deviceId: STAFF.device, commands: [sale(SOAP), sale(RICE), sale(RICE)] },
       headers: staff,
     });
-    expect(PushResponse.parse(await response.json()).results[0]?.status).toBe('applied');
+    expect(
+      PushResponse.parse(await response.json()).results.every(({ status }) => status === 'applied'),
+    ).toBe(true);
     const { products } = await catalogue();
-    expect(products.map((p) => [p.name, p.popular])).toEqual([
-      ['Jabón', true],
-      ['Arroz', false],
+    expect(products.map((p) => [p.name, p.popular, p.rank])).toEqual([
+      ['Jabón', true, 2],
+      ['Arroz', true, 1],
     ]);
   });
 });

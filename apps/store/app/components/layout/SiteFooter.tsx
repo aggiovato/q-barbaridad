@@ -1,10 +1,12 @@
 import { Link } from 'react-router';
 import { Logo } from '@qb/ui/components';
+import { LEAD_LINK, useShopNav } from '../../features/catalog';
 import { InstallApp } from '../../features/pwa';
 import { PENDING, SHOP, WHATSAPP } from '../../lib/shop';
 
 /** Footer: brand, store links and shop facts. Facts the owner has not supplied stay pending. */
 export function SiteFooter() {
+  const { lead } = useShopNav();
   // The bottom padding leaves room for the phone order bar only while it is on screen.
   return (
     <footer className="mt-16 bg-chrome text-on-chrome [body:has([data-order-bar])_&]:pb-24 xl:[body:has([data-order-bar])_&]:pb-0">
@@ -26,14 +28,16 @@ export function SiteFooter() {
                 Catálogo
               </Link>
             </li>
-            <li>
-              <Link
-                to="/catalogo?ofertas=1"
-                className="inline-flex min-h-10 items-center hover:underline"
-              >
-                Ofertas
-              </Link>
-            </li>
+            {lead !== 'none' && (
+              <li>
+                <Link
+                  to={LEAD_LINK[lead].to}
+                  className="inline-flex min-h-10 items-center hover:underline"
+                >
+                  {LEAD_LINK[lead].label}
+                </Link>
+              </li>
+            )}
             <li>
               <Link to="/pedido" className="inline-flex min-h-10 items-center hover:underline">
                 Consultar mi pedido

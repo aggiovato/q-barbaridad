@@ -1,7 +1,15 @@
 import { HowItWorks } from '../components/home/HowItWorks';
 import { PromoBanner } from '../components/home/PromoBanner';
 import { ShopColumns } from '../components/layout/ShopColumns';
-import { CategoryTiles, Shelf, isOffer, offers, popular, type Product } from '../features/catalog';
+import {
+  CategoryTiles,
+  Shelf,
+  isOffer,
+  offers,
+  popular,
+  shopLead,
+  type Product,
+} from '../features/catalog';
 import { loadCatalog } from '../features/catalog/index.server';
 import { AddToOrder } from '../features/order';
 import type { Route } from './+types/home';
@@ -20,12 +28,16 @@ export async function loader({ context }: Route.LoaderArgs) {
   // Offers have their own shelf, so the second one shows other products: the best sellers, or,
   // until the shop has sold enough to rank them, what is on the shelf.
   const plain = (products: Product[]) => products.filter((product) => !isOffer(product));
-  const ranked = plain(popular(catalog));
+  const best = popular(catalog);
+  const ranked = plain(best);
+  const onOffer = offers(catalog);
   return {
-    offers: offers(catalog).slice(0, 7),
+    offers: onOffer.slice(0, 7),
+    lead: shopLead(catalog),
     second: ranked.length
-      ? { title: 'Lo más pedido', products: ranked.slice(0, 7) }
+      ? { title: 'Lo más pedido', products: ranked.slice(0, 7), ranked: true }
       : {
+          ranked: false,
           title: 'Del catálogo',
           products: plain(catalog.products.filter((product) => product.stock > 0)).slice(0, 7),
         },
@@ -35,18 +47,20 @@ export async function loader({ context }: Route.LoaderArgs) {
 export default function Home({ loaderData }: Route.ComponentProps) {
   return (
     <ShopColumns>
-      <PromoBanner />
-      <Shelf
-        title="Ofertas de la semana"
-        products={loaderData.offers}
-        action={AddToOrder}
-        moreTo="/catalogo?ofertas=1"
-      />
+      <PromoBanner lead={loaderData.lead} />
+      {loaderData.offers.length > 0 && (
+        <Shelf
+          title="Ofertas de la semana"
+          products={loaderData.offers}
+          action={AddToOrder}
+          moreTo="/catalogo?ofertas=1"
+        />
+      )}
       <Shelf
         title={loaderData.second.title}
         products={loaderData.second.products}
         action={AddToOrder}
-        moreTo="/catalogo"
+        moreTo={loaderData.second.ranked ? '/catalogo?orden=vendidos' : '/catalogo'}
       />
       <CategoryTiles />
       <HowItWorks />
