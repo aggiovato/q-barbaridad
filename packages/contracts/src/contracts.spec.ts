@@ -182,3 +182,25 @@ describe('photos', () => {
     );
   });
 });
+
+describe('the store catalogue', () => {
+  it('reads a product from an API one release behind, without the photo srcset', async () => {
+    const { StoreProduct } = await import('./store');
+    const older = {
+      id: uuidv7(),
+      slug: 'arroz',
+      name: 'Arroz',
+      category: null,
+      unit: 'lb',
+      description: null,
+      price: 26000,
+      listPrice: null,
+      imageUrl: null,
+      artKey: 'rice',
+      available: true,
+      left: null,
+      popular: false,
+    };
+    expect(StoreProduct.parse(older).imageSrcSet).toBeNull();
+  });
+});
