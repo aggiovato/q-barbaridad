@@ -1,0 +1,9 @@
+# What aggiovato/portfolio shows about Q'Barbaridad's public store, sent when a store version
+# reaches production (ci.yml → release-store → portfolio-store). Only facts that do not depend on
+# the language; the workflow adds the version and its day.
+# Contract: https://github.com/aggiovato/portfolio/blob/main/.github/workflows/project-release.yml
+slug: qbarbaridad-store # the case study it updates
+status: active # active | completed | prototype | paused
+links:
+  demo: https://qb-store.aggiovato.dev
+  code: https://github.com/aggiovato/q-barbaridad/tree/main/apps/store

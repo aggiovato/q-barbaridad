@@ -1,0 +1,8 @@
+# What aggiovato/portfolio shows about Q'Barbaridad's ERP, sent when an ERP version reaches
+# production (ci.yml → release-erp → portfolio-erp). No demo link: the ERP needs a sign-in and
+# there is no public account. The workflow adds the version and its day.
+# Contract: https://github.com/aggiovato/portfolio/blob/main/.github/workflows/project-release.yml
+slug: qbarbaridad-erp # the case study it updates
+status: active # active | completed | prototype | paused
+links:
+  code: https://github.com/aggiovato/q-barbaridad/tree/main/apps/erp
