@@ -7,6 +7,8 @@ a PR made by `task release:store -- patch|minor|major`, and merging it deploys, 
 
 ## [Unreleased]
 
+## [0.1.0] - 2026-12-14
+
 ### Added
 
 - The first release of the public store, on the demo catalogue while the shop prepares the real
