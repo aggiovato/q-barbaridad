@@ -6,6 +6,8 @@ and updates the portfolio. Changes before the first release are in the root `CHA
 
 ## [Unreleased]
 
+## [0.1.0] - 2026-12-14
+
 ### Added
 
 - The first release of the ERP: an installable, offline-first PWA for the owner and the shop
