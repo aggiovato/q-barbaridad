@@ -52,7 +52,10 @@ describe('selling at the counter', () => {
     await waitFor(async () =>
       expect(await readMeta('ticket')).toEqual([{ productId: SOAP.id, qty: 2000 }]),
     );
-    await userEvent.click(within(panel()).getByRole('button', { name: 'Quitar uno de Jabón' }));
+    // The line redraws a moment after the ticket is saved: wait for the screen, not the storage.
+    await userEvent.click(
+      await within(panel()).findByRole('button', { name: 'Quitar uno de Jabón' }),
+    );
     await waitFor(async () =>
       expect(await readMeta('ticket')).toEqual([{ productId: SOAP.id, qty: 1000 }]),
     );
