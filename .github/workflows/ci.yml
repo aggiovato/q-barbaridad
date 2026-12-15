@@ -175,7 +175,9 @@ jobs:
   portfolio-store:
     name: Tell the portfolio (store)
     needs: release-store
-    if: needs.release-store.outputs.notify == 'true'
+    # `!cancelled()`: without a status function GitHub adds `success()`, which fails when any
+    # ancestor was skipped (the apps a change does not touch always are).
+    if: ${{ !cancelled() && needs.release-store.outputs.notify == 'true' }}
     # The portfolio's own contract, at its main: it validates the facts again on its side.
     uses: aggiovato/portfolio/.github/workflows/project-release.yml@main
     with:
@@ -200,7 +202,7 @@ jobs:
   portfolio-erp:
     name: Tell the portfolio (ERP)
     needs: release-erp
-    if: needs.release-erp.outputs.notify == 'true'
+    if: ${{ !cancelled() && needs.release-erp.outputs.notify == 'true' }}
     uses: aggiovato/portfolio/.github/workflows/project-release.yml@main
     with:
       version: ${{ needs.release-erp.outputs.version }}
