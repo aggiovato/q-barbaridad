@@ -2,6 +2,7 @@ import { useEffect } from 'react';
 import { can } from '@qb/domain';
 import { createBrowserRouter, Navigate, RouterProvider } from 'react-router';
 import { expireSession, LoginScreen, useMe, useSession } from '../features/auth';
+import { HomeScreen } from '../features/home';
 import { ProductFormScreen, ProductsScreen } from '../features/products';
 import { SellScreen, TodaySalesScreen } from '../features/sales';
 import { startSync, SyncPhase, useSyncState } from '../features/sync';
@@ -33,6 +34,10 @@ function Sell() {
   return me ? <SellScreen userId={me.id} /> : null;
 }
 
+function Home() {
+  return <HomeScreen editsRange={useEditsRange()} />;
+}
+
 function Products() {
   return <ProductsScreen editable={useEditsRange()} />;
 }
@@ -49,7 +54,7 @@ const router = createBrowserRouter([
   {
     element: <Shell />,
     children: [
-      { index: true, element: <Navigate to="/vender" replace /> },
+      { index: true, element: <Home /> },
       { path: 'vender', element: <Sell /> },
       { path: 'vender/hoy', element: <TodaySalesScreen /> },
       { path: 'productos', element: <Products /> },
@@ -70,7 +75,7 @@ const router = createBrowserRouter([
           : [],
       ),
       { path: 'mas', element: <MoreScreen /> },
-      { path: '*', element: <Navigate to="/vender" replace /> },
+      { path: '*', element: <Navigate to="/" replace /> },
     ],
   },
 ]);

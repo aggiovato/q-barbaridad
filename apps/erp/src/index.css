@@ -36,3 +36,85 @@ html {
 html:has(dialog:modal) {
   overflow: hidden;
 }
+
+/*
+ * Moving between sections (view transitions, started by the navigation links): the content slides
+ * in from the side its tab lies on (`data-nav` on <html>, set by the tab bar), the tab bar's pill
+ * slides along (`tab-pill`), and anything else fades. The header and the bars stay put. Nothing
+ * moves under reduced motion.
+ */
+#contenido {
+  view-transition-name: section;
+}
+::view-transition-group(section) {
+  animation-duration: 260ms;
+}
+/* The tab bar is its own layer, painted over the sliding content, and stays put. */
+::view-transition-group(tab-bar),
+::view-transition-new(tab-bar) {
+  animation: none;
+}
+::view-transition-old(tab-bar) {
+  display: none;
+}
+::view-transition-group(tab-pill) {
+  animation-duration: 320ms;
+  animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+}
+@keyframes section-out-left {
+  to {
+    opacity: 0;
+    transform: translateX(-12%);
+  }
+}
+@keyframes section-in-right {
+  from {
+    opacity: 0;
+    transform: translateX(12%);
+  }
+}
+@keyframes section-out-right {
+  to {
+    opacity: 0;
+    transform: translateX(12%);
+  }
+}
+@keyframes section-in-left {
+  from {
+    opacity: 0;
+    transform: translateX(-12%);
+  }
+}
+html[data-nav='forward']::view-transition-old(section) {
+  animation: 200ms cubic-bezier(0.4, 0, 1, 1) both section-out-left;
+}
+html[data-nav='forward']::view-transition-new(section) {
+  animation: 280ms cubic-bezier(0.22, 1, 0.36, 1) 40ms both section-in-right;
+}
+html[data-nav='back']::view-transition-old(section) {
+  animation: 200ms cubic-bezier(0.4, 0, 1, 1) both section-out-right;
+}
+html[data-nav='back']::view-transition-new(section) {
+  animation: 280ms cubic-bezier(0.22, 1, 0.36, 1) 40ms both section-in-left;
+}
+
+/* The new tab's icon: a small pop as it becomes current. */
+@keyframes tab-pop {
+  40% {
+    transform: scale(1.18) translateY(-1px);
+  }
+}
+@utility animate-tab-pop {
+  animation: tab-pop 320ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none !important;
+  }
+  .animate-tab-pop {
+    animation: none;
+  }
+}
