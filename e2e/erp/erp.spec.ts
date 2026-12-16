@@ -83,6 +83,40 @@ test('the owner gives a product a photo, made small here and served back by the 
     .toBeGreaterThan(0);
 });
 
+test('«Inicio» sums up the day, and the tabs move between sections', async ({ page }) => {
+  await signIn(page, 'owner');
+  // Other tests sell on the same database: read the day before and after one more pencil.
+  const day = page.getByRole('region', { name: 'Hoy llevas' });
+  const totalOf = async () => {
+    await page.goto('/');
+    const text = (await day.getByText(/ CUP$/).first().textContent()) ?? '';
+    return Number(text.replace(/\D/g, ''));
+  };
+  const before = await totalOf();
+  await page.goto('/vender');
+  await sellOnePencil(page);
+  await expect.poll(totalOf).toBe(before + 40);
+  await expect(page.getByRole('region', { name: 'Lo que más sale hoy' })).toContainText('Lápiz HB');
+  if (onPhone(page)) {
+    // The logo leads home; the tabs carry the sections.
+    await page.getByRole('link', { name: 'Productos' }).click();
+    await expect(page).toHaveURL(/\/productos$/);
+    await page.getByRole('link', { name: 'Q’Barbaridad, inicio' }).click();
+  } else {
+    await page
+      .getByRole('navigation', { name: 'Secciones' })
+      .getByRole('link', { name: 'Productos' })
+      .click();
+    await expect(page).toHaveURL(/\/productos$/);
+    await page
+      .getByRole('navigation', { name: 'Secciones' })
+      .getByRole('link', { name: 'Inicio' })
+      .click();
+  }
+  await expect(page).toHaveURL(/\/$/);
+  await expect(day).toBeVisible();
+});
+
 test('the assistant reads the catalogue but cannot change it', async ({ page }) => {
   await signIn(page, 'staff');
   await page.goto('/productos');
@@ -103,7 +137,7 @@ test('leaving a product with changes unsaved asks first', async ({ page }) => {
   await expect(page).toHaveURL(new RegExp(DEMO_PRODUCT));
 });
 
-const SCREENS = ['/vender', '/vender/hoy', '/productos', `/productos/${DEMO_PRODUCT}`, '/mas'];
+const SCREENS = ['/', '/vender', '/vender/hoy', '/productos', `/productos/${DEMO_PRODUCT}`, '/mas'];
 
 for (const colorScheme of ['light', 'dark'] as const) {
   test(`every screen in ${colorScheme}: no axe violations, no sideways scroll`, async ({

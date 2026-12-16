@@ -13,13 +13,15 @@ export const ACCOUNTS = {
 /** A demo product's id in the test database (the seed's fixed ids). */
 export const DEMO_PRODUCT = '019b0000-0000-7000-8000-bb0000000001';
 
-/** Signs in and waits for the first sync to bring the catalogue. */
+/** Signs in (landing on «Inicio»), then opens «Vender» once the first sync has brought the catalogue. */
 export async function signIn(page: Page, role: keyof typeof ACCOUNTS) {
   await page.goto('/');
   await page.getByLabel('Usuario').fill(ACCOUNTS[role].username);
   await page.getByLabel('Contraseña').fill(ACCOUNTS[role].password);
   await page.getByRole('button', { name: 'Entrar' }).click();
-  await page.waitForURL('**/vender');
+  await page.waitForURL((url) => url.pathname === '/');
+  await expect(page.getByRole('region', { name: 'Hoy llevas' })).toBeVisible();
+  await page.goto('/vender');
   await expect(page.getByRole('button', { name: /^Lápiz HB/ })).toBeVisible({ timeout: 15_000 });
 }
 
