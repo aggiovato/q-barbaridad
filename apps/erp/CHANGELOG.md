@@ -6,6 +6,19 @@ and updates the portfolio. Changes before the first release are in the root `CHA
 
 ## [Unreleased]
 
+### Added
+
+- «Inicio», the screen after signing in: the day as one dark column (what the day has made,
+  sales and, for the owner, the margin; «Vender» and «Pedidos · n»; whether everything is
+  sent) with a slow wavy edge, beside «Por atender» (open store orders, products out or running
+  out, unsent or refused changes), «Lo que más sale hoy» and «Ventas por hora». On the side
+  panel; on phones the logo leads to it.
+- The sign-in in two columns: the brand band with what the tool does and Caja Clara's circles,
+  its wavy edge, and the form (a band over the form on phones).
+- Moving between sections animates: the tab bar's pill slides to the new tab, the content
+  slides in from its side, the icon pops; still under reduced motion. «Pedidos» shows how many
+  store orders wait.
+
 ## [0.1.0] - 2026-12-14
 
 ### Added
