@@ -1,5 +1,6 @@
 export { Awning, AwningEdge } from './Awning';
 export { Badge, type BadgeTone } from './Badge';
+export { WaveEdge, type WaveEdgeProps } from './WaveEdge';
 export { EmptyState, type EmptyStateProps } from './EmptyState';
 export { ChipCheckbox } from './ChipCheckbox';
 export { ChoiceChip, type ChoiceChipProps } from './ChoiceChip';

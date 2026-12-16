@@ -32,7 +32,7 @@ export function ShellHeader() {
         </div>
       </div>
       <div className="flex items-center gap-4 px-4 py-3 sm:px-6 lg:px-8">
-        <Link to="/vender" aria-label="Q’Barbaridad, vender" className="shrink-0">
+        <Link to="/" aria-label="Q’Barbaridad, inicio" className="shrink-0">
           <Logo alt="" className="h-9 sm:h-11" />
         </Link>
         <SyncStatus className="ml-auto" />

@@ -1,5 +1,5 @@
 import { Link } from 'react-router';
-import { Logo } from '@qb/ui/components';
+import { Logo, WaveEdge } from '@qb/ui/components';
 import { LEAD_LINK, useShopNav } from '../../features/catalog';
 import { InstallApp } from '../../features/pwa';
 import { PENDING, SHOP, WHATSAPP } from '../../lib/shop';
@@ -9,7 +9,9 @@ export function SiteFooter() {
   const { lead } = useShopNav();
   // The bottom padding leaves room for the phone order bar only while it is on screen.
   return (
-    <footer className="mt-16 bg-chrome text-on-chrome [body:has([data-order-bar])_&]:pb-24 xl:[body:has([data-order-bar])_&]:pb-0">
+    <footer className="relative mt-24 bg-chrome text-on-chrome [body:has([data-order-bar])_&]:pb-24 xl:[body:has([data-order-bar])_&]:pb-0">
+      {/* The same slow wavy edge as the ERP's band, rising from the footer into the page. */}
+      <WaveEdge from="bottom" className="bottom-full [--wave-color:var(--color-chrome)]" />
       <div className="grid gap-8 px-4 py-12 sm:px-6 xl:px-8 md:grid-cols-[1.4fr_1fr_1fr_1fr]">
         <div>
           <Logo tone="inverse" className="h-12" />

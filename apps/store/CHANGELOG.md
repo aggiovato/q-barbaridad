@@ -7,6 +7,10 @@ a PR made by `task release:store -- patch|minor|major`, and merging it deploys, 
 
 ## [Unreleased]
 
+### Changed
+
+- The footer rises from the page with the same slow wavy edge as the ERP's.
+
 ## [0.1.0] - 2026-12-14
 
 ### Added

@@ -17,6 +17,12 @@
     color-mix(in oklab, var(--ref-teal-400) 10%, var(--ref-teal-950))
   );
   --color-chrome: light-dark(var(--ref-teal-700), var(--ref-teal-990));
+  /*
+   * The brand band: the deep teal block that a wavy edge bounds (the ERP's sign-in and «Inicio»
+   * column, the store's footer). Chrome in light; a step above the canvas in dark, where chrome
+   * is the canvas itself and the block would vanish.
+   */
+  --color-band: light-dark(var(--ref-teal-700), var(--ref-teal-900));
   --color-on-chrome: light-dark(var(--ref-teal-100), var(--ref-teal-200));
   --color-on-chrome-strong: light-dark(#ffffff, var(--ref-paper-50));
   --color-promo-on-chrome: light-dark(var(--ref-orange-300), var(--ref-orange-400));

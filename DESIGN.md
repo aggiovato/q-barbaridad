@@ -353,6 +353,8 @@ The buttons are tactile and plain: one height, a press that shrinks them to 97%,
 - **Ghost** (teal text, teal tint on hover): tertiary actions such as «Seguir comprando».
 - **Chrome** (translucent light edge on deep teal, a faint light fill on hover): secondary
   actions on chrome, such as the banner's «Catálogo» and the order number's copy and share.
+- **Inverse** (light fill, the band's teal as ink): the primary action on the deep teal, such as
+  «Vender» in the ERP's day column.
 - **Rule:** pick a variant, never override one's colours with classes. Links styled as buttons use
   `buttonClass()`.
 
@@ -445,13 +447,29 @@ on the mint well.
   linking to «Más»; not on phones), the white header with the logo and the sync status pill,
   and the awning as its edge (`AwningEdge`: 32 px stripes on phones, 48 px from 640 px). A
   «Saltar al contenido» link is the first stop for the keyboard.
-- **Sections:** Vender, Productos, Pedidos, Caja, Más, in the order of a working day. From
+- **The wavy edge** (`WaveEdge`, shared with the store's footer): three layers of a slow wave
+  in the brand band's teal (`band`: chrome in light, a step above the canvas in dark), each
+  drifting along the edge at its own speed (30 to 64 s) and direction, so the contour keeps
+  changing; still under reduced motion. Caja Clara's circles (outline and diagonal stripes)
+  drift inside the band.
+- **Sections:** Inicio, Vender, Productos, Pedidos, Caja, Más, in the order of a working day
+  («Inicio» is on the side panel; on phones and tablets the logo leads to it and the tab bar
+  keeps the other five). «Pedidos» carries how many store orders wait: an orange count. From
   1280 px, a «Secciones» side panel shaped like the store's «Categorías»: 48 px rows, each icon
   on a mint disc; the current row on `accent-soft` with its disc filled teal. From 1024 to
   1279 px the same panel narrows to a 96 px rail with each name under its icon, as the tab bar
   (touch shows no tooltips). Below 1024 px, a bottom tab bar (`--spacing-tab-bar`, 72 px; the
   current item teal with a mint pill behind its icon) above the safe area, shading upwards
-  (`shadow-bar`).
+  (`shadow-bar`). Moving between sections is one gesture (view transitions): the pill slides to
+  the new tab, the content slides in from the side its tab lies on (fades from the side panel),
+  the new icon gives a small pop; the bars stay still. Nothing moves under reduced motion.
+- **Inicio:** the day as one dark column. On the band (with the wavy edge down its side from
+  1024 px, under it below): the date, «Hoy llevas», the day's total in orange display figures,
+  sales and (owner) margin, «Vender» (inverse) and «Pedidos · n» (chrome), and whether everything
+  recorded is sent. Beside it, panels: «Por atender» (open orders with their number and when
+  they expire or «Preparado», products out or running out, unsent or refused changes, each with
+  the way to it), «Lo que más sale hoy» (four, with their art), «Ventas por hora» (one bar per
+  open hour, the busiest teal, said as a sentence too).
 - **One grammar for every screen.** The top is always the **screen bar** (`ScreenBar`), sticky
   on the canvas and the same height everywhere, so moving between tabs never moves the top:
   back first on sub-screens (an outline chevron named after the parent, its name shown from
@@ -548,8 +566,11 @@ on the mint well.
   named, `danger` for retire and discard). Quick choices are `ChoiceChip` pills (44 px, teal with
   a tick when chosen). Messages inside a screen or dialog are one `Callout` (danger, warning or
   info tint, its words first, an action at the end).
-- **Sign-in:** the store's white header with the logo centred and the awning, then one panel:
-  «Entrar», username and password, one large primary button. Errors sit above the button in a
+- **Sign-in:** two columns from 1024 px: the band on the left with the white logo, «Gestión de la
+  tienda» and three lines on what the tool does (no shop data: anyone with the link sees it),
+  the circles drifting and the wavy edge down its side; the form on the light side. Below
+  1024 px the band is a header with the wave under it. One panel: «Entrar», username and
+  password, one large primary button. Errors sit above the button in a
   danger `Callout`, naming the cause and the way out. On phones the panel sits at the top, clear of
   the keyboard.
 
