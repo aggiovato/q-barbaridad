@@ -4,11 +4,12 @@ import { cn } from '../lib/cn';
 /**
  * Buttons share one height (44 px, `h-control`). `primary` is teal (actions, reserving included),
  * `promo` is orange (offers and the way into the basket), `outline` and `ghost` are secondary;
- * `chrome` is the secondary action on the deep teal (`bg-chrome`: banner, order number). Pick a
+ * `chrome` is the secondary action on the deep teal (`bg-chrome`, `bg-band`: banner, order number) and `inverse` its primary one. Pick a
  * variant rather than overriding one's colours with classes: `cn` does not resolve conflicts.
  * `buttonClass` gives the same look to links (`<Link className={buttonClass(...)}>`).
  */
-export type ButtonVariant = 'primary' | 'promo' | 'outline' | 'ghost' | 'chrome' | 'danger';
+export type ButtonVariant =
+  'primary' | 'promo' | 'outline' | 'ghost' | 'chrome' | 'inverse' | 'danger';
 export type ButtonSize = 'md' | 'lg' | 'bar';
 
 const VARIANTS: Record<ButtonVariant, string> = {
@@ -19,6 +20,8 @@ const VARIANTS: Record<ButtonVariant, string> = {
   ghost: 'text-accent-text hover:bg-accent-soft',
   /** What cannot be taken back lightly (retiring, deleting): danger ink, outlined, never filled. */
   danger: 'border border-danger bg-surface text-danger hover:bg-danger-soft',
+  /** The primary action on the deep teal: light, with the band's teal as its ink. */
+  inverse: 'bg-on-chrome-strong text-chrome hover:bg-on-chrome',
   chrome:
     'border border-[color-mix(in_oklab,var(--color-on-chrome)_40%,transparent)] text-on-chrome-strong hover:border-[color-mix(in_oklab,var(--color-on-chrome)_70%,transparent)] hover:bg-[color-mix(in_oklab,var(--color-on-chrome)_12%,transparent)]',
 };

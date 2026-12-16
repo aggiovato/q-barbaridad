@@ -452,3 +452,141 @@
     display: none;
   }
 }
+
+/*
+ * The shared wavy edge (`WaveEdge`): three layers of a slow wave in the brand band's teal, each a
+ * mask tile drifting along the edge at its own speed and direction, so the contour keeps changing
+ * shape without redrawing anything. CSS only (the ERP's CSP allows no inline script; the store's
+ * budget no extra JS). `data-from` names the side the colour comes from; still under reduced
+ * motion. Tiles: 240 to 410 px per wave, 14 to 22 px deep.
+ */
+.wave-edge {
+  position: absolute;
+  pointer-events: none;
+  color: var(--wave-color, var(--color-band));
+}
+.wave-edge[data-from='top'],
+.wave-edge[data-from='bottom'] {
+  inset-inline: 0;
+  height: 4rem;
+}
+.wave-edge[data-from='left'],
+.wave-edge[data-from='right'] {
+  inset-block: 0;
+  width: 4rem;
+}
+/* One pixel over the block it continues, so no seam shows between them at any zoom. */
+.wave-edge[data-from='top'] {
+  margin-top: -1px;
+}
+.wave-edge[data-from='bottom'] {
+  margin-bottom: -1px;
+  transform: scaleY(-1);
+}
+.wave-edge[data-from='left'] {
+  margin-left: -1px;
+}
+.wave-edge[data-from='right'] {
+  margin-right: -1px;
+  transform: scaleX(-1);
+}
+.wave-edge > span {
+  position: absolute;
+  inset: 0;
+  background: currentColor;
+  animation: var(--wave-name) var(--wave-speed) linear infinite var(--wave-way);
+  @media (prefers-reduced-motion: reduce) {
+    animation: none;
+  }
+}
+/*
+ * Masks rasterised at fractional pixel ratios leave a faint hairline on the tile's far edge; the
+ * waves end 10 px before it, so the last 2 px of each layer are cut.
+ */
+.wave-edge[data-from='top'] > span,
+.wave-edge[data-from='bottom'] > span {
+  clip-path: inset(0 0 2px 0);
+}
+.wave-edge[data-from='left'] > span,
+.wave-edge[data-from='right'] > span {
+  clip-path: inset(0 2px 0 0);
+}
+@keyframes wave-along-x {
+  to {
+    mask-position: var(--wave-tile) 0;
+  }
+}
+@keyframes wave-along-y {
+  to {
+    mask-position: 0 var(--wave-tile);
+  }
+}
+
+.wave-edge[data-from='top'] > span:nth-child(1),
+.wave-edge[data-from='bottom'] > span:nth-child(1) {
+  --wave-name: wave-along-x;
+  --wave-tile: 480px;
+  --wave-speed: 30s;
+  --wave-way: normal;
+  opacity: 1;
+  z-index: 3;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 480 40'%3E%3Cpath d='M0 0H480V16Q420 30 360 16T240 16T120 16T0 16Z'/%3E%3C/svg%3E")
+    0 0 / 480px 40px repeat-x;
+}
+.wave-edge[data-from='left'] > span:nth-child(1),
+.wave-edge[data-from='right'] > span:nth-child(1) {
+  --wave-name: wave-along-y;
+  --wave-tile: 480px;
+  --wave-speed: 30s;
+  --wave-way: normal;
+  opacity: 1;
+  z-index: 3;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 480'%3E%3Cpath d='M0 0V480H16Q30 420 16 360T16 240T16 120T16 0Z'/%3E%3C/svg%3E")
+    0 0 / 40px 480px repeat-y;
+}
+
+.wave-edge[data-from='top'] > span:nth-child(2),
+.wave-edge[data-from='bottom'] > span:nth-child(2) {
+  --wave-name: wave-along-x;
+  --wave-tile: 640px;
+  --wave-speed: 46s;
+  --wave-way: reverse;
+  opacity: 0.42;
+  z-index: 2;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 640 52'%3E%3Cpath d='M0 0H640V24Q560 42 480 24T320 24T160 24T0 24Z'/%3E%3C/svg%3E")
+    0 0 / 640px 52px repeat-x;
+}
+.wave-edge[data-from='left'] > span:nth-child(2),
+.wave-edge[data-from='right'] > span:nth-child(2) {
+  --wave-name: wave-along-y;
+  --wave-tile: 640px;
+  --wave-speed: 46s;
+  --wave-way: reverse;
+  opacity: 0.42;
+  z-index: 2;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 52 640'%3E%3Cpath d='M0 0V640H24Q42 560 24 480T24 320T24 160T24 0Z'/%3E%3C/svg%3E")
+    0 0 / 52px 640px repeat-y;
+}
+
+.wave-edge[data-from='top'] > span:nth-child(3),
+.wave-edge[data-from='bottom'] > span:nth-child(3) {
+  --wave-name: wave-along-x;
+  --wave-tile: 820px;
+  --wave-speed: 64s;
+  --wave-way: normal;
+  opacity: 0.18;
+  z-index: 1;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 820 64'%3E%3Cpath d='M0 0H820V32Q717 54 615 32T410 32T205 32T0 32Z'/%3E%3C/svg%3E")
+    0 0 / 820px 64px repeat-x;
+}
+.wave-edge[data-from='left'] > span:nth-child(3),
+.wave-edge[data-from='right'] > span:nth-child(3) {
+  --wave-name: wave-along-y;
+  --wave-tile: 820px;
+  --wave-speed: 64s;
+  --wave-way: normal;
+  opacity: 0.18;
+  z-index: 1;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 820'%3E%3Cpath d='M0 0V820H32Q54 717 32 615T32 410T32 205T32 0Z'/%3E%3C/svg%3E")
+    0 0 / 64px 820px repeat-y;
+}
